@@ -40,6 +40,12 @@ body.combat{padding:0;overflow:hidden}body.combat main{max-width:none;height:cal
 body.combat main>:not(#scene){display:none}body.combat #scene{margin:0;height:auto;width:min(100vw,calc((100vh - var(--nav,0px))*320/var(--h)));width:min(100vw,calc((100dvh - var(--nav,0px))*320/var(--h)));touch-action:manipulation}
 /* doigt : pas de zoom au double appui, pas de loupe ni de flash */
 #scene{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* défi à distance */
+#defi{position:fixed;inset:0;z-index:9;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px}#defi[hidden]{display:none}
+#defi>div{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#1c1c2c;border:3px solid;border-color:#7c7c94 #242438 #0c0c18 #60607c;padding:16px;font:16px/1.4 monospace;color:#fcfcfc;text-align:left}#defi b{color:#fcd848}#defi label{display:block;margin:12px 0;white-space:normal}
+#defi input{display:block;width:100%;margin-top:6px;font:bold 18px monospace;background:#0c0c18;color:#fcd848;border:2px solid;border-color:#0c0c18 #60607c #7c7c94 #242438;padding:10px}
+#defi-info{min-height:2.8em}#defi-bas{display:grid;gap:8px;margin-top:10px}#defi-bas>*{min-height:48px}#defi-bas a{display:flex;align-items:center;justify-content:center;font:bold 1rem monospace;text-transform:uppercase;text-decoration:none;background:#6c3820;color:#fcfcd8;border:3px solid;border-color:#dca060 #48241a #2a1410 #b87840}
+@media(orientation:landscape) and (max-height:520px){#defi>div{max-width:560px}#defi-bas{grid-template-columns:repeat(3,1fr)}#defi-bas>*{padding:4px}}
 /* installer sur iPhone */
 #installer{position:fixed;inset:0;z-index:9;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px}#installer[hidden]{display:none}
 #installer div{max-width:380px;max-height:100%;overflow:auto;background:#1c1c2c;border:3px solid;border-color:#7c7c94 #242438 #0c0c18 #60607c;padding:18px;font:16px/1.45 monospace;color:#fcfcfc;text-align:left}#installer b{color:#fcd848}#installer ol{margin:10px 0 10px 24px}#installer button{display:block;margin:14px auto 0;min-width:140px;min-height:48px}
@@ -56,6 +62,7 @@ body.combat main>:not(#scene){display:none}body.combat #scene{margin:0;height:au
 <p style="margin-top:12px"><button id="snd">🔊 Son</button> <button id="home">🏠 Menu</button> <button id="full">⛶ Plein écran</button></p>
 <p style="margin-top:10px"><label>Musique <input type="range" id="vm" max="1" step=".05" value=".7"></label> <label>Bruitages <input type="range" id="vs" max="1" step=".05" value="1"></label> <label>Voix <input type="range" id="vv" max="1" step=".05" value="1"></label></p>
 </main>
+<div id="defi" role="dialog" aria-modal="true" aria-label="Envoyer le défi" hidden><div><b>ENVOYER LE DÉFI</b><label>Ton prénom<input id="defi-nom" maxlength="10" autocomplete="given-name" placeholder="Facultatif"></label><p id="defi-info" aria-live="polite"></p><div id="defi-bas"></div></div></div>
 <div id="installer" role="dialog" aria-modal="true" aria-label="Installer le jeu" hidden><div><b>INSTALLER LE JEU</b><ol><li>Touche le bouton Partager de Safari (un carré avec une flèche vers le haut).</li><li>Descends et touche « Sur l'écran d'accueil ».</li><li>Touche « Ajouter », puis ouvre le jeu une fois avec du réseau.</li></ol><p>Joue ensuite depuis l'icône. Sur iPhone, la progression y repart de zéro.</p><button id="installer-ok">Compris</button></div></div>
 <div id="photo" role="dialog" aria-modal="true" aria-label="Image de victoire" hidden><img id="photo-img" alt=""><div id="photo-cote"><p id="photo-aide" aria-live="polite"></p><div id="photo-bas"></div></div></div>
 <script>
@@ -240,7 +247,7 @@ const MUSIQUE=(()=>{
  const DOUX=[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]],AIR=lit("76 - - 74 72 - 74 76 72 - - 71 69 - - - 69 - - 72 77 - 76 72 74 - - 76 79 - - -");
  function fin(k,n,p){const i=k%16,b=k>>4,a=DOUX[b%4];if(i%2===0)cloche(n,a[[0,1,2,3,2,1,2,1][i/2]]+12,.45,.9);if(i===0)cuivre(n,a,p*14,.5);if(i%8===0)basse(n,a[0]-12,p*6,.7);if(b>3)melodie(AIR,k,n,p,(n,m,d)=>chant(n,m,d,.75));if(b>3&&i%8===4)claire(n,.3);if(b>3&&i%4===2)cym(n,.8)}
  const PISTES={menu:[menu,.118,512,1.5],combat:[combat,.12,128,1.1],finir:[finir,.12,32,1.6],fin:[fin,.14,128,1.3]};
- const voulue=()=>["menu","select","tableau"].includes(scene)||scene==="hist"&&G.h&&/carte|parle|prologue/.test(G.h.v)?"menu":scene==="fin"||scene==="hist"&&G.h&&/epilogue|fin/.test(G.h.v)?"fin":scene==="fatal"&&G.f&&G.f.doux?"fin":scene==="fight"&&G.fin?"finir":scene==="fight"||scene==="vs"?"combat":"";
+ const voulue=()=>["menu","select","tableau","defi"].includes(scene)||scene==="hist"&&G.h&&/carte|parle|prologue/.test(G.h.v)?"menu":scene==="fin"||scene==="hist"&&G.h&&/epilogue|fin/.test(G.h.v)?"fin":scene==="fatal"&&G.f&&G.f.doux?"fin":scene==="fight"&&G.fin?"finir":scene==="fight"||scene==="vs"?"combat":"";
  function tourne(){if(!ac||ac.state!=="running")return;const v=voulue(),n=ac.currentTime;
   if(v!==joue){if(bus){const b=bus;b.gain.setTargetAtTime(0,n,.06);setTimeout(()=>b.disconnect(),600)}bus=null;joue=v;pas=0;quand=n+.05;if(v){bus=ac.createGain();bus.gain.value=PISTES[v][3];bus.connect(MUS)}}
   if(!v)return;if(mute||!+$("vm").value){quand=n+.05;return}const[f,p,L]=PISTES[v];if(quand<n)quand=n+.02;while(quand<n+.25){f(pas,quand,p);pas=(pas+1)%L;quand+=p}}
@@ -426,6 +433,7 @@ function draw(ts){
  if(scene==="fin")dessineFin();
  if(scene==="hist")dessineHist();
  if(scene==="tableau")dessineTableau();
+ if(scene==="defi")DEFI.dessine();
  if(["vs","fight","fatal"].includes(scene)){
   const d=t-fxAt,p=[G.p1,G.p2];bouge(dt);if(scene==="fatal"&&G.f){G.f.o.d=d;G.f.f.fond&&G.f.f.fond(G.f.o)}const sp=scene==="fight"&&G.sp;if(sp){sp.o.d=sp.ms/16.7;sp.f.fond&&sp.f.fond(sp.o);sp.f.fondarr&&sp.f.fondarr(sp.o)}lutteurs();if(sp)sp.f.dessus(sp.o);c.setTransform(1,0,0,1,sx,sy-38*CAM);
   if(sp&&sp.ms<sp.f.hit+500)mot(sp.f.n,160,174+38*CAM,17,F[sp.o.w===LU[1]?G.p2:G.p1].col);
@@ -481,6 +489,7 @@ function choix(m1){
  const second=m1!==undefined,i=second?1:0,sp=(SPE[i?G.p2:G.p1]||{}).n;
  ui(!second&&G.indice||`${nm(i)}, choisis ton coup`,[...Object.keys(M).map(m=>[M[m][0]+" "+m,()=>{
   if(second)return clash(m1,m);
+  if(G.mode==="defi")return clash(m,DEFI.coup());
   if(!aDeux()){const o=G.prevu||cpu();H.push(m);if(G.spe[1]&&Math.random()<niveau().spe)G.arme[1]=1;return clash(m,o)}
   ui(`Passe l'appareil à ${nm(1)}`,[["Je suis prêt",()=>turn(m)]])}]),...(G.spe[i]?[[(G.arme[i]?"⭐ PRÊT ! ":"⭐ SPÉCIAL X2 : ")+sp,()=>{G.arme[i]^=1;if(G.arme[i])brass(110);choix(m1)}]]:[])])}
 function clash(a,b){
@@ -747,7 +756,7 @@ function end(){
   else if(G.queue.length){const n=G.queue[0];next=[[n==="ombre"?"😈 BOSS SECRET":"➡️ Combat suivant",()=>match(G.queue.shift())]]}
   else{S.tour=1;msg="🏆 CHAMPION ! L'Ombre est débloquée.";next=[["🎬 Voir la fin",()=>fin(G.p1)]];later(()=>PHOTO.apres(()=>fin(G.p1)),5000)}}
  if(G.mode==="amis"){const [r,i]=G.m,x=S.amis.arbre[r][i];if(x.g===null){x.g=G.win;avance(r,i)}const w=S.amis.champion;if(w){msg=`🏆 ${w.nom} remporte le tournoi !`;next=[["🎬 Voir la fin",()=>fin(w.id,w.nom)]];later(()=>PHOTO.apres(()=>fin(w.id,w.nom)),5000)}else next=[["📋 Voir le tableau",tableau]]}
- if(G.mode==="hist")[msg,next]=hBilan(msg);
+ if(G.mode==="hist")[msg,next]=hBilan(msg);if(G.mode==="defi")[msg,next]=DEFI.bilan(msg);
  PHOTO.prends();bilan();save();say(`${nm(G.win)} gagne !`);ui(msg,[...next,PHOTO.bouton(),["🏠 Menu",menu]])}
 // ---------- Fins gentilles : une par combattant, à la place d'une Fatality ----------
 // Même forme que FAT : go(o) au départ, fond(o) derrière les combattants, dessus(o) devant. La dernière image reste à l'écran : tout doit tenir quand o.d continue.
@@ -842,8 +851,8 @@ function gentille(){const id=G.win?G.p2:G.p1,ide=G.win?G.p1:G.p2,f=DOUX[id],w=LU
 // ---------- Niveaux de l'ordi ----------
 // spe = chance de tenter son coup spécial à chaque tour ; lit = chance de deviner le coup d'après tes habitudes ; donne / prend = vie perdue par l'ordi / par toi.
 const NIVEAUX=[{n:"FACILE",d:"IL DONNE DES INDICES, SOUVENT VRAIS",spe:.15,lit:0,boss:.15,donne:34,prend:25,ombre:25},{n:"NORMAL",d:"L'ORDI JOUE COMME D'HABITUDE",spe:.35,lit:.45,boss:.75,donne:34,prend:34,ombre:20},{n:"CAUCHEMAR",d:"IL ENCAISSE MIEUX ET LIT EN TOI",spe:.6,lit:.7,boss:.85,donne:25,prend:34,ombre:20}];
-const niveau=()=>NIVEAUX[S.niv??1]||NIVEAUX[1],solo=()=>!aDeux();
-const vie=v=>!solo()?(v===0&&G.p2==="ombre"?20:34):v===0?(G.p2==="ombre"?niveau().ombre:niveau().donne):niveau().prend;
+const niveau=()=>NIVEAUX[S.niv??1]||NIVEAUX[1],solo=()=>!aDeux()&&G.mode!=="defi";
+const vie=v=>G.mode==="defi"?34:!solo()?(v===0&&G.p2==="ombre"?20:34):v===0?(G.p2==="ombre"?niveau().ombre:niveau().donne):niveau().prend;
 const INDICES={pierre:["serre le poing","regarde un caillou","gonfle ses biceps"],feuille:["ouvre grand la main","s'évente avec la main","se lisse la paume"],ciseaux:["agite deux doigts","fait le V de la victoire","coupe l'air avec les doigts"]};
 // En facile, l'ordi choisit d'avance et se trahit trois fois sur quatre.
 function indice(){G.prevu=null;G.indice="";if(!solo()||(S.niv??1)!==0)return;G.prevu=cpu();const k=Math.random()<.75?G.prevu:rnd(Object.keys(M).filter(x=>x!==G.prevu));G.indice=`${nm(1)} ${rnd(INDICES[k])}...`}
@@ -1143,7 +1152,7 @@ function annonce(a,b,k){BRAVOS.push({a,b,k,t0:0})}
 function reussi(k,muet){const d=DEFIS.find(x=>x.k===k);if(!d||(S.def&&S.def[k]))return;S.def={...S.def,[k]:1};if(!muet)annonce("DÉFI RÉUSSI : "+d.n,gain(d));
  if(faits()>=SEUIL&&!visible("arbitre")){S.caches={...S.caches,arbitre:1};annonce("COMBATTANT CACHÉ : L'ARBITRE","IL T'ATTEND, MÊME S'IL NE TE VOIT PAS","arbitre")}save()}
 function coupFatal(qui,n,vol){if(G.win&&!aDeux())return;const L=(S.fat&&S.fat[qui])||[];if(!L.includes(n)){S.fat={...S.fat,[qui]:[...L,n]};save()}if(S.fat[qui].length>2)reussi(qui);if(vol)reussi("vol")}
-function bilan(muet){if(!muet&&(!G.win||aDeux())){reussi("ko");if(FANNIE())reussi("fannie");if((G.win?G.p1:G.p2)==="pieuvre")reussi("pieuvre");if(S.niv===2&&!aDeux())reussi("cauch")}
+function bilan(muet){if(!muet&&(!G.win||aDeux())){reussi("ko");if(FANNIE())reussi("fannie");if((G.win?G.p1:G.p2)==="pieuvre")reussi("pieuvre");if(S.niv===2&&solo())reussi("cauch")}
  if(S.ko>0)reussi("ko",muet);if(S.best>=5)reussi("surv",muet);if(S.tour)reussi("tour",muet);if(S.histoire&&Object.keys(S.histoire).length)reussi("hist",muet)}
 // Le bandeau qui annonce une récompense, par-dessus l'image
 function dessineBravo(){const q=BRAVOS[0];if(!q)return;if(scene==="titre")return;if(!q.t0){q.t0=t;const g=ac&&BUS;if(g){BUS=SFX;[659,784,988,1319].forEach((f,i)=>setTimeout(()=>tone(f,.18,"square",.09),i*80))}}
@@ -1214,12 +1223,13 @@ const TEMPLE=(()=>{
  // Bruitages du menu
  const son=f=>{if(!ac)return;BUS=SFX;f()},sBouge=()=>son(()=>{hit(.035,3200,.5);tone(587,.07,"triangle",.22);tone(1480,.03,"square",.03)}),sNon=()=>son(()=>{tone(185,.2,"square",.12);tone(196,.2,"square",.12);hit(.1,900,.5)}),sRet=()=>son(()=>{sweep(700,260,.16,.2,"triangle",2600);hit(.08,1600,.35)}),sOk=()=>son(()=>{sweep(196,98,.3,.25);hit(.25,1800,.6);kickDrum(.6);[587,830,1245,1870].forEach((f,i)=>tone(f,.7-i*.12,"triangle",.09-i*.015))});
  const zone=(x,y,w,h,vise,fn)=>Zs.push({x,y,w,h,vise,fn});
- const lignes=()=>[["DUEL À 2","DEUX JOUEURS, UN SEUL CANAPÉ",()=>pick("duel")],["CONTRE L'ORDI","L'ORDI NE TRICHE PAS. PROMIS.",()=>pick("cpu")],["HISTOIRE","CINQ AMPOULES, PUIS L'OMBRE",()=>pick("hist")],["TOURNOI","BATS TOUT LE MONDE, PUIS L'OMBRE",()=>pick("tour")],
+ const lignes=()=>[["DUEL À 2","SUR CE TÉLÉPHONE, OU À DISTANCE",choisirDuel],["CONTRE L'ORDI","L'ORDI NE TRICHE PAS. PROMIS.",()=>pick("cpu")],["HISTOIRE","CINQ AMPOULES, PUIS L'OMBRE",()=>pick("hist")],["TOURNOI","BATS TOUT LE MONDE, PUIS L'OMBRE",()=>pick("tour")],
   ...(typeof amis==="function"?[["ENTRE AMIS","DE 4 À 8 JOUEURS, UN SEUL CHAMPION",amis]]:[]),
   ["SURVIE","COMBIEN DE COMBATS TIENDRAS-TU ?",()=>pick("surv")],["OPTIONS","SON, VOIX ET MODE RAGE",()=>ouvre("options")],["DÉFIS",faits()+" RÉUSSIS SUR "+DEFIS.length+". ET LES RECORDS.",()=>ouvre("defis")],...APPLI.ligne()];
  // Niveau de l'ordi, avant de choisir son combattant
  let apresNiv=null;const TERREUR=ST(["#fcd848","#fc9018","#fc4818","#d81800","#780000"],"#240000","#000");
- const rangs=()=>[...(apresNiv.hist&&S.hist?[["REPRENDRE",`${F[S.hist.id].n.toUpperCase()}, ${S.hist.k===5?"COMBAT FINAL":"COMBAT "+(S.hist.k+1)}, EN ${niveau().n}`,()=>{flash=20;fondu(carte)}]]:apresNiv.rep?[["REPRENDRE",apresNiv.rep[0],()=>{flash=20;fondu(apresNiv.rep[1])}]]:[]),...NIVEAUX.map((n,i)=>[n.n,n.d,()=>{S.niv=i;save();apresNiv.fn()}])];
+ const choisirDuel=()=>fondu(()=>{apresNiv={nom:"DUEL À 2",choix:[["ICI, À DEUX","DEUX JOUEURS, UN SEUL CANAPÉ",()=>pick("duel")],["À DISTANCE","PRÉPARE 5 COUPS, ENVOIE-LES À UN POTE",()=>DEFI.nouveau()]]};ecran="niveau";cur=0});
+ const rangs=()=>apresNiv.choix||[...(apresNiv.hist&&S.hist?[["REPRENDRE",`${F[S.hist.id].n.toUpperCase()}, ${S.hist.k===5?"COMBAT FINAL":"COMBAT "+(S.hist.k+1)}, EN ${niveau().n}`,()=>{flash=20;fondu(carte)}]]:apresNiv.rep?[["REPRENDRE",apresNiv.rep[0],()=>{flash=20;fondu(apresNiv.rep[1])}]]:[]),...NIVEAUX.map((n,i)=>[n.n,n.d,()=>{S.niv=i;save();apresNiv.fn()}])];
  function choisirNiveau(fn,hist,mode){fondu(()=>{const rep=reprise(mode);apresNiv={fn,hist,rep,nom:rep&&(mode==="tour"?"TOURNOI":"SURVIE")};ecran="niveau";cur=hist&&S.hist||rep?0:S.niv??1})}
  const plein=()=>document.body.classList.contains("fs"),reglages=()=>[["MUSIQUE","vm"],["BRUITAGES","vs"],["VOIX","vv"],["MODE RAGE",0,S.rage?"OUI":"NON",()=>{S.rage=!S.rage;save();sBouge()}],["PLEIN ÉCRAN",0,plein()?"OUI":"NON",()=>{$("full").click();sBouge()}],["ARÈNE",0,arenes().includes(S.arene)?A[S.arene][0].toUpperCase():"AU HASARD",()=>{const L=[null,...arenes()],i=L.indexOf(S.arene??null);S.arene=L[(i+1)%L.length];save();sBouge()}],["RETOUR",0,"",retour]];
  function volume(k,v){v=Math.max(0,Math.min(10,v));if(mute)$("snd").click();$(k).value=v/10;$(k).dispatchEvent(new Event("input"));if(k==="vv")say("Fight!",1);else sBouge()}
@@ -1229,7 +1239,7 @@ const TEMPLE=(()=>{
   Zs=[];ORDRE=[...BASE,...CACHES.filter(visible)];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;R("#000",0,0,W,H);
   if(!Object.values(I).every(i=>i.complete&&i.naturalWidth))return;
   if(secoue>0){secoue--;c.translate(0,(secoue%2?1:-1)*Math.ceil(secoue/3))}
-  if(scene==="titre"){fond("titre");torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
+  if(scene==="titre"){fond("titre");torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(DEFI.attend())T("fa",DEFI.attend()+" TE DÉFIE !",160,188,BLANC);zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
   else if(scene==="menu"&&ecran==="menu"){cadre();zone(30,24,56,64,null,()=>secret("G"));zone(234,24,56,64,null,()=>secret("D"));const L=lignes();if(cur>=L.length)cur=0;const pas=L.length>8?16:L.length>7?18:L.length>6?20:22,y0=L.length>8?56:L.length>7?58:L.length>6?62:69;
    L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC)}
   else if(scene==="menu"&&ecran==="options"){cadre();T("fa","OPTIONS",160,58,OR);
@@ -1313,7 +1323,7 @@ const TEMPLE=(()=>{
  return{JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirNiveau,menu(){ecran="menu";cur=mem;sc=null;flash=0;trans={k:9}}}})();
 const choisir=TEMPLE.choisir;
 function titre(){scene="titre";ui("")}
-function menu(){integre();gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("")}
+function menu(){integre();if(DEFI.arrive())return;gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("")}
 function pick(mode){
  const deux=mode==="duel"||mode==="cpu",noms=deux?["J1",mode==="duel"?"J2":"ORDI"]:["J1",""],neuf=(p1,p2)=>{G={mode,p1,queue:[],score:0,hp:[100,100]};match(p2)};
  const un=()=>choisir(mode==="hist"?"CHOISIS TON HÉROS":"CHOISIS TON COMBATTANT",mode==="hist"?Object.keys(F).filter(visible).filter(x=>!GARDIENS.includes(x)):[],a=>{
@@ -1336,7 +1346,7 @@ const BAS=(()=>{
   const plie=(p,w)=>{const L=[];let l="";for(const m of p.split(" ")){const e=l?l+" "+m:m;if(l&&larg(e)>w){L.push(l);l=m}else l=e}L.push(l);return L};
   return T.flatMap(p=>{let L=plie(p,w);if(L.length>1)for(let v=w-8;v>90;v-=8){const M=plie(p,v);if(M.length>L.length)break;L=M}return L})}
  const COUPS=["pierre","feuille","ciseaux"],estCoup=()=>list.length>2&&COUPS.every((m,i)=>list[i][0].includes(m));
- const actif=()=>["vs","fight","fatal","fin","tableau","hist"].includes(scene)&&!$("ui").querySelector(".amis");
+ const actif=()=>["vs","fight","fatal","fin","tableau","hist","defi"].includes(scene)&&!$("ui").querySelector(".amis");
  function icone(k,i,cx,bas,g){const im=I["m"+k+(g?62:34)],w=im.width/3;c.drawImage(im,i*w,0,w,im.height,Math.round(cx-w/2),Math.round(bas-im.height),w,im.height)}
  function dalle(x,y,w,h,on,enf){const e=enf?2:0;R("#000",x,y,w,h);if(!enf)R("#0c0c18",x+2,y+h-1,w-2,3);y+=e;h-=e;
   c.drawImage(on?I.dalleo:I.dalle,x%60,y%40,w-2,h-2,x+1,y+1,w-2,h-2);const a=on?"#fce8c0":"#b87840",b=on?"#6c3820":"#2a1410";
@@ -1364,7 +1374,7 @@ const BAS=(()=>{
     estCoup()?s.coup(i,x,y,w,hb,i===cur,enf(i),g):(s.texte(net(b[0]),i,x,y,w,hb,i===cur,enf(i)),b[0].startsWith("💛")&&[14,w-23].forEach(a=>petitCoeur(x+a,y+(hb-3)/2-4+(enf(i)?2:0))));zone(x,y,w,hb,()=>vise(i),()=>{cur=i;valide()})});
    if(spe){const y=y0+h-hs-1,on=cur===3||/PRÊT/.test(list[3][0]);dalle(7,y,306,hs-2,on,enf(3));T("d",net(list[3][0]),160,y+(hs-2)/2-5+(enf(3)?2:0),on?ST_ON:BRUN);zone(4,y,312,hs,()=>vise(3),()=>{cur=3;valide()})}}
   // Bouton menu, entre les deux barres de vie
-  if(scene==="fight"||scene==="fatal"){R("#000",149,8,22,14);R("#7c7c94",150,9,20,12);R("#242438",151,10,18,10);for(let i=0;i<3;i++)R("#fcd848",155,12+i*3,10,1);zone(136,0,48,32,null,()=>ouvre(true))}
+  if(scene==="fight"||scene==="fatal"||scene==="defi"){R("#000",149,8,22,14);R("#7c7c94",150,9,20,12);R("#242438",151,10,18,10);for(let i=0;i<3;i++)R("#fcd848",155,12+i*3,10,1);zone(136,0,48,32,null,()=>ouvre(true))}
   if(menuOuvert){Z=[];const HH=H();c.fillStyle="#000b";c.fillRect(0,0,320,HH);const bh=g?46:38,P=options(),y1=Math.floor((HH-P.length*bh)/2)+8;T("fa","MENU",160,y1-24,FEU);P.forEach(([l],i)=>{DALLES.texte(l,i,50,y1+i*bh,220,bh,i===cm,false);zone(50,y1+i*bh,220,bh,()=>{cm=i},()=>{cm=i;options()[i][1]()})})}}
  const options=()=>[["REPRENDRE",()=>ouvre(false)],[mute?"SON : NON":"SON : OUI",()=>$("snd").click()],[document.body.classList.contains("fs")?"QUITTER LE PLEIN ÉCRAN":"PLEIN ÉCRAN",()=>$("full").click()],["RETOUR AU MENU",()=>{menuOuvert=false;menu()}]];
  function ouvre(v){menuOuvert=v;cm=0;son(()=>tone(260,.08,"square",.14))}
@@ -1446,5 +1456,54 @@ const PHOTO=(()=>{
   apres(f){const g=gen;ouverte?suite=()=>g===gen&&f():f()},
   // Page en ligne : téléchargement par l'app Claude, seulement pour ceux qui y ont droit
   async cherche(){try{if(window.claude&&window.claude.use)dl=await window.claude.use("downloads");if(dl&&ouverte)boutons()}catch(e){}}}})();
-titre();draw();NUAGE.ouvre();PHOTO.cherche();
+// ---------- Défi à distance : cinq coups préparés, envoyés dans un lien ----------
+// Tout le défi tient dans le lien (#defi=...), rien ne passe par un serveur. Le lien mène toujours au site, même créé depuis le fichier ou la page Claude.
+// Contenu : 1|combattant|coups (0 à 2)|numéro du coup spécial ou -|prénom, brouillé pour ne pas se lire d'un coup d'œil. lire() refuse tout ce qui sort de ce format.
+const DEFI=(()=>{
+ const SITE="https://baba5569g.github.io/mortal-chifoumi/",COUPS=["pierre","feuille","ciseaux"],N=5,$d=$("defi"),champ=$("defi-nom"),info=$("defi-info"),bas=$("defi-bas");
+ let recu=null,P=null,lien="",mots="";
+ const netNom=s=>String(s||"").replace(/[^\p{L}\p{N} '-]/gu,"").trim().slice(0,10),qui=d=>d.nom||F[d.id].n;
+ const brouille=b=>b.map((v,i)=>v^(i*37+91&255));
+ const ecrit=d=>btoa(String.fromCharCode(...brouille([...new TextEncoder().encode(["1",d.id,d.c.join(""),d.sp<0?"-":d.sp,d.nom].join("|"))]))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ function lire(x){try{if(x.length>120)return null;const b=brouille([...atob(x.replace(/-/g,"+").replace(/_/g,"/"))].map(k=>k.charCodeAt(0))),[v,id,c,sp,nom]=new TextDecoder().decode(new Uint8Array(b)).split("|");
+  if(v!=="1"||!Object.prototype.hasOwnProperty.call(F,id)||!/^[012]{5}$/.test(c)||!/^[-0-4]$/.test(sp))return null;return{id,c:[...c].map(Number),sp:sp==="-"?-1:+sp,nom:netNom(nom)}}catch(e){return null}}
+ function adresse(){const m=/^#defi=([\w-]+)$/.exec(location.hash);if(!m)return;const d=lire(m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  if(!d)return annonce("CE DÉFI EST ILLISIBLE","REDEMANDE LE LIEN À TON POTE",1);
+  recu=d;if(scene==="menu")arrive();else if(scene!=="titre")annonce(qui(d).toUpperCase()+" TE DÉFIE !","REVIENS AU MENU POUR RÉPONDRE",1)}
+ // ----- Recevoir -----
+ function arrive(){if(!recu)return false;const d=recu;recu=null;gen++;debut=0;passe=null;
+  choisir(qui(d).toUpperCase()+" TE DÉFIE !",[d.id],id=>{G={mode:"defi",p1:id,queue:[],score:0,hp:[100,100],noms:[S.nom||F[id].n,qui(d)],titre:"DÉFI À DISTANCE",d,k:0};match(d.id)},{pris:[null,d.id],noms:["TOI",""],retour:()=>menu()});return true}
+ // Le coup suivant du défi. Après les cinq, le combattant improvise, toujours pareil pour un même lien.
+ function coup(){const d=G.d,k=G.k++;if(k===d.sp&&G.spe[1])G.arme[1]=1;return COUPS[k<N?d.c[k]:(d.c.reduce((s,v)=>s*3+v,7)*(k+3)+(k*k>>1))%3]}
+ function bilan(msg){const a=G.perdu[1],b=G.perdu[0],id=G.p1;return[`${msg} ${Math.max(a,b)} à ${Math.min(a,b)}.`,[["⚔️ Répondre",()=>prepare(id,[a,b])]]]}
+ // ----- Préparer -----
+ function nouveau(){choisir("CHOISIS TON COMBATTANT",[],id=>prepare(id),{noms:["TOI",""]})}
+ function prepare(id,score){gen++;passe=null;scene="defi";arena=lieu(id);G={mode:"prepa",p1:id,p2:id,queue:[],score:0,hp:[100,100]};P={id,score,c:[],sp:-1,arme:0,geste:null};etape()}
+ function etape(){const n=P.c.length;
+  if(n===N)return ui(`Tes ${N} coups sont prêts. S'il faut plus de manches, ${F[P.id].n} improvise.`,[["📨 Envoyer",ouvre],["🔁 Refaire",()=>prepare(P.id,P.score)],["🏠 Menu",menu]]);
+  const sp=(SPE[P.id]||{}).n;
+  ui(`Coup ${n+1} sur ${N}. ${P.c.length?"Bien caché.":"Ton pote ne verra rien."}`,[...COUPS.map((m,i)=>[M[m][0]+" "+m,()=>{if(P.arme){P.sp=n;P.arme=0;brass(110)}P.c.push(i);P.geste={a:m,t0:t};hit(.12,2500,.6);kickDrum(.5);etape()}]),...(sp&&P.sp<0?[[(P.arme?"⭐ PRÊT ! ":"⭐ SPÉCIAL X2 : ")+sp,()=>{P.arme^=1;if(P.arme)brass(110);etape()}]]:[])])}
+ function dessine(){if(!P)return;const {T,ST,I}=TEMPLE,g=P.geste,A=g&&AN[g.a],k=g?Math.floor((t-g.t0)*16.7/A.ms):0,on=g&&k<A.f.length;
+  c.fillStyle="#0009";c.beginPath();c.ellipse(58,161,27,4,0,0,7);c.fill();sprite(c,P.id,58,160,on?g.a:"garde",on?k:pas(P.id,"garde"),1);
+  mot("DÉFI À DISTANCE",213,46,15,"#fcb400");
+  for(let i=0;i<N;i++){const x=112+i*41,y=56,ici=i===P.c.length;R_("#000",x-1,y-1,40,50);R_(ici&&t%40<26?"#fcd848":"#7c7c94",x,y,38,48);R_("#1c1c2c",x+2,y+2,34,44);
+   if(i<P.c.length){const im=I.ms34,w=im.width/3;c.imageSmoothingEnabled=false;c.drawImage(im,P.c[i]*w,0,w,im.height,x+19-w/2|0,y+23-im.height/2|0,w,im.height);if(i===P.sp)mot("X2",x+19,y+58,12,"#fc9018")}
+   else mot(ici&&P.arme?"X2":String(i+1),x+19,y+30,16,ici?"#fcd848":"#54546c")}}
+ // ----- Envoyer -----
+ function pret(){const nom=netNom(champ.value),de=nom||F[P.id].n,f=F[P.id].n,avec=de===f?"":" avec "+f,s=P.score;lien=SITE+"#defi="+ecrit({id:P.id,c:P.c,sp:P.sp,nom});
+  mots=(s?s[0]>s[1]?`${de} gagne ${s[0]} à ${s[1]} et te redéfie${avec} !`:`${de} perd ${s[1]} à ${s[0]} et veut sa revanche${avec} !`:`${de} te défie${avec} à Mortal Chifoumi !`)+" Pierre, feuille ou ciseaux ?";
+  const a=bas.querySelector("a");if(a)a.href="https://wa.me/?text="+encodeURIComponent(mots+" "+lien)}
+ const refus={};
+ async function partage(){pret();try{await navigator.share({title:"Mortal Chifoumi",text:mots,url:lien});info.textContent="Défi envoyé !"}catch(e){if(e&&e.name==="AbortError")return;refus.p=1;boutons()}}
+ async function copie(){pret();try{await navigator.clipboard.writeText(mots+" "+lien);info.textContent="Lien copié. Colle-le dans la discussion."}catch(e){info.textContent="La copie est refusée ici. Passe par WhatsApp."}}
+ function boutons(){const b=(s,f)=>{const e=document.createElement("button");e.textContent=s;e.onclick=f;return e},L=[];
+  let ok=!!navigator.share&&!refus.p;try{if(ok&&navigator.canShare)ok=navigator.canShare({title:"a",text:"a",url:SITE})}catch(e){ok=false}
+  if(ok)L.push(b("Partager",partage));else{const a=document.createElement("a");a.textContent="WhatsApp";a.target="_blank";a.rel="noopener";L.push(a)}
+  L.push(b("Copier le lien",copie),b("Retour",()=>{$d.hidden=true}));bas.replaceChildren(...L);pret()}
+ function ouvre(){champ.value=S.nom||"";info.textContent="Ton pote ouvre le lien, choisit son combattant et joue contre tes coups.";$d.hidden=false;boutons()}
+ champ.oninput=()=>{S.nom=netNom(champ.value);save();pret()};
+ addEventListener("keydown",e=>{if($d.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")$d.hidden=true},true);
+ addEventListener("hashchange",adresse);
+ return{adresse,arrive,coup,bilan,nouveau,prepare,dessine,attend:()=>recu&&qui(recu)}})();
+titre();draw();DEFI.adresse();NUAGE.ouvre();PHOTO.cherche();
 </script></body></html>
