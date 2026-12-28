@@ -1239,7 +1239,7 @@ const TEMPLE=(()=>{
   Zs=[];ORDRE=[...BASE,...CACHES.filter(visible)];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;R("#000",0,0,W,H);
   if(!Object.values(I).every(i=>i.complete&&i.naturalWidth))return;
   if(secoue>0){secoue--;c.translate(0,(secoue%2?1:-1)*Math.ceil(secoue/3))}
-  if(scene==="titre"){fond("titre");torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(DEFI.attend())T("fa",DEFI.attend()+" TE DÉFIE !",160,188,BLANC);zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
+  if(scene==="titre"){fond("titre");torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(DEFI.attend()){const s=DEFI.attend(),g=rendu("fa",propre("fa",s),BLANC).l<300;T(g?"fa":"d",s,160,g?188:191,BLANC)}zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
   else if(scene==="menu"&&ecran==="menu"){cadre();zone(30,24,56,64,null,()=>secret("G"));zone(234,24,56,64,null,()=>secret("D"));const L=lignes();if(cur>=L.length)cur=0;const pas=L.length>8?16:L.length>7?18:L.length>6?20:22,y0=L.length>8?56:L.length>7?58:L.length>6?62:69;
    L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC)}
   else if(scene==="menu"&&ecran==="options"){cadre();T("fa","OPTIONS",160,58,OR);
@@ -1402,7 +1402,7 @@ const PHOTO=(()=>{
  function prends(){const w=G.win,l=1-w,id=w?G.p2:G.p1,ide=w?G.p1:G.p2,f=G.f,champion=G.mode==="amis"?!!S.amis.champion:!w&&(G.mode==="tour"&&!G.queue.length||G.mode==="hist"&&G.p2==="ombre");
   const doux=!!(f&&f.doux);let mot="";for(let i=0;i<12&&(!mot||coupe(mot,200).length>2);i++)mot=doux?`${nm(l)} : « ${rnd(MERCI[ide])} »`:`« ${dit(id,"say")} »`;
   G.photo={id,ide,mot,nom:nm(w),nomE:nm(l),alt:G.alt[w],altE:G.alt[l],arene:arena,furie:G.hp[w]<=50&&!doux,doux,
-   coup:f?(doux?"Fin gentille : ":f.vol?"Fatality piquée : ":"Fatality : ")+f.f.n:"",
+   score:G.mode==="defi"?[G.perdu[l],G.perdu[w]]:null,coup:f?(doux?"Fin gentille : ":f.vol?"Fatality piquée : ":"Fatality : ")+f.f.n:"",
    tampon:champion?(G.mode==="hist"?"VILLE RALLUMÉE":"CHAMPION"+(FEM(id)&&nm(w)===F[id].n?"NE":"")):FANNIE()?"FANNIE !":G.mode==="surv"&&!w&&G.score>1?G.score+" DE SUITE":""}}
  function peint(q){
   // La scène, à la taille du jeu, avec la même trame ; l'écran est remis comme il était
@@ -1423,7 +1423,7 @@ const PHOTO=(()=>{
   R("#000",0,Y0,L,H-Y0);g.drawImage(I.mur,0,0,L,H-Y0-4,0,Y0+4,L,H-Y0-4);R("#7c7c94",0,Y0+1,L,1);R("#343450",0,Y0+2,L,2);
   const mots=egal(q.mot,200).slice(0,3),h=16+13+(q.coup?13:0)+mots.length*12;let y=Y0+5+Math.max(0,(H-Y0-5-h)/2);
   const t=q.nom.toUpperCase()+" GAGNE !";cale("fa",t,L/2,y,FEU,204);y+=17;
-  cale("d",(q.nom!==F[q.id].n?"avec "+F[q.id].n+", ":"")+"contre "+q.nomE,L/2,y,BLANC,204);y+=13;
+  cale("d",(q.nom!==F[q.id].n?"avec "+F[q.id].n+", ":"")+"contre "+q.nomE+(q.score?`, ${q.score[0]} à ${q.score[1]}`:""),L/2,y,BLANC,204);y+=13;
   if(q.coup){cale("d",net(q.coup),L/2,y,JAUNE,204);y+=13}
   mots.forEach(m=>{mets("d",m,L/2,y,BLANC);y+=12});
   return k}
@@ -1451,31 +1451,31 @@ const PHOTO=(()=>{
  function ferme(){ouverte=false;$p.hidden=true;im.removeAttribute("src");const f=suite;suite=null;f&&f()}
  // Clavier : le jeu, dessous, ne doit rien recevoir
  addEventListener("keydown",e=>{if(!ouverte)return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();ferme()}},true);
- return{prends,ouvre,bouton:()=>["📸 Partager",ouvre],
+ return{prends,ouvre,bouton:()=>[G.mode==="defi"?"📸 Résultat":"📸 Partager",ouvre],
   // Une scène qui s'enchaîne toute seule attend que l'affiche soit refermée
   apres(f){const g=gen;ouverte?suite=()=>g===gen&&f():f()},
   // Page en ligne : téléchargement par l'app Claude, seulement pour ceux qui y ont droit
   async cherche(){try{if(window.claude&&window.claude.use)dl=await window.claude.use("downloads");if(dl&&ouverte)boutons()}catch(e){}}}})();
 // ---------- Défi à distance : cinq coups préparés, envoyés dans un lien ----------
 // Tout le défi tient dans le lien (#defi=...), rien ne passe par un serveur. Le lien mène toujours au site, même créé depuis le fichier ou la page Claude.
-// Contenu : 1|combattant|coups (0 à 2)|numéro du coup spécial ou -|prénom, brouillé pour ne pas se lire d'un coup d'œil. lire() refuse tout ce qui sort de ce format.
+// Contenu : 1|combattant|coups (0 à 2)|numéro du coup spécial ou -|prénom|score du combat d'avant (facultatif), brouillé pour ne pas se lire d'un coup d'œil. lire() refuse tout ce qui sort de ce format.
 const DEFI=(()=>{
  const SITE="https://baba5569g.github.io/mortal-chifoumi/",COUPS=["pierre","feuille","ciseaux"],N=5,$d=$("defi"),champ=$("defi-nom"),info=$("defi-info"),bas=$("defi-bas");
  let recu=null,P=null,lien="",mots="";
- const netNom=s=>String(s||"").replace(/[^\p{L}\p{N} '-]/gu,"").trim().slice(0,10),qui=d=>d.nom||F[d.id].n;
+ const titreDe=d=>d.score?`${qui(d)} ${d.score[0]>d.score[1]?"gagne":"perd"} ${Math.max(...d.score)} à ${Math.min(...d.score)} et te redéfie !`:qui(d)+" te défie !",netNom=s=>String(s||"").replace(/[^\p{L}\p{N} '-]/gu,"").trim().slice(0,10),qui=d=>d.nom||F[d.id].n;
  const brouille=b=>b.map((v,i)=>v^(i*37+91&255));
- const ecrit=d=>btoa(String.fromCharCode(...brouille([...new TextEncoder().encode(["1",d.id,d.c.join(""),d.sp<0?"-":d.sp,d.nom].join("|"))]))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
- function lire(x){try{if(x.length>120)return null;const b=brouille([...atob(x.replace(/-/g,"+").replace(/_/g,"/"))].map(k=>k.charCodeAt(0))),[v,id,c,sp,nom]=new TextDecoder().decode(new Uint8Array(b)).split("|");
-  if(v!=="1"||!Object.prototype.hasOwnProperty.call(F,id)||!/^[012]{5}$/.test(c)||!/^[-0-4]$/.test(sp))return null;return{id,c:[...c].map(Number),sp:sp==="-"?-1:+sp,nom:netNom(nom)}}catch(e){return null}}
+ const ecrit=d=>btoa(String.fromCharCode(...brouille([...new TextEncoder().encode(["1",d.id,d.c.join(""),d.sp<0?"-":d.sp,d.nom,...(d.score?[d.score.join("")]:[])].join("|"))]))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ function lire(x){try{if(x.length>120)return null;const b=brouille([...atob(x.replace(/-/g,"+").replace(/_/g,"/"))].map(k=>k.charCodeAt(0))),[v,id,c,sp,nom,sc]=new TextDecoder().decode(new Uint8Array(b)).split("|");
+  if(v!=="1"||!Object.prototype.hasOwnProperty.call(F,id)||!/^[012]{5}$/.test(c)||!/^[-0-4]$/.test(sp))return null;return{id,c:[...c].map(Number),sp:sp==="-"?-1:+sp,nom:netNom(nom),score:/^[0-3]{2}$/.test(sc||"")&&sc[0]!==sc[1]?[+sc[0],+sc[1]]:null}}catch(e){return null}}
  function adresse(){const m=/^#defi=([\w-]+)$/.exec(location.hash);if(!m)return;const d=lire(m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   if(!d)return annonce("CE DÉFI EST ILLISIBLE","REDEMANDE LE LIEN À TON POTE",1);
   recu=d;if(scene==="menu")arrive();else if(scene!=="titre")annonce(qui(d).toUpperCase()+" TE DÉFIE !","REVIENS AU MENU POUR RÉPONDRE",1)}
  // ----- Recevoir -----
  function arrive(){if(!recu)return false;const d=recu;recu=null;gen++;debut=0;passe=null;
-  choisir(qui(d).toUpperCase()+" TE DÉFIE !",[d.id],id=>{G={mode:"defi",p1:id,queue:[],score:0,hp:[100,100],noms:[S.nom||F[id].n,qui(d)],titre:"DÉFI À DISTANCE",d,k:0};match(d.id)},{pris:[null,d.id],noms:["TOI",""],retour:()=>menu()});return true}
+  choisir(titreDe(d).toUpperCase(),[d.id],id=>{G={mode:"defi",p1:id,queue:[],score:0,hp:[100,100],noms:[S.nom||F[id].n,qui(d)],titre:"DÉFI À DISTANCE",d,k:0};match(d.id)},{pris:[null,d.id],noms:["TOI",""],retour:()=>menu()});return true}
  // Le coup suivant du défi. Après les cinq, le combattant improvise, toujours pareil pour un même lien.
  function coup(){const d=G.d,k=G.k++;if(k===d.sp&&G.spe[1])G.arme[1]=1;return COUPS[k<N?d.c[k]:(d.c.reduce((s,v)=>s*3+v,7)*(k+3)+(k*k>>1))%3]}
- function bilan(msg){const a=G.perdu[1],b=G.perdu[0],id=G.p1;return[`${msg} ${Math.max(a,b)} à ${Math.min(a,b)}.`,[["⚔️ Répondre",()=>prepare(id,[a,b])]]]}
+ function bilan(msg){const a=G.perdu[1],b=G.perdu[0],id=G.p1;return[`${msg} ${Math.max(a,b)} à ${Math.min(a,b)}. Envoie le résultat à ${nm(1)} !`,[["⚔️ Répondre",()=>prepare(id,[a,b])]]]}
  // ----- Préparer -----
  function nouveau(){choisir("CHOISIS TON COMBATTANT",[],id=>prepare(id),{noms:["TOI",""]})}
  function prepare(id,score){gen++;passe=null;scene="defi";arena=lieu(id);G={mode:"prepa",p1:id,p2:id,queue:[],score:0,hp:[100,100]};P={id,score,c:[],sp:-1,arme:0,geste:null};etape()}
@@ -1490,7 +1490,7 @@ const DEFI=(()=>{
    if(i<P.c.length){const im=I.ms34,w=im.width/3;c.imageSmoothingEnabled=false;c.drawImage(im,P.c[i]*w,0,w,im.height,x+19-w/2|0,y+23-im.height/2|0,w,im.height);if(i===P.sp)mot("X2",x+19,y+58,12,"#fc9018")}
    else mot(ici&&P.arme?"X2":String(i+1),x+19,y+30,16,ici?"#fcd848":"#54546c")}}
  // ----- Envoyer -----
- function pret(){const nom=netNom(champ.value),de=nom||F[P.id].n,f=F[P.id].n,avec=de===f?"":" avec "+f,s=P.score;lien=SITE+"#defi="+ecrit({id:P.id,c:P.c,sp:P.sp,nom});
+ function pret(){const nom=netNom(champ.value),de=nom||F[P.id].n,f=F[P.id].n,avec=de===f?"":" avec "+f,s=P.score;lien=SITE+"#defi="+ecrit({id:P.id,c:P.c,sp:P.sp,nom,score:P.score});
   mots=(s?s[0]>s[1]?`${de} gagne ${s[0]} à ${s[1]} et te redéfie${avec} !`:`${de} perd ${s[1]} à ${s[0]} et veut sa revanche${avec} !`:`${de} te défie${avec} à Mortal Chifoumi !`)+" Pierre, feuille ou ciseaux ?";
   const a=bas.querySelector("a");if(a)a.href="https://wa.me/?text="+encodeURIComponent(mots+" "+lien)}
  const refus={};
@@ -1504,6 +1504,6 @@ const DEFI=(()=>{
  champ.oninput=()=>{S.nom=netNom(champ.value);save();pret()};
  addEventListener("keydown",e=>{if($d.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")$d.hidden=true},true);
  addEventListener("hashchange",adresse);
- return{adresse,arrive,coup,bilan,nouveau,prepare,dessine,attend:()=>recu&&qui(recu)}})();
+ return{adresse,arrive,coup,bilan,nouveau,prepare,dessine,attend:()=>recu&&titreDe(recu).toUpperCase()}})();
 titre();draw();DEFI.adresse();NUAGE.ouvre();PHOTO.cherche();
 </script></body></html>
