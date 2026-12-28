@@ -1,8 +1,11 @@
 {
+ "id": "./",
  "name": "Mortal Chifoumi",
  "short_name": "Chifoumi",
+ "description": "Un jeu de combat façon borne d'arcade, basé sur pierre-feuille-ciseaux.",
  "lang": "fr",
  "start_url": "./",
+ "scope": "./",
  "display": "standalone",
  "background_color": "#000000",
  "theme_color": "#000000",
@@ -10,12 +13,20 @@
   {
    "src": "icone-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "icone-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }
