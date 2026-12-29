@@ -1548,16 +1548,17 @@ halloween:{
 
  const paques=a=>{const n=a%19,s=a/100|0,k=a%100,h=(19*n+s-(s>>2)-((s-((s+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(s%4)+2*(k>>2)-h-k%4)%7,m=(n+11*h+22*l)/451|0,q=h+l-7*m+114;return[(q/31|0),q%31+1]};
  const L={ // de, à : [mois, jour] ; salut : le mot de la fête ; carte : titre de la carte
-  avril:{de:[4,1],a:[4,1],salut:"POISSON D'AVRIL !",ligne:"CARTE POISSON",carte:"POISSON D'AVRIL !",mots:"Poisson d'avril !",voeu:["Colle cette carte dans le dos de quelqu'un.","Cette carte sent un peu la marée.","Tu as gagné un million ! Ou un poisson."],t:"sardine",cadeau:"PÊCHE DU JOUR",lieu:9},
-  an:{de:[12,31],a:[1,2],salut:"BONNE ANNÉE",ligne:"CARTE DE VŒUX",carte:"BONNE ANNÉE",mots:"Bonne année",voeu:["Santé, bonheur, et des fannies.","Que tes ciseaux coupent toute l'année.","Moins de feuilles, plus de pierres."],t:"reveillon",cadeau:"CADEAU DU NOUVEL AN",lieu:10},
-  valentin:{de:[2,13],a:[2,15],salut:"JOYEUSE SAINT-VALENTIN",ligne:"CARTE À BISOUS",carte:"SAINT-VALENTIN",mots:"Joyeuse Saint-Valentin !",voeu:["Pierre, feuille, ciseaux... bisou.","Tu me fais plus d'effet qu'une Fatality.","Mon cœur bat pour toi. Mes poings aussi."],t:"cupidon",cadeau:"CADEAU DE CUPIDON",lieu:7},
+  avril:{de:[4,1],a:[4,7],salut:"POISSON D'AVRIL !",ligne:"CARTE POISSON",carte:"POISSON D'AVRIL !",mots:"Poisson d'avril !",voeu:["Colle cette carte dans le dos de quelqu'un.","Cette carte sent un peu la marée.","Tu as gagné un million ! Ou un poisson."],t:"sardine",cadeau:"PÊCHE DU JOUR",lieu:9},
+  an:{de:[12,31],a:[1,6],salut:"BONNE ANNÉE",ligne:"CARTE DE VŒUX",carte:"BONNE ANNÉE",mots:"Bonne année",voeu:["Santé, bonheur, et des fannies.","Que tes ciseaux coupent toute l'année.","Moins de feuilles, plus de pierres."],t:"reveillon",cadeau:"CADEAU DU NOUVEL AN",lieu:10},
+  valentin:{de:[2,10],a:[2,16],salut:"JOYEUSE SAINT-VALENTIN",ligne:"CARTE À BISOUS",carte:"SAINT-VALENTIN",mots:"Joyeuse Saint-Valentin !",voeu:["Pierre, feuille, ciseaux... bisou.","Tu me fais plus d'effet qu'une Fatality.","Mon cœur bat pour toi. Mes poings aussi."],t:"cupidon",cadeau:"CADEAU DE CUPIDON",lieu:7},
   paques:{salut:"JOYEUSES PÂQUES",ligne:"CARTE DE PÂQUES",carte:"JOYEUSES PÂQUES",mots:"Joyeuses Pâques !",voeu:["Le dernier œuf trouvé a perdu.","Du chocolat pour toi. Enfin, il en restait.","Les cloches sont passées. Coucou, toi !"],t:"chocolat",cadeau:"CADEAU DES CLOCHES",lieu:7},
-  juil:{de:[7,13],a:[7,14],salut:"VIVE LE 14 JUILLET",ligne:"CARTE DU 14",carte:"VIVE LE 14 JUILLET",mots:"Vive le 14 juillet !",voeu:["Oh, la belle bleue !","Liberté, égalité, chifoumi.","Rendez-vous au bal. Prends tes baskets."],t:"quatorze",cadeau:"CADEAU DU 14 JUILLET",lieu:10},
+  juil:{de:[7,11],a:[7,17],salut:"VIVE LE 14 JUILLET",ligne:"CARTE DU 14",carte:"VIVE LE 14 JUILLET",mots:"Vive le 14 juillet !",voeu:["Oh, la belle bleue !","Liberté, égalité, chifoumi.","Rendez-vous au bal. Prends tes baskets."],t:"quatorze",cadeau:"CADEAU DU 14 JUILLET",lieu:10},
   halloween:{de:[10,25],a:[11,1],salut:"JOYEUX HALLOWEEN",ligne:"CARTE MAUDITE",carte:"JOYEUX HALLOWEEN",mots:"Joyeux Halloween !",voeu:["Des bonbons, ou une Fatality !","Dors bien. Vérifie quand même sous le lit.","Cette carte te regarde."],t:"citrouille",cadeau:"BONBON D'HALLOWEEN",lieu:8},
-  noel:{de:[12,18],a:[12,26],salut:"JOYEUX NOËL",ligne:"CARTE DE NOËL",carte:"JOYEUX NOËL",mots:"Joyeux Noël !",voeu:["Tu n'as pas été sage. Voilà une carte.","Ton cadeau ? Une revanche.","Laisse un verre de lait. Et ta garde ouverte."],t:"perenoel",cadeau:"CADEAU DU PÈRE NOËL",lieu:1}};
+  noel:{de:[12,18],a:[12,30],salut:"JOYEUX NOËL",ligne:"CARTE DE NOËL",carte:"JOYEUX NOËL",mots:"Joyeux Noël !",voeu:["Tu n'as pas été sage. Voilà une carte.","Ton cadeau ? Une revanche.","Laisse un verre de lait. Et ta garde ouverte."],t:"perenoel",cadeau:"CADEAU DU PÈRE NOËL",lieu:1}};
  const nuit=(a,m,j)=>Date.UTC(a,m-1,j)/864e5;
- function cherche(d=new Date()){const a=d.getFullYear(),m=d.getMonth()+1,j=d.getDate(),n=m*100+j;
-  for(const k in L){if(k==="paques"){const[pm,pj]=paques(a),e=nuit(a,m,j)-nuit(a,pm,pj);if(e>=-2&&e<=1)return k;continue}
+ function cherche(d=new Date()){const a=d.getFullYear(),m=d.getMonth()+1,j=d.getDate(),n=m*100+j,[pm,pj]=paques(a),e=nuit(a,m,j)-nuit(a,pm,pj);
+  if(n===401)return"avril";if(e>=-5&&e<=1)return"paques"; // Pâques passe avant la semaine du poisson, sauf le 1er avril
+  for(const k in L){if(k==="paques")continue;
    const x=L[k].de[0]*100+L[k].de[1],y=L[k].a[0]*100+L[k].a[1];if(x<=y?n>=x&&n<=y:n>=x||n<=y)return k}
   return null}
  let k=null;const maj=()=>{k=FORCE===null?cherche():FORCE||null;return k};maj();
