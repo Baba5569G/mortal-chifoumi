@@ -1030,7 +1030,7 @@ function end(){
   else{S.tour=1;msg="🏆 CHAMPION ! L'Ombre est débloquée.";next=[["🎬 Voir la fin",()=>fin(G.p1)]];later(()=>CARTES.apres(()=>PHOTO.apres(()=>fin(G.p1))),5000)}}
  if(G.mode==="amis"){const [r,i]=G.m,x=S.amis.arbre[r][i];if(x.g===null){x.g=G.win;avance(r,i)}const w=S.amis.champion;if(w){msg=`🏆 ${w.nom} remporte le tournoi !`;next=[["🎬 Voir la fin",()=>fin(w.id,w.nom)]];later(()=>CARTES.apres(()=>PHOTO.apres(()=>fin(w.id,w.nom))),5000)}else next=[["📋 Voir le tableau",tableau]]}
  if(G.mode==="hist")[msg,next]=hBilan(msg);if(G.mode==="defi")[msg,next]=DEFI.bilan(msg);const J=G.jour?JOUR.fin(msg):null;if(J)[msg,next]=J.r;
- PHOTO.prends();bilan();FETES.cadeau();save();dire(G.mode==="surv"&&G.win?"fini":FANNIE()&&(!G.win||aDeux())?"parfait":aDeux()?"vainqueur":G.win?"perdu":"gagne");const L=[...next,PHOTO.bouton(),JOURNAL.bouton(),["🏠 Menu",menu]],K=CARTES.gagne(),KS=K?[K,...(J&&J.neuf?[CARTES.gagne(),CARTES.gagne()]:[])]:[],montreK=i=>KS[i]?CARTES.ouvre(KS[i],()=>montreK(i+1)):ui(msg,L);ui(msg,K?[[KS.length>1?`🃏 Ouvrir mes ${KS.length} cartes`:"🃏 Ouvrir ma carte",()=>montreK(0)],...L]:L)}
+ PHOTO.prends();bilan();FETES.cadeau();save();dire(G.mode==="surv"&&G.win?"fini":FANNIE()&&(!G.win||aDeux())?"parfait":aDeux()?"vainqueur":G.win?"perdu":"gagne");const L=[...next,PHOTO.bouton(),JOURNAL.bouton(),["🏠 Menu",menu]],K=CARTES.gagne(),KS=K?[K,...(J&&J.neuf?[CARTES.gagne(),CARTES.gagne()]:[])]:[],montreK=i=>KS[i]?CARTES.ouvre(KS[i],()=>montreK(i+1)):ui(msg,L);ui(msg,K?[[KS.length>1?`🃏 Ouvrir mes ${KS.length} cartes`:"🃏 Ouvrir ma carte",()=>montreK(0)],...L.map(b=>b[1]===menu?[b[0],()=>{const va=i=>KS[i]?CARTES.ouvre(KS[i],()=>va(i+1)):menu();va(0)}]:b)]:L)}
 // ---------- Fins gentilles : une par combattant, à la place d'une Fatality ----------
 // Même forme que FAT : go(o) au départ, fond(o) derrière les combattants, dessus(o) devant. La dernière image reste à l'écran : tout doit tenir quand o.d continue.
 const REPERES={};
@@ -3240,7 +3240,7 @@ const ROUE=(()=>{
  const DUREE=4500; // en millisecondes, pour finir à l'heure même si l'image saccade
  function revele(){E.fini=t;const l=E.l,K=E.gains,nul=l.pourri,seule=!K.length,cj=carteDuJour();if(cj)K.push(cj);if(nul){sweep(300,70,.7,.2,"sawtooth",900);tone(110,.5,"square",.08)}else [523,659,784,1047,1319].forEach((f,i)=>later(()=>tone(f,.3,"square",.09),i*110));
   const msg=`${l.n} !\nJim : « ${l.dit} »`+(nul?"\nJim s'excuse avec une carte.":l.tenue&&seule?"\nElle t'attend au choix du combattant, avec TENUE.":"")+(cj?"\nTa carte du jour est avec.":""),fin=[[enAttente()?"🎡 Tourner encore":"🏠 Menu",()=>enAttente()?ouvre():menu()]],montre=i=>K[i]?CARTES.ouvre(K[i],()=>montre(i+1)):ui(msg,fin);
-  ui(msg,K.length?[[K.length>1?`🃏 Ouvrir mes ${K.length} cartes`:"🃏 Ouvrir ma carte",()=>montre(0)],...fin]:fin)}
+  ui(msg,K.length?[[K.length>1?`🃏 Ouvrir mes ${K.length} cartes`:"🃏 Ouvrir ma carte",()=>montre(0)],[fin[0][0],()=>{const va=i=>K[i]?CARTES.ouvre(K[i],()=>va(i+1)):fin[0][1]();va(0)}]]:fin)}
  // ----- Dessin -----
  const objetDe={
   brillante(){petiteCarte(0,0,.8,0,3);O_("#fcfcfc",8,-12,2.5);O_("#fcfcfc",-9,9,1.8)},rares(){petiteCarte(-4,1,.7,-.25,3);petiteCarte(5,1,.7,.2,0)},cartes(){petiteCarte(-7,2,.62,-.35,0);petiteCarte(7,2,.62,.35,2);petiteCarte(0,-1,.66,0,1)},
