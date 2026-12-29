@@ -541,10 +541,10 @@ function match(p2){
  LU=[lutteur(-45,1),lutteur(365,-1)];GT=[];ECL=[];LU.forEach((f,i)=>{if((i?G.p2:G.p1)!=="estelle")return va(f,POS[i],1100);f.x=POS[i];f.cache=true;later(()=>{f.cache=false;ECL.push([f.x,t]);sweep(300,1500,.3,.2);tone(1200,.25,"triangle",.1)},750)});scene="vs";fxAt=t;const duo=G.mode==="hist"?(G.p2==="ombre"?"Dernier combat. Bats L'Ombre, et la ville se rallume !":`Combat ${S.hist.k+1} sur 5. L'ampoule est au vainqueur !`):FETES.duo(G.p1,p2)||intro([G.p1,p2].sort().join(" "));
  ui(duo||`${F[G.p1].n} : « ${dit(G.p1,"say")} » — ${F[p2].n} : « ${dit(p2,"say")} »`);
  dire("prets");apresLecture(()=>FETES.debut(()=>{scene="fight";G.round=1;G.rt=t;gong();dire("round","fight");turn()}),2600,G.mode==="hist"?0:LIRE,true)}
-// LIRE : temps de lecture en plus. sauter : ce que fait le bouton PASSER (saute tous les dialogues) ; passe : un appui ailleurs (texte suivant).
+// LIRE : temps de lecture en plus. sauter : le bouton PASSER, un seul texte à la fois, sans délai ; passe : un appui ailleurs.
 const LIRE=3000;let passe=null,sauter=null;
 function apresLecture(f,min,plus=0,saut){const g=gen,t0=Date.now(),n=$("msg").textContent.length,fin=Math.max(min,Math.min(6000,800+n*28+Math.max(0,n-60)*14))+plus;let fait=false;
- const go=()=>{if(fait||g!==gen)return;fait=true;passe=sauter=null;f()};sauter=saut?()=>{if(fait||g!==gen)return;fait=true;passe=sauter=null;(saut===true?f:saut)()}:null;if(sauter)sauter.g=g;setTimeout(go,fin);passe=()=>Date.now()-t0>=min?go():setTimeout(go,min-(Date.now()-t0))}
+ const go=()=>{if(fait||g!==gen)return;fait=true;passe=sauter=null;f()};sauter=saut?()=>{if(fait||g!==gen)return;fait=true;passe=sauter=null;f()}:null;if(sauter)sauter.g=g;setTimeout(go,fin);passe=()=>Date.now()-t0>=min?go():setTimeout(go,min-(Date.now()-t0))}
 $("scene").onclick=()=>{if(scene==="titre")demarre();else if(passe)passe()};
 const H=[];
 function cpu(){if(S.niv===2){const k=Object.keys(M),g=devine(k);return g&&Math.random()<(G.p2==="ombre"?niveau().boss:niveau().lit)?k.find(x=>M[x][1]===g):rnd(k)}const k=Object.keys(M),n={},last=H[H.length-1];H.forEach((m,i)=>{if(i&&H[i-1]===last)n[m]=(n[m]||0)+1});
@@ -1180,7 +1180,7 @@ const adversaire=q=>q.k<4?chemin(q)[q.k]:q.k===4?q.id:"ombre";
 const hFin=()=>S.histoire||(S.histoire={}); // id du héros : meilleur niveau terminé, de 1 à 3
 function histoire(id){S.hist={id,k:0,av:Math.random()*4|0};save();gen++;scene="hist";G={mode:"hist",p1:id,p2:"ombre"};hSuite([...PROLOGUE,DEPART[id]].map((m,i)=>({v:"prologue",i,m,plus:700+LIRE})),carte)}
 // Enchaîne des écrans { v : décor, m : texte }, puis appelle fin. Un appui passe à la suite.
-function hSuite(L,fin){const g=gen;let i=-1;const n=()=>{if(g!==gen)return;if(++i>=L.length)return fin();const q=L[i];G.h={...q,t0:t};ui(q.m);q.fn&&q.fn();apresLecture(n,500,q.plus??700,fin)};n()}
+function hSuite(L,fin){const g=gen;let i=-1;const n=()=>{if(g!==gen)return;if(++i>=L.length)return fin();const q=L[i];G.h={...q,t0:t};ui(q.m);q.fn&&q.fn();apresLecture(n,500,q.plus??700,true)};n()}
 function carte(){const q=S.hist;gen++;scene="hist";passe=null;G={mode:"hist",p1:q.id,p2:adversaire(q),h:{v:"carte",t0:t}};const o=q.k===5?"Les cinq ampoules sont à toi. Reste L'Ombre, tout là-haut.":q.k===4?"Combat 5 sur 5 : quelqu'un te ressemble beaucoup, sur ce chemin.":`Combat ${q.k+1} sur 5 : ${F[G.p2].n} garde une ampoule.`;
  ui(o,[[q.k===5?"😈 Affronter L'Ombre":"⚔️ Combattre",()=>parle()],["🏠 Menu",menu]])}
 function parle(){const q=S.hist,a=adversaire(q),noms=[F[q.id].n,q.k===4?FAUX[q.id]:F[a].n];gen++;scene="hist";arena=q.k===5?2:q.k%2;G={mode:"hist",p1:q.id,p2:a};const D=PAROLES[q.id+" "+a].map(s=>[s[0]==="<"?0:1,s.slice(1)]),f=([w,s])=>`${noms[w]} : « ${s} »`;
@@ -2407,7 +2407,7 @@ const BAS=(()=>{
  function vise(i){if(i!==cur){cur=i;son(()=>tone(330,.05,"square",.14))}}
  // Après PASSER, un court délai évite qu'un double appui joue un coup sans le vouloir.
  let survol=false,repos=-99;const peutSauter=()=>!!sauter&&sauter.g===gen;
- function saute(){const f=sauter;if(!peutSauter())return;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});survol=false;repos=t;f()}
+ function saute(){const f=sauter;if(!peutSauter()||t-repos<18)return;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});survol=false;repos=t;f()}
  function valide(){if(t-repos<24)return;if(!list.length)return scene==="vs"&&peutSauter()?saute():passe&&passe();if(t-t0<8)return;const f=list[cur][1];appui=cur;appT=t;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});const l=list,g=gen;setTimeout(()=>{if(g===gen&&l===list)f()},130)}
  const ou=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*cv.height/r.height;return Z.findLast(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)};
  cv.addEventListener("click",e=>{if(!actif())return;e.stopImmediatePropagation();const z=ou(e);if(z)z.fn();else if(!menuOuvert&&passe)passe()},true);
