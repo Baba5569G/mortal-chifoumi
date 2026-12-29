@@ -2403,25 +2403,28 @@ const TEMPLE=(()=>{
    T("d",nom||"JOUEUR "+(i+1),x+50,m-11,nom?BLANC:GRIS,-1);T("p",F[p.id].n,x+50,m+4,JAUNE,-1);
    zone(x,y,46,ht,()=>vise(i+1),()=>{vise(i+1);combattant(i)});zone(x+46,y,104,ht,()=>vise(i+1),()=>prenom(i))}
   const w=B.length>2?[84,100,122]:[112,194];let x=7;B.forEach(([s,f],i)=>{const on=cur===n+1+i,g=rendu("fa",propre("fa",s),METAL).l<w[i]-14;BAS.dalle(x,187,w[i]-2,32,on);T(g?"fa":"d",s,x+w[i]/2-1,g?196:198,flash&&on&&t%6<3?BLANC:g?on?FEU:METAL:BLANC);zone(x,184,w[i],40,()=>vise(n+1+i),()=>{vise(n+1+i);if(libre())f()});x+=w[i]})}
- // Album de cartes de Jim, une page par combattant. cur : 0 à 9 = cartes de la page, 10 = retour, 11 = 3 contre 1, 12 = avec un pote.
- let page=0;const libreA=()=>libre()&&!CARTES.ouvert();
- function tourne(d){if(!libreA())return;const n=CARTES.ALBUM.length;page=(page+d+n)%n;if(cur>9)cur=0;son(()=>{hit(.14,2600,.5);sweep(500,900,.1,.08,"triangle",3000)})}
- function carteAlbum(i){if(!libreA())return;cur=i;const k=CARTES.page(page)+i;if(CARTES.nb(k))CARTES.zoom(k);else sNon()}
- function echange(){if(!libreA())return;cur=11;if(!CARTES.troc()){sNon();secoue=6}}
- function avecPote(){if(!libreA())return;cur=12;TROCS.ouvre()}
+ // Album de cartes de Jim, une page par combattant, puis les doubles (dix par page). cur : 0 à 9 = cartes de la page, 10 = retour, 11 = mes doubles, 12 = 3 contre 1, 13 = avec un pote.
+ let page=0;const NP=()=>CARTES.ALBUM.length,enDouble=()=>page>=NP(),pagesD=()=>Math.max(1,Math.ceil(CARTES.aDonner().length/10)),vuesA=()=>enDouble()?CARTES.aDonner().slice((page-NP())*10,(page-NP())*10+10):[...Array(10).keys()].map(i=>CARTES.DE[CARTES.page(page)+i]);
+ function mesDoubles(){if(!libreA())return;page=enDouble()?0:NP();cur=11;son(()=>{hit(.14,2600,.5);sweep(500,900,.1,.08,"triangle",3000)})}
+ const libreA=()=>libre()&&!CARTES.ouvert();
+ function tourne(d){if(!libreA())return;const n=NP()+pagesD();page=(page+d+n)%n;if(cur>9)cur=0;son(()=>{hit(.14,2600,.5);sweep(500,900,.1,.08,"triangle",3000)})}
+ function carteAlbum(i){if(!libreA())return;cur=i;const q=vuesA()[i];if(q&&CARTES.nb(q.cle))CARTES.zoom(q.cle);else sNon()}
+ function echange(){if(!libreA())return;cur=12;if(!CARTES.troc()){sNon();secoue=6}}
+ function avecPote(){if(!libreA())return;cur=13;TROCS.ouvre()}
  function dessineAlbum(){
-  const id=CARTES.page(page),su=CARTES.connu(id),D=CARTES.doubles(),M=CARTES.manque().length;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);
-  const vues=[...Array(10).keys()].map(i=>CARTES.DE[id+i]),ici=vues.filter(q=>CARTES.nb(q.cle)).length;
-  T("fa","ALBUM DE JIM : "+CARTES.combien()+" SUR "+CARTES.TOTAL,160,2,OR);T("fa",su?F[id].n:"???",160,20,METAL);
-  [-1,1].forEach(d=>{for(let i=0;i<8;i++){const x=160+d*(76-i+Math.sin(t/8)*2);R("#000",x-1,26-i-1,3,i*2+3)}for(let i=0;i<8;i++)R("#fcd848",160+d*(76-i+Math.sin(t/8)*2),26-i,1,i*2+1);zone(d<0?52:200,10,68,28,null,()=>tourne(d))});T("p",ici+" SUR 10",268,24,BLANC);
+  page=Math.min(page,NP()+pagesD()-1);const dbl=enDouble(),id=dbl?null:CARTES.page(page),su=dbl||CARTES.connu(id),D=CARTES.doubles(),M=CARTES.manque().length;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);
+  const vues=vuesA(),ici=vues.filter(q=>CARTES.nb(q.cle)).length;
+  T("fa","ALBUM DE JIM : "+CARTES.combien()+" SUR "+CARTES.TOTAL,160,2,OR);T("fa",dbl?"MES DOUBLES":su?F[id].n:"???",160,20,dbl?FEU:METAL);
+  [-1,1].forEach(d=>{for(let i=0;i<8;i++){const x=160+d*(76-i+Math.sin(t/8)*2);R("#000",x-1,26-i-1,3,i*2+3)}for(let i=0;i<8;i++)R("#fcd848",160+d*(76-i+Math.sin(t/8)*2),26-i,1,i*2+1);zone(d<0?52:200,10,68,28,null,()=>tourne(d))});T("p",dbl?pagesD()>1?(page-NP()+1)+" SUR "+pagesD():D?D+" EN TROP":"":ici+" SUR 10",268,24,BLANC);
   R("#000",2,37,316,110);R("#6c3820",3,38,314,108);R("#48241a",4,39,312,106);
   vues.forEach((q,i)=>{const x=6+i%5*62,y=40+(i/5|0)*53,n=CARTES.nb(q.cle);CARTES.vignette(q,x,y,su,i*40);
    if(n>1){const s="X"+n,w=rendu("p",propre("p",s),BLANC).l+6;R("#000",x+57-w,y+3,w,12);R("#d82424",x+58-w,y+4,w-2,10);T("p",s,x+57-w/2,y+6,BLANC)}
    if(n&&CARTES.neuves.has(q.cle)&&t%40<28){R("#000",x+22,y+36,36,12);R("#fcd848",x+23,y+37,34,10);T("p","NEUVE",x+40,y+39,BLANC)}
    if(cur===i){c.strokeStyle=t%24<12?"#fcfcfc":"#48d848";c.lineWidth=2;c.strokeRect(x,y,60,51)}zone(x-1,y-1,62,53,()=>vise(i),()=>carteAlbum(i))});
-  const q=vues[Math.min(9,cur)],L=cur===12?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:["PAS ENCORE GAGNÉE",q.r===2?"Carte brillante. Elle sort environ une fois sur sept.":q.r?"Carte rare. Une fanny en donne toujours au moins une.":"Gagne un combat pour ouvrir un paquet."];
+  if(dbl&&!vues.length){T("fa","AUCUN DOUBLE",160,74,METAL);T("d","Gagne des combats, ils viendront tout seuls.",160,98,BLANC)}
+  const q=vues[Math.min(9,cur)],L=cur===13?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11||!q?["MES DOUBLES",D?"Tu as "+D+(D>1?" cartes":" carte")+" en trop, à échanger. "+(dbl?"Touche une carte pour la voir.":"Touche DOUBLES pour "+(D>1?"les":"la")+" voir."):"Les cartes que tu as en plusieurs fois seront ici."]:cur===12?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:dbl?[q.titre,F[q.id].n+", carte "+["commune","rare","brillante"][q.r]+". Tu l'as "+CARTES.nb(q.cle)+" fois, tu peux en donner "+(CARTES.nb(q.cle)-1)+"."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:["PAS ENCORE GAGNÉE",q.r===2?"Carte brillante. Elle sort environ une fois sur sept.":q.r?"Carte rare. Une fanny en donne toujours au moins une.":"Gagne un combat pour ouvrir un paquet."];
   T("d",L[0],160,151,JAUNE);CARTES.plis(L[1],306).forEach((s,i)=>T("d",s,160,163+i*12,BLANC));
-  const ok=D>=CARTES.TROC&&M>0;let x=7;[["RETOUR",84,()=>{cur=10;retour()}],[ok?"3 CONTRE 1":"DOUBLES : "+D,110,echange],["AVEC UN POTE",112,avecPote]].forEach(([s,w,f],i)=>{const on=cur===10+i,g=rendu("fa",propre("fa",s),METAL).l<w-14,mort=i===1&&!ok;BAS.dalle(x,189,w-2,32,on||i===1&&ok&&t%40<20);T(g?"fa":"d",s,x+w/2-1,g?198:200,mort?SOMBRE:on||i===1?FEU:g?METAL:BLANC);zone(x,186,w,38,()=>vise(10+i),f);x+=w})}
+  const ok=D>=CARTES.TROC&&M>0;let x=7;[["RETOUR",66,()=>{cur=10;retour()}],[dbl?"L'ALBUM":"DOUBLES : "+D,84,mesDoubles],["3 CONTRE 1",78,echange],["AVEC UN POTE",78,avecPote]].forEach(([s,w,f],i)=>{const on=cur===10+i,g=rendu("fa",propre("fa",s),METAL).l<w-14,mort=i===2&&!ok;BAS.dalle(x,189,w-2,32,on||i===2&&ok&&t%40<20);{const p=rendu("d",propre("d",s),METAL).l>w-8;T(p?"p":"d",s,x+w/2-1,p?202:200,mort?SOMBRE:on||i===2?FEU:i===1&&D?JAUNE:BLANC)}zone(x,186,w,38,()=>vise(10+i),f);x+=w})}
  {let x0=null;cv.addEventListener("touchstart",e=>{x0=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
   cv.addEventListener("touchend",e=>{if(!x0||scene!=="menu"||ecran!=="album")return;const p=e.changedTouches[0],a=p.clientX-x0[0],b=p.clientY-x0[1];x0=null;if(Math.abs(a)>45&&Math.abs(a)>Math.abs(b)*1.5){e.preventDefault();tourne(a<0?1:-1)}})}
  // Choix de l'arène, après les combattants : « au hasard » d'abord, puis les arènes ouvertes, puis celles à gagner.
@@ -2466,7 +2469,7 @@ const TEMPLE=(()=>{
   else if(scene==="menu"&&ecran==="niveau"){flash=20;sOk();rangs()[cur][2]()}
   else if(scene==="menu"&&ecran==="options"){const r=reglages()[cur];if(r[3])r[3]()}
   else if(scene==="menu"&&ecran==="amis"){const n=S.amis.n;if(!cur)nombre(S.amis.n<8?1:-4);else if(cur<=n)prenom(cur-1);else basAmis()[cur-n-1][1]()}
-  else if(scene==="menu"&&ecran==="album"){if(cur<10)carteAlbum(cur);else cur===10?retour():cur===11?echange():avecPote()}
+  else if(scene==="menu"&&ecran==="album"){if(cur<10)carteAlbum(cur);else cur===10?retour():cur===11?mesDoubles():cur===12?echange():avecPote()}
   else if(scene==="menu"&&ecran==="defis"){if(cur===DEFIS.length)ouvre("records");else if(cur>DEFIS.length)retour();else sBouge()}
   else if(scene==="menu"){const id=classement()[cur];if(!id)retour();else if(vue(id)){sOk();fondu(()=>{G={};fin(id)})}else sNon()}
   else if(scene==="select"&&sc.lieux){const n=sc.lieux[sc.i];if(ferme(n)){sNon();secoue=6;return}sc.fini=true;selT=t;flash=40;secoue=7;sOk();const s=sc;later(()=>s.cb(n??undefined),750)}
@@ -2483,7 +2486,7 @@ const TEMPLE=(()=>{
   if(scene==="select"&&sc.lieux){const n=sc.lieux.length,m=COLS();if(h)viseL((sc.i+h+n)%n);else if(v)viseL(sc.i+m<n?sc.i+m:sc.i>=m?sc.i-m:n-1);return}
   if(scene==="select"){if(k==="t"||k==="T")habille();else if(k==="c"||k==="C")decoiffe();else if(v){const n=NC(),i=sel+v*n;viseP(i<0?(sel%n+n<ORDRE.length?sel%n+n:ORDRE.length-1):i<ORDRE.length?i:sel>=n?sel%n:ORDRE.length-1)}else if(h){const n=NC(),d=(sel/n|0)*n,m=Math.min(n,ORDRE.length-d);viseP(d+(sel-d+h+m)%m)}return}
   if(ecran==="amis"){const n=S.amis.n,m=n+1+basAmis().length;if(!cur&&h)return nombre(h);if(k==="t"||k==="T")return cur&&cur<=n?combattant(cur-1):sNon();if(h)return vise((cur+h+m)%m);if(v)vise(cur===0?v>0?1:m-1:cur>n?v>0?0:n:v>0?cur+2<=n?cur+2:n+(cur%2?1:basAmis().length):cur>2?cur-2:0);return}
-  if(ecran==="album"){if(h&&cur<10){const n=cur%5+h,r=cur-cur%5;if(n<0||n>4){tourne(h);cur=r+(h>0?0:4)}else vise(r+n)}else if(h)vise(10+(cur-10+h+3)%3);else if(v)vise(cur>9?v<0?[5,7,9][cur-10]:cur:v>0?cur<5?cur+5:cur<7?10:cur<8?11:12:cur>4?cur-5:cur);return}
+  if(ecran==="album"){if(h&&cur<10){const n=cur%5+h,r=cur-cur%5;if(n<0||n>4){tourne(h);cur=r+(h>0?0:4)}else vise(r+n)}else if(h)vise(10+(cur-10+h+4)%4);else if(v)vise(cur>9?v<0?[5,6,8,9][cur-10]:cur:v>0?cur<5?cur+5:cur<6?10:cur<8?11:cur<9?12:13:cur>4?cur-5:cur);return}
   if(ecran==="menu"&&h)return secret(h<0?"G":"D");if(ecran==="defis"){const m=DEFIS.length+2;if(v||h)vise((cur+v*2+h+m)%m);return}const n=ecran==="menu"?lignes().length:ecran==="records"?ORDRE.length+1:ecran==="niveau"?rangs().length:reglages().length;if(v)vise((cur+v+n)%n);
   if(h&&ecran==="options"){const r=reglages()[cur];if(r[1])volume(r[1],barres(r[1])+h);else if(r[2])r[3]()}}
  addEventListener("keydown",e=>{if(!actif()||scene==="titre"||e.ctrlKey||e.metaKey||e.altKey||!NOMS_TOUCHES.test(e.key))return;e.preventDefault();if(!e.repeat||/^Arrow/.test(e.key))touche(e.key)});
