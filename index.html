@@ -155,8 +155,8 @@ function verifie(){const ok=id=>!!F[id];
 const enCours=(k,x)=>{S.cours={...S.cours,[k]:x}};
 function reprise(mode){const q=S.cours&&S.cours[mode];if(!q)return null;
  return[mode==="tour"?`${F[q.p1].n.toUpperCase()}, ENCORE ${q.reste.length} COMBAT${q.reste.length>1?"S":""}, EN ${(NIVEAUX[q.niv]||NIVEAUX[1]).n}`:`${F[q.p1].n.toUpperCase()}, SÉRIE DE ${q.score}, EN ${(NIVEAUX[q.niv]||NIVEAUX[1]).n}`,
-  ()=>{S.niv=q.niv;if(mode==="tour"){G={mode,p1:q.p1,queue:q.reste.slice(1),score:0,hp:[100,100]};match(q.reste[0])}
-   else{G={mode,p1:q.p1,queue:[],score:q.score,hp:[q.hp,100]};match(q.p2||rnd(Object.keys(F).filter(visible).filter(x=>x!==q.p1&&x!=="ombre")))}}]}
+  ()=>{S.niv=q.niv;if(mode==="tour"){G={mode,lieu:q.lieu,p1:q.p1,queue:q.reste.slice(1),score:0,hp:[100,100]};match(q.reste[0])}
+   else{G={mode,lieu:q.lieu,p1:q.p1,queue:[],score:q.score,hp:[q.hp,100]};match(q.p2||rnd(Object.keys(F).filter(visible).filter(x=>x!==q.p1&&x!=="ombre")))}}]}
 // Page en ligne seulement : copie privée dans le compte Claude du joueur connecté. Sans compte, ou dans le fichier téléchargé, il ne se passe rien ici.
 const NUAGE=(()=>{let ref=null,distant=null,pret=false,occupe=false,encore=false,mort=false,minute=0;
  const trie=x=>Array.isArray(x)?x.map(trie):objet(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,trie(x[k])])):x,net=x=>JSON.parse(JSON.stringify(x)),clef=x=>JSON.stringify(trie(net(x)));
@@ -465,14 +465,14 @@ function demarre(){if(scene!=="titre"||debut)return;debut=1;allume();ui("");
  later(()=>{BUS=SFX;gong();brass(73);kickDrum(1);hit(.5,900,.8)},60);[294,349,440,587].forEach((f,i)=>later(()=>{tone(f,.35,"square",.08);tone(f/2,.35,"sawtooth",.08);kickDrum(.5)},650+i*170));
  later(()=>{brass(110);hit(.9,1500,.5);say("Mortal Chifoumi!",1)},1400);later(menu,2900)}
 document.addEventListener("keydown",e=>{if(scene==="titre"&&!e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault();demarre()}});
-function tournoi(me){const others=Object.keys(F).filter(x=>!CACHES.includes(x)&&x!=="ombre"&&x!==me);
- G={mode:"tour",p1:me,queue:me==="ombre"?others:[...others,"ombre"],score:0,hp:[100,100]};match(G.queue.shift())}
+function tournoi(me,lieu){const others=Object.keys(F).filter(x=>!CACHES.includes(x)&&x!=="ombre"&&x!==me);
+ G={mode:"tour",lieu,p1:me,queue:me==="ombre"?others:[...others,"ombre"],score:0,hp:[100,100]};match(G.queue.shift())}
 const VUES={};
 function intro(k,D=DUO,p=""){let L=VUES[p+k];if(!L||!L.length)L=VUES[p+k]=D[k].slice().sort(()=>Math.random()-.5);return L.pop()} // toutes les intros d'une affiche passent avant d'en revoir une
 function match(p2){
- arena=G.mode==="hist"?G.arene:p2==="ombre"||G.titre==="FINALE"?2:lieu(p2);
+ arena=G.mode==="hist"?G.arene:p2==="ombre"||G.titre==="FINALE"?2:lieu(p2,G.lieu);
  Object.assign(G,{p2,show:null,fin:"",gagne:"",f:null,tete:null,sp:null,der:null,spe:[G.p1,p2].map(id=>SPE[id]?1:0),arme:[0,0],fannie:false,perdu:[0,0],rage:[0,0],hp:[G.mode==="surv"?G.hp[0]:100,100],alt:[(S.w[G.p1]||0)>=3,G.p1===p2&&!((S.w[G.p1]||0)>=3)]});
-  if(G.mode==="tour"){enCours("tour",{p1:G.p1,reste:[p2,...G.queue],niv:S.niv??1});save()}if(G.mode==="surv"){enCours("surv",{p1:G.p1,p2,score:G.score,hp:G.hp[0],niv:S.niv??1});save()}
+  if(G.mode==="tour"){enCours("tour",{p1:G.p1,reste:[p2,...G.queue],lieu:G.lieu,niv:S.niv??1});save()}if(G.mode==="surv"){enCours("surv",{p1:G.p1,p2,score:G.score,hp:G.hp[0],lieu:G.lieu,niv:S.niv??1});save()}
  LU=[lutteur(-45,1),lutteur(365,-1)];GT=[];ECL=[];LU.forEach((f,i)=>{if((i?G.p2:G.p1)!=="estelle")return va(f,POS[i],1100);f.x=POS[i];f.cache=true;later(()=>{f.cache=false;ECL.push([f.x,t]);sweep(300,1500,.3,.2);tone(1200,.25,"triangle",.1)},750)});scene="vs";fxAt=t;const duo=G.mode==="hist"?(G.p2==="ombre"?"Dernier combat. Bats L'Ombre, et la ville se rallume !":`Combat ${S.hist.k+1} sur 5. L'ampoule est au vainqueur !`):intro([G.p1,p2].sort().join(" "));
  ui(duo||`${F[G.p1].n} : « ${dit(G.p1,"say")} » — ${F[p2].n} : « ${dit(p2,"say")} »`);
  say(nm(0)+" contre "+nm(1));apresLecture(()=>{scene="fight";G.round=1;G.rt=t;gong();say("Round one. Fight!",1);turn()},2600)}
@@ -748,10 +748,10 @@ function end(){
  [523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.25),i*160));
  G.gagne=nm(G.win).toUpperCase()+" GAGNE !";let msg=`${nm(G.win)} GAGNE !${FANNIE()?" Fannie !":""}`,next=[["🔁 Revanche",()=>match(G.p2)]];
  if(G.mode==="surv"){enCours("surv",null);
-  if(!G.win){G.score++;S.best=Math.max(S.best,G.score);G.hp[0]=Math.min(100,G.hp[0]+17);msg+=` Série : ${G.score}`;enCours("surv",{p1:G.p1,score:G.score,hp:G.hp[0],niv:S.niv??1});
+  if(!G.win){G.score++;S.best=Math.max(S.best,G.score);G.hp[0]=Math.min(100,G.hp[0]+17);msg+=` Série : ${G.score}`;enCours("surv",{p1:G.p1,score:G.score,hp:G.hp[0],lieu:G.lieu,niv:S.niv??1});
    next=[["➡️ Suivant",()=>match(rnd(Object.keys(F).filter(visible).filter(x=>x!==G.p1&&x!=="ombre")))]]}
   else{msg+=` Fin de survie : ${G.score} victoire(s)`;next=[]}}
- if(G.mode==="tour"){enCours("tour",!G.win&&G.queue.length?{p1:G.p1,reste:[...G.queue],niv:S.niv??1}:null);
+ if(G.mode==="tour"){enCours("tour",!G.win&&G.queue.length?{p1:G.p1,reste:[...G.queue],lieu:G.lieu,niv:S.niv??1}:null);
   if(G.win){msg+=` ${F[G.p1].n} est éliminé${FEM(G.p1)?"e":""} du tournoi.`;next=[["🔁 Recommencer le tournoi",()=>tournoi(G.p1)]]}
   else if(G.queue.length){const n=G.queue[0];next=[[n==="ombre"?"😈 BOSS SECRET":"➡️ Combat suivant",()=>match(G.queue.shift())]]}
   else{S.tour=1;msg="🏆 CHAMPION ! L'Ombre est débloquée.";next=[["🎬 Voir la fin",()=>fin(G.p1)]];later(()=>PHOTO.apres(()=>fin(G.p1)),5000)}}
@@ -1287,7 +1287,7 @@ const DEFIS=[
  {k:"pieuvre",n:"PLAT DE LA MER",d:"BATS LE COMBATTANT AUX HUIT BRAS",a:6}];
 const SEUIL=8,faits=()=>DEFIS.filter(d=>S.def&&S.def[d.k]).length,gain=d=>d.t?"TENUE "+TENUES[d.t].n:"ARÈNE "+A[d.a][0].toUpperCase();
 const arenes=()=>[0,1,2,7,8,9,10,...DEFIS.filter(d=>d.a&&S.def&&S.def[d.k]).map(d=>d.a)],habits=()=>DEFIS.filter(d=>d.t&&S.def&&S.def[d.k]).map(d=>"!"+d.t);
-const lieu=p2=>arenes().includes(S.arene)?S.arene:p2==="pieuvre"?6:rnd(arenes());
+const lieu=(p2,k)=>arenes().includes(k)?k:p2==="pieuvre"?6:rnd(arenes());
 let BRAVOS=[];
 function annonce(a,b,k){BRAVOS.push({a,b,k,t0:0})}
 function reussi(k,muet){const d=DEFIS.find(x=>x.k===k);if(!d||(S.def&&S.def[k]))return;S.def={...S.def,[k]:1};if(!muet)annonce("DÉFI RÉUSSI : "+d.n,gain(d));
@@ -1372,7 +1372,7 @@ const TEMPLE=(()=>{
  const choisirDuel=()=>fondu(()=>{apresNiv={nom:"DUEL À 2",choix:[["ICI, À DEUX","DEUX JOUEURS, UN SEUL CANAPÉ",()=>pick("duel")],["À DISTANCE","PRÉPARE 5 COUPS, ENVOIE-LES À UN POTE",()=>DEFI.nouveau()]]};ecran="niveau";cur=0});
  const rangs=()=>apresNiv.choix||[...(apresNiv.hist&&S.hist?[["REPRENDRE",`${F[S.hist.id].n.toUpperCase()}, ${S.hist.k===5?"COMBAT FINAL":"COMBAT "+(S.hist.k+1)}, EN ${niveau().n}`,()=>{flash=20;fondu(carte)}]]:apresNiv.rep?[["REPRENDRE",apresNiv.rep[0],()=>{flash=20;fondu(apresNiv.rep[1])}]]:[]),...NIVEAUX.map((n,i)=>[n.n,n.d,()=>{S.niv=i;save();apresNiv.fn()}])];
  function choisirNiveau(fn,hist,mode){fondu(()=>{const rep=reprise(mode);apresNiv={fn,hist,rep,nom:rep&&(mode==="tour"?"TOURNOI":"SURVIE")};ecran="niveau";cur=hist&&S.hist||rep?0:S.niv??1})}
- const plein=()=>document.body.classList.contains("fs"),reglages=()=>[["MUSIQUE","vm"],["BRUITAGES","vs"],["VOIX","vv"],["MODE RAGE",0,S.rage?"OUI":"NON",()=>{S.rage=!S.rage;save();sBouge()}],["PLEIN ÉCRAN",0,plein()?"OUI":"NON",()=>{$("full").click();sBouge()}],["ARÈNE",0,arenes().includes(S.arene)?A[S.arene][0].toUpperCase():"AU HASARD",()=>{const L=[null,...arenes()],i=L.indexOf(S.arene??null);S.arene=L[(i+1)%L.length];save();sBouge()}],["RETOUR",0,"",retour]];
+ const plein=()=>document.body.classList.contains("fs"),reglages=()=>[["MUSIQUE","vm"],["BRUITAGES","vs"],["VOIX","vv"],["MODE RAGE",0,S.rage?"OUI":"NON",()=>{S.rage=!S.rage;save();sBouge()}],["PLEIN ÉCRAN",0,plein()?"OUI":"NON",()=>{$("full").click();sBouge()}],["RETOUR",0,"",retour]];
  function volume(k,v){v=Math.max(0,Math.min(10,v));if(mute)$("snd").click();$(k).value=v/10;$(k).dispatchEvent(new Event("input"));if(k==="vv")say("Fight!",1);else sBouge()}
  const vue=id=>!!(S.fins&&S.fins[id])&&typeof FIN==="object"&&!!FIN[id],classement=()=>[...ORDRE].sort((a,b)=>(S.w[b]||0)-(S.w[a]||0));
  const barres=k=>Math.round($(k).value*10);
@@ -1401,6 +1401,7 @@ const TEMPLE=(()=>{
    const bas=ORDRE.length>6?8:0;R("#6c3820",100,154+bas,120,1);[["RECORD DE SURVIE",S.best],["FINS VUES",ORDRE.filter(vue).length+"/"+ORDRE.length]].forEach(([s,v],i)=>{T("p",s,100,158+bas+i*(bas?10:12),BLANC,-1);T("p",String(v),219,158+bas+i*(bas?10:12),BLANC,1)});
    [[S.ko>0,"PREMIER K.O."],[S.ko>=10,"10 K.O."],[S.best>=5,"SURVIVANT"],[S.tour,"CHAMPION"]].forEach(([ok,s],i)=>T("p",s,i%2?219:100,183+(bas?4:0)+(i>>1)*(bas?10:11),ok?JAUNE:ETEINT,i%2?1:-1));
    T("p","RETOUR",160,213,cur===ORDRE.length?JAUNE:GRIS);if(cur===ORDRE.length)main(124,217);zone(110,205,100,19,()=>vise(ORDRE.length),retour)}
+  else if(scene==="select"&&sc&&sc.lieux)dessineLieux();
   else if(scene==="select"&&sc){fond("choix");torche(40,42);torche(280,42);{const s=sc.titre;T(rendu("fa",propre("fa",s),OR).l>226?"p":"fa",s,160,14,OR)}
    const id=ORDRE[sel],non=refus(id);
    ORDRE.forEach((d,i)=>{const x=NC()>3?77+i%4*42:84+i%3*54,y=51+(i/NC()|0)*50,on=i===sel&&!sc.fini,LG=NC()>3?38:44;R("#000",x-1,y-1,LG+2,42);R(on?"#48241a":"#0c0c18",x,y,LG,40);portrait(d,x,y,LG,40);if(verrou(d))T("fa","?",x+LG/2,y+12,SOMBRE);
@@ -1416,6 +1417,25 @@ const TEMPLE=(()=>{
    if(!sc.fini){T("p","RETOUR",160,213,GRIS);zone(120,205,80,19,null,retour)}}
   if(reveil)dessineReveil();if(flash)flash--;c.setTransform(1,0,0,1,0,0);
   if(trans){trans.k++;const q=trans.k<9?trans.k:17-trans.k;c.fillStyle=`rgba(0,0,0,${Math.min(4,Math.ceil(q/2))*.25})`;c.fillRect(0,0,W,H);if(trans.k===9){const f=trans.fn;f&&f()}if(trans&&trans.k>=17)trans=null}}
+ // Choix de l'arène, après les combattants : « au hasard » d'abord, puis les arènes ouvertes, puis celles à gagner.
+ const cles=n=>DEFIS.find(d=>d.a===n),ferme=n=>n!=null&&!arenes().includes(n),COLS=()=>Math.ceil(sc.lieux.length/2);
+ function choisirLieu(p,cb,arriere){fondu(()=>{const L=arenes();sc={lieux:[null,...L,...A.map((_,i)=>i).filter(i=>!L.includes(i))],i:0,p,cb,exclus:[],pris:[null,null],noms:["",""],retour:arriere,fini:false};selT=t;if(scene!=="select"){scene="select";ui("")}})}
+ const POINT=["01110","11011","00011","00110","00100","00000","00100"],question=(x,y,k)=>{x=Math.round(x-k*2.5);y=Math.round(y);for(const f of[0,1])POINT.forEach((l,j)=>[...l].forEach((v,i)=>{if(v==="1")f?R(j<2?"#fcfcd8":j<4?"#fcd848":"#fc9018",x+i*k,y+j*k,k,k):R("#200000",x+i*k-2,y+j*k-2,k+4,k+4)}))};
+ function dessineLieux(){
+  const manque=A.findIndex((_,i)=>!BG[i]);if(manque>=0)decor(manque); // un décor par image, pour ne pas bloquer le téléphone
+  const n=sc.lieux[sc.i],non=ferme(n),L=arenes(),vu=n??L[((t-selT)>>6)%L.length];
+  c.save();c.translate(0,-16);arene(vu,-1);sc.p.forEach((id,j)=>{const x=j?225:95;c.fillStyle="#0009";c.beginPath();c.ellipse(x,161,27,4,0,0,7);c.fill();perso(id,x,160,sc.fini?"victoire":"garde",j?-1:1,non?"noir":"",selT)});c.restore();
+  if(non){c.fillStyle="#000b";c.fillRect(0,0,W,150)}trame();
+  R("#000",0,146,W,78);R("#7c7c94",0,147,W,1);R("#242438",0,148,W,76);for(let y=0;y<4;y++)for(let x=-1;x<9;x++){R("#1a1a2a",x*40+y%2*20,148+y*19,39,18);R("#30304a",x*40+y%2*20,148+y*19,39,1)}
+  T("fa","CHOISIS TON ARÈNE",160,3,OR);
+  if(n==null){const e=Math.sin(t/10)*3;question(160,58+e,5)}if(non){const d=cles(n);T("p","ARÈNE À GAGNER",160,70,JAUNE);if(d){T("p","DÉFI : "+d.n,160,86,BLANC);T("p",d.d,160,98,BLANC)}}
+  T("fa",n==null?"AU HASARD":A[n][0],160,152,flash&&t%6<3?BLANC:non?SOMBRE:FEU);
+  const w=Math.floor(304/COLS());sc.lieux.forEach((k,i)=>{const x=Math.round((W-w*COLS())/2)+i%COLS()*w,y=171+(i/COLS()|0)*26,on=i===sc.i;R("#000",x,y,w-2,24);
+   if(k==null){R("#48241a",x+1,y+1,w-4,22);question(x+w/2-1,y+3,2)}else if(BG[k]){c.imageSmoothingEnabled=true;c.drawImage(BG[k],40,24,240,120,x+1,y+1,w-4,22);c.imageSmoothingEnabled=false;if(ferme(k)){c.fillStyle="#000a";c.fillRect(x+1,y+1,w-4,22);const X=x+w/2-1|0;R("#000",X-6,y+4,12,15);R("#9c9cb4",X-3,y+5,6,1);R("#9c9cb4",X-4,y+6,2,5);R("#9c9cb4",X+2,y+6,2,5);R("#fcb430",X-5,y+10,10,8);R("#000",X-1,y+12,2,4)}}
+   if(on){c.strokeStyle=t%12<4?"#fcfcfc":"#48d848";c.lineWidth=2;c.strokeRect(x,y,w-2,24)}
+   zone(x-1,y-1,w,26,()=>viseL(i),()=>{if(i===sc.i)valide();else viseL(i)})});
+  if(!sc.fini){T("p","RETOUR",8,155,GRIS,-1);T("p","VALIDER",312,155,non?ETEINT:BLANC,1);zone(0,140,66,30,null,retour);zone(254,140,66,30,null,valide)}}
+ function viseL(i){if(i!==sc.i&&libre()){sc.i=i;selT=t;sBouge()}}
  const NC=()=>ORDRE.length>6?4:3;
  const refus=id=>verrou(id)||sc.exclus.includes(id);
  function fondu(fn){if(trans)return;const g=gen;trans={k:0,fn(){if(g===gen)fn()}}}
@@ -1439,6 +1459,7 @@ const TEMPLE=(()=>{
   else if(scene==="menu"&&ecran==="options"){const r=reglages()[cur];if(r[3])r[3]()}
   else if(scene==="menu"&&ecran==="defis"){if(cur===DEFIS.length)ouvre("records");else if(cur>DEFIS.length)retour();else sBouge()}
   else if(scene==="menu"){const id=classement()[cur];if(!id)retour();else if(vue(id)){sOk();fondu(()=>{G={};fin(id)})}else sNon()}
+  else if(scene==="select"&&sc.lieux){const n=sc.lieux[sc.i];if(ferme(n)){sNon();secoue=6;return}sc.fini=true;selT=t;flash=40;secoue=7;sOk();const s=sc;later(()=>s.cb(n??undefined),750)}
   else if(scene==="select"){const id=ORDRE[sel];if(refus(id)){sNon();secoue=6;return}sc.fini=true;sc.pris[sc.j]=id;selT=t;secoue=7;sOk();say(F[id].n);const s=sc;later(()=>s.cb(id),750)}}
  function retour(){if(!libre())return;if(scene==="menu"&&ecran==="menu")return;sRet();if(scene==="menu")ouvre(ecran==="records"?"defis":"menu");else if(scene==="select")sc.retour()}
  // Ouvre l'écran de choix. o : j = place à l'écran, pris = combattants déjà choisis, noms = étiquettes, retour.
@@ -1449,6 +1470,7 @@ const TEMPLE=(()=>{
  function touche(k){
   if(reveil>150){reveil=0;return}if(k==="Enter"||k===" ")return valide();if(k==="Escape"||k==="Backspace")return retour();if(!libre())return;
   const v=k==="ArrowDown"?1:k==="ArrowUp"?-1:0,h=k==="ArrowRight"?1:k==="ArrowLeft"?-1:0;
+  if(scene==="select"&&sc.lieux){const n=sc.lieux.length,m=COLS();if(h)viseL((sc.i+h+n)%n);else if(v)viseL(sc.i+m<n?sc.i+m:sc.i>=m?sc.i-m:n-1);return}
   if(scene==="select"){if(k==="t"||k==="T")habille();else if(v){const n=NC(),i=sel+v*n;viseP(i<0?(sel%n+n<ORDRE.length?sel%n+n:ORDRE.length-1):i<ORDRE.length?i:sel>=n?sel%n:ORDRE.length-1)}else if(h){const n=NC(),d=(sel/n|0)*n,m=Math.min(n,ORDRE.length-d);viseP(d+(sel-d+h+m)%m)}return}
   if(ecran==="menu"&&h)return secret(h<0?"G":"D");if(ecran==="defis"){const m=DEFIS.length+2;if(v||h)vise((cur+v*2+h+m)%m);return}const n=ecran==="menu"?lignes().length:ecran==="records"?ORDRE.length+1:ecran==="niveau"?rangs().length:reglages().length;if(v)vise((cur+v+n)%n);
   if(h&&ecran==="options"){const r=reglages()[cur];if(r[1])volume(r[1],barres(r[1])+h);else if(r[2])r[3]()}}
@@ -1461,17 +1483,18 @@ const TEMPLE=(()=>{
   const a=actif(),b=!a&&BAS.actif(),h=a?H:b?BAS.H():180;if(cv.height!==h){cv.height=h;if(!a)cv.style.cursor=""}
   document.body.classList.toggle("temple",a);document.body.classList.toggle("combat",b);if(b)document.body.style.setProperty("--h",h);if(a)dessine();return a}
  const logo=new Image;logo.src=IMG.a_petit;logo.alt="MORTAL CHIFOUMI";document.querySelector("h1").replaceChildren(logo);
- return{JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirNiveau,menu(){ecran="menu";cur=mem;sc=null;flash=0;trans={k:9}}}})();
-const choisir=TEMPLE.choisir;
+ return{JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,menu(){ecran="menu";cur=mem;sc=null;flash=0;trans={k:9}}}})();
+const choisir=TEMPLE.choisir,choisirLieu=TEMPLE.choisirLieu;
 function titre(){scene="titre";ui("")}
 function menu(){integre();if(DEFI.arrive())return;gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("")}
 function pick(mode){
- const deux=mode==="duel"||mode==="cpu",noms=deux?["J1",mode==="duel"?"J2":"ORDI"]:["J1",""],neuf=(p1,p2)=>{G={mode,p1,queue:[],score:0,hp:[100,100]};match(p2)};
+ const deux=mode==="duel"||mode==="cpu",noms=deux?["J1",mode==="duel"?"J2":"ORDI"]:["J1",""],neuf=(p1,p2,lieu)=>{G={mode,lieu,p1,queue:[],score:0,hp:[100,100]};match(p2)};
+ const deuxieme=a=>choisir(mode==="duel"?"JOUEUR 2, À TOI !":"CHOISIS L'ADVERSAIRE",[a],b=>choisirLieu([a,b],l=>neuf(a,b,l),()=>deuxieme(a)),{j:1,pris:[a,null],noms,retour:un});
  const un=()=>choisir(mode==="hist"?"CHOISIS TON HÉROS":"CHOISIS TON COMBATTANT",mode==="hist"?Object.keys(F).filter(visible).filter(x=>!GARDIENS.includes(x)):[],a=>{
   if(mode==="hist")return histoire(a);
-  if(mode==="tour")return tournoi(a);
-  if(mode==="surv")return neuf(a,rnd(Object.keys(F).filter(visible).filter(x=>x!=="ombre"&&x!==a)));
-  choisir(mode==="duel"?"JOUEUR 2, À TOI !":"CHOISIS L'ADVERSAIRE",[a],b=>neuf(a,b),{j:1,pris:[a,null],noms,retour:un})},{noms,hist:mode==="hist",non:mode==="hist"?"PAS DANS L'HISTOIRE":""});
+  if(mode==="tour")return choisirLieu([a],l=>tournoi(a,l),un);
+  if(mode==="surv")return choisirLieu([a],l=>neuf(a,rnd(Object.keys(F).filter(visible).filter(x=>x!=="ombre"&&x!==a)),l),un);
+  deuxieme(a)},{noms,hist:mode==="hist",non:mode==="hist"?"PAS DANS L'HISTOIRE":""});
  mode==="duel"?un():TEMPLE.choisirNiveau(un,mode==="hist",mode)}
 // ---------- Boutons et dialogues du combat, dessinés dans l'image ----------
 const BAS=(()=>{
@@ -1613,7 +1636,7 @@ const DEFI=(()=>{
   recu=d;if(scene==="menu")arrive();else if(scene!=="titre")annonce(qui(d).toUpperCase()+" TE DÉFIE !","REVIENS AU MENU POUR RÉPONDRE",1)}
  // ----- Recevoir -----
  function arrive(){if(!recu)return false;const d=recu;recu=null;gen++;debut=0;passe=null;
-  choisir(titreDe(d).toUpperCase(),[d.id],id=>{G={mode:"defi",p1:id,queue:[],score:0,hp:[100,100],noms:[S.nom||F[id].n,qui(d)],titre:"DÉFI À DISTANCE",d,k:0};match(d.id)},{pris:[null,d.id],noms:["TOI",""],retour:()=>menu()});return true}
+  choisir(titreDe(d).toUpperCase(),[d.id],id=>choisirLieu([id,d.id],lieu=>{G={mode:"defi",lieu,p1:id,queue:[],score:0,hp:[100,100],noms:[S.nom||F[id].n,qui(d)],titre:"DÉFI À DISTANCE",d,k:0};match(d.id)},()=>{recu=d;arrive()}),{pris:[null,d.id],noms:["TOI",""],retour:()=>menu()});return true}
  // Le coup suivant du défi. Après les cinq, le combattant improvise, toujours pareil pour un même lien.
  function coup(){const d=G.d,k=G.k++;if(k===d.sp&&G.spe[1])G.arme[1]=1;return COUPS[k<N?d.c[k]:(d.c.reduce((s,v)=>s*3+v,7)*(k+3)+(k*k>>1))%3]}
  function bilan(msg){const a=G.perdu[1],b=G.perdu[0],id=G.p1;return[`${msg} ${Math.max(a,b)} à ${Math.min(a,b)}. Envoie le résultat à ${nm(1)} !`,[["⚔️ Répondre",()=>prepare(id,[a,b])]]]}
