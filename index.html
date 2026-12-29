@@ -26,14 +26,12 @@ button:hover{box-shadow:0 0 18px #f59e0b}
 @media(orientation:landscape) and (max-height:520px){h1,#msg+p{display:none}#msg{min-height:2.7em}#scene{width:auto;height:58vh;margin:auto}}
 body.fs{position:fixed;inset:0;overflow:auto;padding:2px}body.fs main{max-width:none}body.fs h1,body.fs #msg+div+p+p{display:none}body.fs #scene{width:min(100%,110vh);margin:2px auto}
 label{display:inline-block;margin:4px 8px;white-space:nowrap}label input{vertical-align:middle;width:120px}#scene{cursor:pointer}
-.amis{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.amis div{display:flex;gap:6px}.amis input,.amis select{font:bold 16px monospace;background:#1c0606;color:#fde68a;border:2px solid #f59e0b;border-radius:6px;padding:9px;min-width:0;flex:1}.amis input::placeholder{color:#b08a5a}
 /* habillage pierre */
 body{background:#000}h1{background:none;filter:none;line-height:0;margin:0}h1 img{width:min(100%,490px);image-rendering:pixelated}
 #scene{border:0;border-radius:0;box-shadow:none;margin:6px auto}
 button,button:hover{background:#343450;color:#fcd848;border:3px solid;border-color:#7c7c94 #242438 #0c0c18 #60607c;border-radius:0;box-shadow:none;transform:none}
 button:hover,button:focus-visible{background:#6c3820;color:#fcfcd8;border-color:#dca060 #48241a #2a1410 #b87840;outline:0}
 #vm,#vs,#vv{display:none}p:has(#vm){display:none}
-.amis input,.amis select{background:#0c0c18;color:#fcd848;border:2px solid;border-color:#0c0c18 #60607c #7c7c94 #242438;border-radius:0}.amis input::placeholder{color:#9c9cb4}
 body.temple{padding:0;overflow:hidden}body.temple main{max-width:none;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center}
 body.temple main>:not(#scene){display:none}body.temple #scene{margin:0;height:auto;width:min(100vw,calc(100vh*320/224));width:min(100vw,calc(100dvh*320/224))}
 body.combat{padding:0;overflow:hidden}body.combat main{max-width:none;height:calc(100vh - var(--nav,0px));height:calc(100dvh - var(--nav,0px));display:flex;align-items:center;justify-content:center}
@@ -46,6 +44,11 @@ body.combat main>:not(#scene){display:none}body.combat #scene{margin:0;height:au
 #defi input{display:block;width:100%;margin-top:6px;font:bold 18px monospace;background:#0c0c18;color:#fcd848;border:2px solid;border-color:#0c0c18 #60607c #7c7c94 #242438;padding:10px}
 #defi-info{min-height:2.8em}#defi-bas{display:grid;gap:8px;margin-top:10px}#defi-bas>*{min-height:48px}#defi-bas a{display:flex;align-items:center;justify-content:center;font:bold 1rem monospace;text-transform:uppercase;text-decoration:none;background:#6c3820;color:#fcfcd8;border:3px solid;border-color:#dca060 #48241a #2a1410 #b87840}
 @media(orientation:landscape) and (max-height:520px){#defi>div{max-width:560px}#defi-bas{grid-template-columns:repeat(3,1fr)}#defi-bas>*{padding:4px}}
+/* prénom d'un joueur du tournoi entre amis */
+#joueur{position:fixed;inset:0;z-index:9;background:#000d;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px}#joueur[hidden]{display:none}
+#joueur>div{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#1c1c2c;border:3px solid;border-color:#7c7c94 #242438 #0c0c18 #60607c;padding:14px;font:16px/1.4 monospace;text-align:left}#joueur label{display:block;color:#fcd848;font-weight:bold;margin:0;white-space:normal}
+#joueur input{display:block;width:100%;margin:6px 0 10px;font:bold 18px monospace;background:#0c0c18;color:#fcd848;border:2px solid;border-color:#0c0c18 #60607c #7c7c94 #242438;border-radius:0;padding:10px}#joueur input::placeholder{color:#9c9cb4}
+#joueur-bas{display:grid;grid-template-columns:1fr 1fr;gap:8px}#joueur-bas button{min-height:48px;padding:4px 8px}#joueur-perso{grid-column:1/-1}
 /* installer sur iPhone */
 #installer{position:fixed;inset:0;z-index:9;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px}#installer[hidden]{display:none}
 #installer div{max-width:380px;max-height:100%;overflow:auto;background:#1c1c2c;border:3px solid;border-color:#7c7c94 #242438 #0c0c18 #60607c;padding:18px;font:16px/1.45 monospace;color:#fcfcfc;text-align:left}#installer b{color:#fcd848}#installer ol{margin:10px 0 10px 24px}#installer button{display:block;margin:14px auto 0;min-width:140px;min-height:48px}
@@ -63,6 +66,7 @@ body.combat main>:not(#scene){display:none}body.combat #scene{margin:0;height:au
 <p style="margin-top:10px"><label>Musique <input type="range" id="vm" max="1" step=".05" value=".7"></label> <label>Bruitages <input type="range" id="vs" max="1" step=".05" value="1"></label> <label>Voix <input type="range" id="vv" max="1" step=".05" value="1"></label></p>
 </main>
 <div id="defi" role="dialog" aria-modal="true" aria-label="Envoyer le défi" hidden><div><b>ENVOYER LE DÉFI</b><label>Ton prénom<input id="defi-nom" maxlength="10" autocomplete="given-name" placeholder="Facultatif"></label><p id="defi-info" aria-live="polite"></p><div id="defi-bas"></div></div></div>
+<div id="joueur" role="dialog" aria-modal="true" aria-labelledby="joueur-nom-titre" hidden><div><label><span id="joueur-nom-titre"></span><input id="joueur-nom" maxlength="10" autocomplete="off" enterkeyhint="next"></label><div id="joueur-bas"><button id="joueur-perso"></button><button id="joueur-ok">OK</button><button id="joueur-suite">Suivant</button></div></div></div>
 <div id="installer" role="dialog" aria-modal="true" aria-label="Installer le jeu" hidden><div><b>INSTALLER LE JEU</b><ol><li>Touche le bouton Partager de Safari (un carré avec une flèche vers le haut).</li><li>Descends et touche « Sur l'écran d'accueil ».</li><li>Touche « Ajouter », puis ouvre le jeu une fois avec du réseau.</li></ol><p>Joue ensuite depuis l'icône. Sur iPhone, la progression y repart de zéro.</p><button id="installer-ok">Compris</button></div></div>
 <div id="photo" role="dialog" aria-modal="true" aria-label="Image de victoire" hidden><img id="photo-img" alt=""><div id="photo-cote"><p id="photo-aide" aria-live="polite"></p><div id="photo-bas"></div></div></div>
 <script>
@@ -767,24 +771,24 @@ function dessineTete(){const q=G.tete;if(!q)return;const e=t-q.t0;if(e>84){G.tet
 const TOURS={8:["QUART DE FINALE","DEMI-FINALE","FINALE"],4:["DEMI-FINALE","FINALE"]};
 const nm=i=>G.noms&&G.noms[i]||F[i?G.p2:G.p1].n,aDeux=()=>G.mode==="duel"||G.mode==="amis";
 const roster=()=>Object.keys(F).filter(visible).filter(x=>x!=="ombre"||S.tour);
-function amis(){gen++;scene="tableau";const I=roster();if(!S.amis||!S.amis.j)S.amis={n:4,j:[]};const Q=S.amis;for(let i=0;i<8;i++)Q.j[i]=Q.j[i]||{nom:"",id:I[i%I.length]};Q.j.forEach(j=>{if(!I.includes(j.id))j.id=I[0]});
- const L=[];if(Q.arbre&&!Q.champion)L.push(["▶ Reprendre le tournoi en cours",tableau]);
- ui("Combien de joueurs ? Écris les prénoms et choisis les combattants.",[...L,["➖ Joueur",()=>{Q.n=Math.max(4,Q.n-1);save();amis()}],[Q.n+" joueurs",()=>{}],["➕ Joueur",()=>{Q.n=Math.min(8,Q.n+1);save();amis()}]]);
- const z=document.createElement("div");z.className="amis";for(let i=0;i<Q.n;i++){const r=document.createElement("div"),n=document.createElement("input"),s=document.createElement("select");n.value=Q.j[i].nom;n.maxLength=10;n.placeholder="Joueur "+(i+1);n.setAttribute("aria-label","Prénom du joueur "+(i+1));n.oninput=()=>{Q.j[i].nom=n.value;save()};
-  s.setAttribute("aria-label","Combattant du joueur "+(i+1));I.forEach(id=>s.add(new Option(F[id].n,id,false,id===Q.j[i].id)));s.onchange=()=>{Q.j[i].id=s.value;save()};r.append(n,s);z.append(r)}
- $("ui").append(z);const b=document.createElement("button");b.textContent="🎲 Tirer au sort et commencer";b.onclick=()=>{tone(500,.06);tirage()};$("ui").append(b)}
+// L'écran des joueurs est dessiné par TEMPLE (écran « amis ») ; seul le prénom passe par un vrai champ (#joueur), pour le clavier du téléphone.
+function amis(){gen++;passe=null;const I=roster();if(!S.amis||!S.amis.j)S.amis={n:4,j:[]};const Q=S.amis;for(let i=0;i<8;i++)Q.j[i]=Q.j[i]||{nom:"",id:I[i%I.length]};Q.j.forEach(j=>{if(!I.includes(j.id))j.id=I[0]});scene="menu";TEMPLE.amis();ui("")}
 function tirage(){const Q=S.amis,J=Q.j.slice(0,Q.n).map((j,i)=>({nom:j.nom.trim()||"Joueur "+(i+1),id:j.id}));for(let i=J.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[J[i],J[k]]=[J[k],J[i]]}
  const m=Q.n>4?4:2,A0=[];for(let i=0;i<m;i++)A0.push({a:J[i],b:J[m+i]||null,g:J[m+i]?null:0});const T=[A0];while(T[T.length-1].length>1)T.push(Array.from({length:T[T.length-1].length/2},()=>({a:null,b:null,g:null})));
  Q.arbre=T;Q.champion=null;A0.forEach((x,i)=>x.g===0&&avance(0,i));save();[262,330,392,523].forEach((f,i)=>later(()=>tone(f,.15),i*110));tableau()}
 function avance(r,i){const T=S.amis.arbre,x=T[r][i],w=x.g?x.b:x.a;if(r+1<T.length)T[r+1][i>>1][i%2?"b":"a"]=w;else S.amis.champion=w}
 const prochain=()=>{const T=S.amis.arbre;for(let r=0;r<T.length;r++)for(let i=0;i<T[r].length;i++)if(T[r][i].g===null)return[r,i,T[r][i]];return null};
 function tableau(){gen++;scene="tableau";fxAt=t;const T=S.amis.arbre,q=prochain();if(!q)return menu();const[r,i,x]=q,n=TOURS[T[0].length*2][r];
- ui(`${n[0]+n.slice(1).toLowerCase()} : ${x.a.nom} (${F[x.a.id].n}) contre ${x.b.nom} (${F[x.b.id].n})`,[["⚔️ Lancer le match",()=>{G={mode:"amis",p1:x.a.id,queue:[],score:0,hp:[100,100],noms:[x.a.nom,x.b.nom],titre:n,m:[r,i]};match(x.b.id)}],["🔁 Refaire le tirage",amis],["🏠 Menu",menu]])}
-function dessineTableau(){fondu("#180824","#30104c","#0c0418");const Q=S.amis,T=Q&&Q.arbre;for(let i=0;i<10;i++)L_("#6c24b444",1,0,i*20+t%20,320,i*20-60+t%20);text("TOURNOI ENTRE AMIS",20,15,"#fcb400");
- if(!T||$("ui").querySelector(".amis")){Q&&Q.j.slice(0,Q.n).forEach((j,i)=>{const x=(i+.5)*320/Q.n;sprite(c,j.id,x,172,"garde",pas(j.id,"garde",i*130),i<Q.n/2?1:-1,false,Q.n>6?.8:Q.n>4?.9:1)});return}
- const q=prochain(),C=T.length,w=C===3?88:112,X=r=>8+r*(C===3?108:192),Y=(r,i)=>34+(i+.5)*(136/T[r].length);
- T.forEach((L,r)=>{c.font="bold 7px monospace";c.textAlign="center";c.fillStyle="#b490fc";c.fillText(TOURS[T[0].length*2][r],X(r)+w/2,31);L.forEach((x,i)=>{const y=Y(r,i),x0=X(r),on=q&&q[0]===r&&q[1]===i;if(r+1<C){const y2=Y(r+1,i>>1);L_("#fcb400",1,x0+w,y,x0+w+(X(r+1)-x0-w)/2,y,x0+w+(X(r+1)-x0-w)/2,y2,X(r+1),y2)}
-  R_(on&&t%40<26?"#fcfcfc":"#fcb400",x0-1,y-14,w+2,28);[x.a,x.b].forEach((p,j)=>{const yy=y-13+j*13.5|0,perd=x.g!==null&&x.b&&x.g!==j;R_(!p?"#241030":perd?"#301418":x.g===j&&x.b?"#1c6c30":"#48246c",x0,yy,w,12.5);c.font="bold 9px monospace";c.textAlign="left";c.fillStyle=perd?"#906c6c":"#fcfcfc";if(p){c.save();c.beginPath();c.rect(x0+1,yy,13,12);c.clip();sprite(c,p.id,x0+8,yy+1-SP[p.id].fr.garde_0[5]*.62,"garde",0,1,false,.62);c.restore();c.fillText(p.nom,x0+17,yy+10)}else{c.fillStyle="#906cb4";c.fillText(r===0?"exempté":"...",x0+17,yy+10)}})})})}
+ ui(`${x.a.nom} contre ${x.b.nom}`,[["⚔️ Lancer le match",()=>{G={mode:"amis",p1:x.a.id,queue:[],score:0,hp:[100,100],noms:[x.a.nom,x.b.nom],titre:n,m:[r,i]};match(x.b.id)}],["Retour",amis],["🏠 Menu",menu]])}
+function dessineTableau(){const{T:_,R,ST,JB,BL,I,rendu,propre}=TEMPLE,S_=dessineTableau.st=dessineTableau.st||{gris:ST(["#9c9cac"]),mort:ST(["#7c6464"]),or:ST(["#fcfcfc","#fcd848","#d87818"],"#480000","#000")},Q=S.amis,T=Q&&Q.arbre;
+ c.drawImage(I["a_choix"+((t>>3)%5===0?1:0)],0,0,320,180,0,0,320,180);c.fillStyle="#04040cb4";c.fillRect(0,0,320,180);_("fa","TOURNOI ENTRE AMIS",160,6,S_.or);if(!T)return;
+ const q=prochain(),C=T.length,w=C===3?92:124,X=r=>6+r*(C===3?108:184),Y=(r,i)=>36+(i+.5)*(140/T[r].length),relie=(x,y,X,Y)=>{const m=Math.round((x+X)/2),a=Math.min(y,Y),b=Math.max(y,Y);for(const[k,e]of[["#000",1],["#b87840",0]]){R(k,x,y-e,m-x+1+e,2+2*e);R(k,m-e,a-e,2+2*e,b-a+2+2*e);R(k,m,Y-e,X-m,2+2*e)}};
+ T.forEach((L,r)=>r+1<C&&L.forEach((x,i)=>relie(X(r)+w,Math.round(Y(r,i)),X(r+1),Math.round(Y(r+1,i>>1)))));
+ T.forEach((L,r)=>{_("p",TOURS[T[0].length*2][r],X(r)+w/2,27,S_.gris);L.forEach((x,i)=>{const y=Math.round(Y(r,i)),x0=X(r),on=q&&q[0]===r&&q[1]===i;
+  R("#000",x0-2,y-16,w+4,33);R(on?t%40<26?"#fcfcd8":"#fcb430":"#7c7c94",x0-1,y-15,w+2,31);R("#0c0c18",x0,y-14,w,29);
+  [x.a,x.b].forEach((p,j)=>{const yy=y-14+j*15,perd=x.g!==null&&x.b&&x.g!==j,gagne=x.g===j&&x.b;R(!p?"#141420":perd?"#241414":gagne?"#6c3820":on?"#48241a":"#242438",x0,yy,w,14);if(!p)return _("p",r===0?"EXEMPTÉ":"...",x0+18,yy+4,S_.mort,-1);
+   c.save();c.beginPath();c.rect(x0+1,yy,14,14);c.clip();c.globalAlpha=perd?.45:1;sprite(c,p.id,x0+8,yy+1-SP[p.id].fr.garde_0[5]*.62,"garde",0,1,false,.62);c.restore();
+   const f=rendu("d",propre("d",p.nom),BL).l<=w-20?"d":"p";let nom=p.nom;while(rendu(f,propre(f,nom),BL).l>w-20)nom=nom.slice(0,-1);_(f,nom,x0+18,yy+(f==="d"?2:4),perd?S_.mort:gagne?JB:BL,-1)})})})}
 // ----- Fatality du Père Noël -----
 const poum=(v=.5)=>{hit(.6*v,800,.9);kickDrum(v)};
 const HO=(m=0)=>[[196,.16],[165,.16],[131,.3]].forEach(([f,d],i)=>later(()=>{tone(f,d,"sawtooth",.16);tone(f*1.5,d,"triangle",.1)},m+i*230));
@@ -1945,7 +1949,7 @@ const TEMPLE=(()=>{
  const son=f=>{if(!ac)return;BUS=SFX;f()},sBouge=()=>son(()=>{hit(.035,3200,.5);tone(587,.07,"triangle",.22);tone(1480,.03,"square",.03)}),sNon=()=>son(()=>{tone(185,.2,"square",.12);tone(196,.2,"square",.12);hit(.1,900,.5)}),sRet=()=>son(()=>{sweep(700,260,.16,.2,"triangle",2600);hit(.08,1600,.35)}),sOk=()=>son(()=>{sweep(196,98,.3,.25);hit(.25,1800,.6);kickDrum(.6);[587,830,1245,1870].forEach((f,i)=>tone(f,.7-i*.12,"triangle",.09-i*.015))});
  const zone=(x,y,w,h,vise,fn)=>Zs.push({x,y,w,h,vise,fn});
  const lignes=()=>[["DUEL À 2","SUR CE TÉLÉPHONE, OU À DISTANCE",choisirDuel],["CONTRE L'ORDI","L'ORDI NE TRICHE PAS. PROMIS.",()=>pick("cpu")],["HISTOIRE","CINQ AMPOULES, PUIS L'OMBRE",()=>pick("hist")],["TOURNOI","BATS TOUT LE MONDE, PUIS L'OMBRE",()=>pick("tour")],
-  ...(typeof amis==="function"?[["ENTRE AMIS","DE 4 À 8 JOUEURS, UN SEUL CHAMPION",amis]]:[]),
+  ...(typeof amis==="function"?[["ENTRE AMIS","DE 4 À 8 JOUEURS, UN SEUL CHAMPION",()=>fondu(amis)]]:[]),
   ["SURVIE","COMBIEN DE COMBATS TIENDRAS-TU ?",()=>pick("surv")],["OPTIONS","SON, VOIX ET MODE RAGE",()=>ouvre("options")],["DÉFIS",faits()+" RÉUSSIS SUR "+DEFIS.length+". ET LES RECORDS.",()=>ouvre("defis")],...FETES.ligne(),...APPLI.ligne()];
  // Niveau de l'ordi, avant de choisir son combattant
  let apresNiv=null;const TERREUR=ST(["#fcd848","#fc9018","#fc4818","#d81800","#780000"],"#240000","#000");
@@ -1975,6 +1979,7 @@ const TEMPLE=(()=>{
    const d=DEFIS[cur];if(d){T("p",d.d,160,180,BLANC);T("p",(S.def&&S.def[d.k]?"":"À GAGNER : ")+gain(d),160,192,JAUNE)}
    else{T("p",visible("arbitre")?"L'ARBITRE EST LÀ. IL N'A RIEN VU.":SEUIL+" DÉFIS RÉUSSIS : UN COMBATTANT CACHÉ ARRIVE",160,180,GRIS);T("p",visible("pieuvre")?"LA PIEUVRE EST RÉVEILLÉE.":"HUIT BRAS, HUIT COUPS, DEUX TORCHES AU MENU...",160,192,GRIS)}
    [["RECORDS",()=>ouvre("records")],["RETOUR",retour]].forEach(([s,f],i)=>{const on=cur===DEFIS.length+i,x=i?231:89;T("p",s,x,208,on?JAUNE:BLANC);if(on)main(x-36,212);zone(x-70,202,140,18,()=>vise(DEFIS.length+i),f)})}
+  else if(scene==="menu"&&ecran==="amis")dessineAmis();
   else if(scene==="menu"){cadre();T("fa","RECORDS",160,55,OR);const w=id=>S.w[id]||0;
    classement().forEach((id,i)=>{const y=75+i*(ORDRE.length>8?9.8:ORDRE.length>6?11:13),on=i===cur,st=on?JAUNE:BLANC;if(on)main(84,y+4);T("p",(i+1)+".",100,y,st,-1);T("p",verrou(id)?"???":F[id].n,115,y,st,-1);T("p",String(w(id)),219,y,st,1);
     if(vue(id)){T("p","FIN",190,y,JAUNE,-1);for(let k=0;k<4;k++)R("#fcd848",183+k,y+k,1,7-k*2)}zone(76,y-3,148,13,()=>vise(i),()=>{vise(i);valide()})});
@@ -1997,6 +2002,24 @@ const TEMPLE=(()=>{
    if(!sc.fini){T("p","RETOUR",160,213,GRIS);zone(120,205,80,19,null,retour)}}
   if(reveil)dessineReveil();if(flash)flash--;c.setTransform(1,0,0,1,0,0);
   if(trans){trans.k++;const q=trans.k<9?trans.k:17-trans.k;c.fillStyle=`rgba(0,0,0,${Math.min(4,Math.ceil(q/2))*.25})`;c.fillRect(0,0,W,H);if(trans.k===9){const f=trans.fn;f&&f()}if(trans&&trans.k>=17)trans=null}}
+ // Joueurs du tournoi entre amis. cur : 0 = nombre, 1 à n = joueurs, puis les dalles du bas.
+ const basAmis=()=>[["RETOUR",()=>retour()],...(S.amis.arbre&&!S.amis.champion?[["REPRENDRE",()=>{flash=20;sOk();fondu(tableau)}]]:[]),["TIRER AU SORT",()=>{flash=20;sOk();fondu(tirage)}]];
+ function nombre(d){if(!libre())return;const Q=S.amis,n=Math.max(4,Math.min(8,Q.n+d));cur=0;if(n===Q.n)return sNon();Q.n=n;save();sBouge()}
+ function combattant(i){if(!libre())return;const p=S.amis.j[i],fin=()=>{amis();cur=i+1};sOk();sel=Math.max(0,ORDRE.indexOf(p.id));choisir((p.nom.trim()||"JOUEUR "+(i+1))+", À TOI !",[],id=>{p.id=id;save();fin()},{noms:["J"+(i+1),""],retour:fin})}
+ const $j=$("joueur"),$n=$("joueur-nom");let qui=0;
+ function prenom(i){if(!libre())return;qui=i;cur=i+1;const p=S.amis.j[i];$("joueur-nom-titre").textContent="Prénom du joueur "+(i+1);$("joueur-perso").textContent="Combattant : "+F[p.id].n;$("joueur-suite").hidden=i+1>=S.amis.n;$n.value=p.nom;$n.placeholder="Joueur "+(i+1);$j.hidden=false;$n.focus();sBouge()}
+ const ferme_=()=>{$n.blur();$j.hidden=true},suivant=()=>qui+1<S.amis.n?prenom(qui+1):ferme_();
+ $n.oninput=()=>{S.amis.j[qui].nom=$n.value;save()};$("joueur-ok").onclick=ferme_;$("joueur-suite").onclick=suivant;$("joueur-perso").onclick=()=>{ferme_();combattant(qui)};$j.onclick=e=>{if(e.target===$j)ferme_()};
+ $j.addEventListener("keydown",e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==="Escape")ferme_();else if(e.key==="Enter"&&e.target===$n){e.preventDefault();suivant()}});
+ function dessineAmis(){
+  const Q=S.amis,n=Q.n,B=basAmis();if(cur>n+B.length)cur=n+B.length;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);T("fa","TOURNOI ENTRE AMIS",160,6,OR);
+  {const on=cur===0,e=on?Math.sin(t/8)*2:0,k=on?"#fcd848":"#9c9cac";T("fa",n+" JOUEURS",160,28,on?FEU:METAL);[[-1,n>4],[1,n<8]].forEach(([d,ok])=>{for(let i=0;i<8;i++){const x=160+d*(74+e-i)-(d<0?0:1);R("#000",x-1,34-i-1,3,i*2+3)}for(let i=0;i<8;i++)R(ok?k:"#3c3c50",160+d*(74+e-i)-(d<0?0:1),34-i,1,i*2+1);zone(d<0?56:204,20,60,30,()=>vise(0),()=>nombre(d))});zone(116,20,88,30,()=>vise(0),()=>vise(0))}
+  const rg=Math.ceil(n/2),ht=Math.floor(132/rg);
+  for(let i=0;i<n;i++){const p=Q.j[i],on=cur===i+1,seul=n%2&&i===n-1,x=seul?85:i%2?163:7,y=51+(i>>1)*ht,h=ht-3,m=y+(h>>1),nom=p.nom.trim();
+   R("#000",x,y,150,h);R(on?t%40<26?"#fcfcd8":"#fcb430":"#7c7c94",x+1,y+1,148,h-2);R(on?"#48241a":"#242438",x+2,y+2,146,h-4);R("#000",x+44,y+2,1,h-4);R(on?"#6c3820":"#0c0c18",x+2,y+2,42,h-4);portrait(p.id,x+2,y+2,42,h-4);
+   T("d",nom||"JOUEUR "+(i+1),x+50,m-11,nom?BLANC:GRIS,-1);T("p",F[p.id].n,x+50,m+4,JAUNE,-1);
+   zone(x,y,46,ht,()=>vise(i+1),()=>{vise(i+1);combattant(i)});zone(x+46,y,104,ht,()=>vise(i+1),()=>prenom(i))}
+  const w=B.length>2?[84,100,122]:[112,194];let x=7;B.forEach(([s,f],i)=>{const on=cur===n+1+i,g=rendu("fa",propre("fa",s),METAL).l<w[i]-14;BAS.dalle(x,187,w[i]-2,32,on);T(g?"fa":"d",s,x+w[i]/2-1,g?196:198,flash&&on&&t%6<3?BLANC:g?on?FEU:METAL:BLANC);zone(x,184,w[i],40,()=>vise(n+1+i),()=>{vise(n+1+i);if(libre())f()});x+=w[i]})}
  // Choix de l'arène, après les combattants : « au hasard » d'abord, puis les arènes ouvertes, puis celles à gagner.
  const cles=n=>DEFIS.find(d=>d.a===n),ferme=n=>n!=null&&!arenes().includes(n),COLS=()=>Math.ceil(sc.lieux.length/2);
  function choisirLieu(p,cb,arriere){fondu(()=>{const L=arenes();sc={lieux:[null,...L,...A.map((_,i)=>i).filter(i=>!L.includes(i))],i:0,p,cb,exclus:[],pris:[null,null],noms:["",""],retour:arriere,fini:false};selT=t;if(scene!=="select"){scene="select";ui("")}})}
@@ -2038,6 +2061,7 @@ const TEMPLE=(()=>{
   if(scene==="menu"&&ecran==="menu"){mem=cur;flash=20;sOk();lignes()[cur][2]()}
   else if(scene==="menu"&&ecran==="niveau"){flash=20;sOk();rangs()[cur][2]()}
   else if(scene==="menu"&&ecran==="options"){const r=reglages()[cur];if(r[3])r[3]()}
+  else if(scene==="menu"&&ecran==="amis"){const n=S.amis.n;if(!cur)nombre(S.amis.n<8?1:-4);else if(cur<=n)prenom(cur-1);else basAmis()[cur-n-1][1]()}
   else if(scene==="menu"&&ecran==="defis"){if(cur===DEFIS.length)ouvre("records");else if(cur>DEFIS.length)retour();else sBouge()}
   else if(scene==="menu"){const id=classement()[cur];if(!id)retour();else if(vue(id)){sOk();fondu(()=>{G={};fin(id)})}else sNon()}
   else if(scene==="select"&&sc.lieux){const n=sc.lieux[sc.i];if(ferme(n)){sNon();secoue=6;return}sc.fini=true;selT=t;flash=40;secoue=7;sOk();const s=sc;later(()=>s.cb(n??undefined),750)}
@@ -2053,6 +2077,7 @@ const TEMPLE=(()=>{
   const v=k==="ArrowDown"?1:k==="ArrowUp"?-1:0,h=k==="ArrowRight"?1:k==="ArrowLeft"?-1:0;
   if(scene==="select"&&sc.lieux){const n=sc.lieux.length,m=COLS();if(h)viseL((sc.i+h+n)%n);else if(v)viseL(sc.i+m<n?sc.i+m:sc.i>=m?sc.i-m:n-1);return}
   if(scene==="select"){if(k==="t"||k==="T")habille();else if(k==="c"||k==="C")decoiffe();else if(v){const n=NC(),i=sel+v*n;viseP(i<0?(sel%n+n<ORDRE.length?sel%n+n:ORDRE.length-1):i<ORDRE.length?i:sel>=n?sel%n:ORDRE.length-1)}else if(h){const n=NC(),d=(sel/n|0)*n,m=Math.min(n,ORDRE.length-d);viseP(d+(sel-d+h+m)%m)}return}
+  if(ecran==="amis"){const n=S.amis.n,m=n+1+basAmis().length;if(!cur&&h)return nombre(h);if(k==="t"||k==="T")return cur&&cur<=n?combattant(cur-1):sNon();if(h)return vise((cur+h+m)%m);if(v)vise(cur===0?v>0?1:m-1:cur>n?v>0?0:n:v>0?cur+2<=n?cur+2:n+(cur%2?1:basAmis().length):cur>2?cur-2:0);return}
   if(ecran==="menu"&&h)return secret(h<0?"G":"D");if(ecran==="defis"){const m=DEFIS.length+2;if(v||h)vise((cur+v*2+h+m)%m);return}const n=ecran==="menu"?lignes().length:ecran==="records"?ORDRE.length+1:ecran==="niveau"?rangs().length:reglages().length;if(v)vise((cur+v+n)%n);
   if(h&&ecran==="options"){const r=reglages()[cur];if(r[1])volume(r[1],barres(r[1])+h);else if(r[2])r[3]()}}
  addEventListener("keydown",e=>{if(!actif()||scene==="titre"||e.ctrlKey||e.metaKey||e.altKey||!NOMS_TOUCHES.test(e.key))return;e.preventDefault();if(!e.repeat||/^Arrow/.test(e.key))touche(e.key)});
@@ -2064,7 +2089,7 @@ const TEMPLE=(()=>{
   const a=actif(),b=!a&&BAS.actif(),h=a?H:b?BAS.H():180;if(cv.height!==h){cv.height=h;if(!a)cv.style.cursor=""}
   document.body.classList.toggle("temple",a);document.body.classList.toggle("combat",b);if(b)document.body.style.setProperty("--h",h);if(a)dessine();return a}
  const logo=new Image;logo.src=IMG.a_petit;logo.alt="MORTAL CHIFOUMI";document.querySelector("h1").replaceChildren(logo);
- return{JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,menu(){ecran="menu";cur=mem;sc=null;flash=0;trans={k:9}}}})();
+ return{JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){ecran="menu";cur=mem;sc=null;flash=0;trans={k:9}}}})();
 const choisir=TEMPLE.choisir,choisirLieu=TEMPLE.choisirLieu;
 function titre(){scene="titre";ui("")}
 function menu(){integre();FETES.maj();if(DEFI.arrive())return;gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("")}
@@ -2091,7 +2116,7 @@ const BAS=(()=>{
   const plie=(p,w)=>{const L=[];let l="";for(const m of p.split(" ")){const e=l?l+" "+m:m;if(l&&larg(e)>w){L.push(l);l=m}else l=e}L.push(l);return L};
   return T.flatMap(p=>{let L=plie(p,w);if(L.length>1)for(let v=w-8;v>90;v-=8){const M=plie(p,v);if(M.length>L.length)break;L=M}return L})}
  const COUPS=["pierre","feuille","ciseaux"],estCoup=()=>list.length>2&&COUPS.every((m,i)=>list[i][0].includes(m));
- const actif=()=>["vs","fight","fatal","fin","tableau","hist","defi"].includes(scene)&&!$("ui").querySelector(".amis");
+ const actif=()=>["vs","fight","fatal","fin","tableau","hist","defi"].includes(scene);
  function icone(k,i,cx,bas,g){const im=I["m"+k+(g?62:34)],w=im.width/3;c.drawImage(im,i*w,0,w,im.height,Math.round(cx-w/2),Math.round(bas-im.height),w,im.height)}
  function dalle(x,y,w,h,on,enf){const e=enf?2:0;R("#000",x,y,w,h);if(!enf)R("#0c0c18",x+2,y+h-1,w-2,3);y+=e;h-=e;
   c.drawImage(on?I.dalleo:I.dalle,x%60,y%40,w-2,h-2,x+1,y+1,w-2,h-2);const a=on?"#fce8c0":"#b87840",b=on?"#6c3820":"#2a1410";
@@ -2131,7 +2156,7 @@ const BAS=(()=>{
  cv.addEventListener("pointermove",e=>{if(!actif()||e.pointerType!=="mouse")return;const z=ou(e);cv.style.cursor=z?"pointer":"default";z&&z.vise&&z.vise()});
  addEventListener("keydown",e=>{if(!actif()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,n=menuOuvert?4:list.length,spe=n===4&&estCoup()&&!menuOuvert,d=spe&&k==="ArrowDown"?3-cur:spe&&k==="ArrowUp"?(cur===3?-2:0):k==="ArrowRight"?1:k==="ArrowLeft"?-1:k==="ArrowDown"?(n>3&&!menuOuvert?2:1):k==="ArrowUp"?(n>3&&!menuOuvert?-2:-1):0;
   if(d){e.preventDefault();if(menuOuvert)cm=(cm+d+4)%4;else if(n)vise(((cur+d)%n+n)%n)}else if((k==="Enter"||k===" ")){e.preventDefault();if(e.repeat)return;menuOuvert?options()[cm][1]():valide()}else if(k==="Escape")ouvre(!menuOuvert)});
- return{H,actif,dessine,coupe,set(m,l){msg=m;list=l;cur=0;t0=t;menuOuvert=menuOuvert&&actif()},icone(k,i){icone("s",COUPS.indexOf(k),i?298:22,64,0)}}})();
+ return{H,actif,dessine,dalle,coupe,set(m,l){msg=m;list=l;cur=0;t0=t;menuOuvert=menuOuvert&&actif()},icone(k,i){icone("s",COUPS.indexOf(k),i?298:22,64,0)}}})();
 // ---------- Image de victoire : une affiche du vainqueur, à envoyer ----------
 // PHOTO.prends() note le combat dans G.photo (appelé par end()) ; PHOTO.ouvre() peint l'affiche et l'affiche par-dessus le jeu.
 // L'affiche est une vraie <img> : même quand le navigateur refuse partage et téléchargement (page en ligne), un appui long marche.
