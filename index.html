@@ -606,7 +606,7 @@ function draw(ts){
     if(G.show)text("",0,1,"#000"),CAM<.3&&BAS.icone(G.show[i],i)}});
   c.setTransform(1,0,0,1,sx,sy);
   if(scene==="fight"&&t-G.rt<(G.round===1?130:90))text(t-G.rt<(G.round===1?80:45)?"ROUND "+G.round:"FIGHT!",44,24,"#fcb400");
-  if(G.fin){text(G.fin,44,24,t%24<12?"#fc2400":"#fcb400");if(G.fannie)text("FANNIE !",176,16,"#fcfcfc")}
+  if(G.fin){text(G.fin,44,24,t%24<12?"#fc2400":"#fcb400");if(G.fannie)text("FANNY !",176,16,"#fcfcfc")}
   if(scene==="vs"&&G.compte)FETES.dessineCompte();else if(scene==="vs"){text("VS",100,44,a[2]);text((G.titre||a[0]).toUpperCase(),26,16,"#fff");if(solo())mot(niveau().n,160,46,12,rang()===2?"#fc2400":"#fcd848");if(G.noms){mot(G.noms[0].toUpperCase(),80,176,14,"#fcb400");mot(G.noms[1].toUpperCase(),240,176,14,"#fcb400")}}
   dessineTete();
   if(scene==="fatal"&&G.f){G.f.o.d=d;G.f.f.dessus(G.f.o);if(G.gagne){G.gagneT=G.gagneT||t;FETES.pluie(t-G.gagneT)}auRevoir()}}
@@ -728,8 +728,8 @@ function impact(a,b,v,sp){
  G.win=v;joue(f,"touche",f=>joue(f,"vacille"));tard(()=>va(LU[v],Math.max(50,Math.min(270,f.x-dir*105)),450),700);
  tard(()=>{const who=FEM(l?G.p2:G.p1)?"FINISH HER!":"FINISH HIM!";G.fin=who;gong();dire(who==="FINISH HER!"?"fher":"fhim");
   const L=choisit(),fan=FANNIE(),avant=$("msg").textContent+"\n";if(fan)G.fannie=true;
-  if(v===1&&!aDeux()){ui(avant+(fan?"FANNIE ! "+rnd(FAN):""));apresLecture(()=>Math.random()<.2?gentille():FETES.actif()&&Math.random()<.4?fatality(G.p2,"fete"):Math.random()<.3?decorFatal():rnd(fan&&Math.random()<.6?[L[3]]:L.slice(0,3))[1](),1700)}
-  else ui(avant+(fan?"FANNIE ! "+rnd(FAN)+" ":"")+"Fatality, décor, ou fin gentille ?",L)},1250)}
+  if(v===1&&!aDeux()){ui(avant+(fan?"FANNY ! "+rnd(FAN):""));apresLecture(()=>Math.random()<.2?gentille():FETES.actif()&&Math.random()<.4?fatality(G.p2,"fete"):Math.random()<.3?decorFatal():rnd(fan&&Math.random()<.6?[L[3]]:L.slice(0,3))[1](),1700)}
+  else ui(avant+(fan?"FANNY ! "+rnd(FAN)+" ":"")+"Fatality, décor, ou fin gentille ?",L)},1250)}
 // ---------- Temps du combat : il ralentit et la caméra s'approche sur le dernier coup ----------
 let TL=[],CAM=0;
 const tard=(f,ms)=>TL.push({f,ms,g:gen}); // comme later, mais suit le ralenti
@@ -1019,7 +1019,7 @@ const auRevoir=()=>{const q=G.f,k=F[q.qui].col;if(G.gagne)text(G.gagne,175,18,"#
 function end(){
  const id=G.win?G.p2:G.p1;if(!G.win||aDeux()){S.ko++;S.w[id]=(S.w[id]||0)+1}
  [523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.25),i*160));
- G.gagne=nm(G.win).toUpperCase()+" GAGNE !";let msg=`${nm(G.win)} GAGNE !${FANNIE()?" Fannie !":""}`,next=[["🔁 Revanche",()=>match(G.p2)]];
+ G.gagne=nm(G.win).toUpperCase()+" GAGNE !";let msg=`${nm(G.win)} GAGNE !${FANNIE()?" Fanny !":""}`,next=[["🔁 Revanche",()=>match(G.p2)]];
  if(G.mode==="surv"){enCours("surv",null);
   if(!G.win){G.score++;S.best=Math.max(S.best,G.score);G.hp[0]=Math.min(100,G.hp[0]+17);msg+=` Série : ${G.score}`;enCours("surv",{p1:G.p1,score:G.score,hp:G.hp[0],lieu:G.lieu,niv:S.niv??1});
    next=[["➡️ Suivant",()=>match(rnd(Object.keys(F).filter(visible).filter(x=>x!==G.p1&&x!=="ombre")))]]}
@@ -1855,7 +1855,7 @@ halloween:{
  const paques=a=>{const n=a%19,s=a/100|0,k=a%100,h=(19*n+s-(s>>2)-((s-((s+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(s%4)+2*(k>>2)-h-k%4)%7,m=(n+11*h+22*l)/451|0,q=h+l-7*m+114;return[(q/31|0),q%31+1]};
  const L={ // de, à : [mois, jour] ; salut : le mot de la fête ; carte : titre de la carte
   avril:{de:[4,1],a:[4,7],salut:"POISSON D'AVRIL !",ligne:"CARTE POISSON",carte:"POISSON D'AVRIL !",mots:"Poisson d'avril !",voeu:["Colle cette carte dans le dos de quelqu'un.","Cette carte sent un peu la marée.","Tu as gagné un million ! Ou un poisson."],t:"sardine",cadeau:"PÊCHE DU JOUR",lieu:9},
-  an:{de:[12,31],a:[1,6],salut:"BONNE ANNÉE",ligne:"CARTE DE VŒUX",carte:"BONNE ANNÉE",mots:"Bonne année",voeu:["Santé, bonheur, et des fannies.","Que tes ciseaux coupent toute l'année.","Moins de feuilles, plus de pierres."],t:"reveillon",cadeau:"CADEAU DU NOUVEL AN",lieu:10},
+  an:{de:[12,31],a:[1,6],salut:"BONNE ANNÉE",ligne:"CARTE DE VŒUX",carte:"BONNE ANNÉE",mots:"Bonne année",voeu:["Santé, bonheur, et des fannys.","Que tes ciseaux coupent toute l'année.","Moins de feuilles, plus de pierres."],t:"reveillon",cadeau:"CADEAU DU NOUVEL AN",lieu:10},
   valentin:{de:[2,10],a:[2,16],salut:"JOYEUSE SAINT-VALENTIN",ligne:"CARTE À BISOUS",carte:"SAINT-VALENTIN",mots:"Joyeuse Saint-Valentin !",voeu:["Pierre, feuille, ciseaux... bisou.","Tu me fais plus d'effet qu'une Fatality.","Mon cœur bat pour toi. Mes poings aussi."],t:"cupidon",cadeau:"CADEAU DE CUPIDON",lieu:7},
   paques:{salut:"JOYEUSES PÂQUES",ligne:"CARTE DE PÂQUES",carte:"JOYEUSES PÂQUES",mots:"Joyeuses Pâques !",voeu:["Le dernier œuf trouvé a perdu.","Du chocolat pour toi. Enfin, il en restait.","Les cloches sont passées. Coucou, toi !"],t:"chocolat",cadeau:"CADEAU DES CLOCHES",lieu:7},
   juil:{de:[7,11],a:[7,17],salut:"VIVE LE 14 JUILLET",ligne:"CARTE DU 14",carte:"VIVE LE 14 JUILLET",mots:"Vive le 14 juillet !",voeu:["Oh, la belle bleue !","Liberté, égalité, chifoumi.","Rendez-vous au bal. Prends tes baskets."],t:"quatorze",cadeau:"CADEAU DU 14 JUILLET",lieu:10},
@@ -2235,7 +2235,7 @@ MORALE.aurelie="Aurélie lui garde le fauteuil du milieu. L'Ombre rit très fort
 RANG.splice(0,5,["jim",28,1],["babass",80,1],["estelle",134,1],["aurelie",186,-1],["thibault",238,-1],["sacha",292,-1]);
 const DEFIS=[
  {k:"ko",n:"PREMIER K.O.",d:"GAGNE TON PREMIER COMBAT",t:"film"},
- {k:"fannie",n:"FANNIE !",d:"GAGNE SANS PERDRE UNE MANCHE",t:"or"},
+ {k:"fannie",n:"FANNY !",d:"GAGNE SANS PERDRE UNE MANCHE",t:"or"},
  {k:"jim",n:"ALBUM COMPLET",d:"RÉUSSIS LES 3 FATALITY DE JIM",t:"holo"},
  {k:"babass",n:"COUP DU CHAPEAU",d:"RÉUSSIS LES 3 FATALITY DE BABASS",a:3},
  {k:"thibault",n:"TOURNÉE GÉNÉRALE",d:"RÉUSSIS LES 3 FATALITY DE THIBAULT",a:4},
@@ -2419,7 +2419,7 @@ const TEMPLE=(()=>{
    if(n>1){const s="X"+n,w=rendu("p",propre("p",s),BLANC).l+6;R("#000",x+57-w,y+3,w,12);R("#d82424",x+58-w,y+4,w-2,10);T("p",s,x+57-w/2,y+6,BLANC)}
    if(n&&CARTES.neuves.has(q.cle)&&t%40<28){R("#000",x+22,y+36,36,12);R("#fcd848",x+23,y+37,34,10);T("p","NEUVE",x+40,y+39,BLANC)}
    if(cur===i){c.strokeStyle=t%24<12?"#fcfcfc":"#48d848";c.lineWidth=2;c.strokeRect(x,y,60,51)}zone(x-1,y-1,62,53,()=>vise(i),()=>carteAlbum(i))});
-  const q=vues[Math.min(9,cur)],L=cur===12?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:["PAS ENCORE GAGNÉE",q.r===2?"Carte brillante. Elle sort environ une fois sur sept.":q.r?"Carte rare. Une fannie en donne toujours au moins une.":"Gagne un combat pour ouvrir un paquet."];
+  const q=vues[Math.min(9,cur)],L=cur===12?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:["PAS ENCORE GAGNÉE",q.r===2?"Carte brillante. Elle sort environ une fois sur sept.":q.r?"Carte rare. Une fanny en donne toujours au moins une.":"Gagne un combat pour ouvrir un paquet."];
   T("d",L[0],160,151,JAUNE);CARTES.plis(L[1],306).forEach((s,i)=>T("d",s,160,163+i*12,BLANC));
   const ok=D>=CARTES.TROC&&M>0;let x=7;[["RETOUR",84,()=>{cur=10;retour()}],[ok?"3 CONTRE 1":"DOUBLES : "+D,110,echange],["AVEC UN POTE",112,avecPote]].forEach(([s,w,f],i)=>{const on=cur===10+i,g=rendu("fa",propre("fa",s),METAL).l<w-14,mort=i===1&&!ok;BAS.dalle(x,189,w-2,32,on||i===1&&ok&&t%40<20);T(g?"fa":"d",s,x+w/2-1,g?198:200,mort?SOMBRE:on||i===1?FEU:g?METAL:BLANC);zone(x,186,w,38,()=>vise(10+i),f);x+=w})}
  {let x0=null;cv.addEventListener("touchstart",e=>{x0=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
@@ -2609,7 +2609,7 @@ const PHOTO=(()=>{
   const doux=!!(f&&f.doux);let mot="";for(let i=0;i<12&&(!mot||coupe(mot,200).length>2);i++)mot=doux?`${nm(l)} : « ${rnd(MERCI[ide])} »`:`« ${dit(id,"say")} »`;
   G.photo={id,ide,mot,nom:nm(w),nomE:nm(l),alt:G.alt[w],altE:G.alt[l],arene:arena,furie:G.hp[w]<=50&&!doux,doux,
    score:G.mode==="defi"?[G.perdu[l],G.perdu[w]]:null,motV:`« ${dit(id,"say")} »`,motP:doux?`« ${rnd(MERCI[ide])} »`:`« ${dit(ide,"aie")} »`,champion,fannie:FANNIE(),reste:G.hp[w],manches:G.round||0,egal:G.mode==="defi"?0:Math.max(0,(G.round||0)-G.perdu[0]-G.perdu[1]),arme:f?(doux?"Fin gentille : ":"Fatality : ")+f.f.n:"",geste:G.show&&G.show[w],coup:f?(doux?"Fin gentille : ":f.vol?"Fatality piquée : ":"Fatality : ")+f.f.n:"",
-   tampon:champion?(G.mode==="hist"?"VILLE RALLUMÉE":"CHAMPION"+(FEM(id)&&nm(w)===F[id].n?"NE":"")):FANNIE()?"FANNIE !":G.mode==="surv"&&!w&&G.score>1?G.score+" DE SUITE":""}}
+   tampon:champion?(G.mode==="hist"?"VILLE RALLUMÉE":"CHAMPION"+(FEM(id)&&nm(w)===F[id].n?"NE":"")):FANNIE()?"FANNY !":G.mode==="surv"&&!w&&G.score>1?G.score+" DE SUITE":""}}
  function decorDe(q){
   // La scène, à la taille du jeu, avec la même trame ; l'écran est remis comme il était
   const garde=document.createElement("canvas"),sc=document.createElement("canvas");garde.width=cv.width;garde.height=cv.height;garde.getContext("2d").drawImage(cv,0,0);sc.width=320;sc.height=180;
@@ -2688,7 +2688,7 @@ const JOURNAL=(()=>{
  const UNES={
  miroir:(v)=>[[v+" bat "+v+", et "+v+" conteste","Les deux camps réclament la victoire. Ils ont le même numéro de téléphone."],["Seul contre soi : "+v+" gagne et perd","La fédération cherche encore à qui remettre la coupe."],["« Je me connaissais mal », avoue "+v,"Le reflet a quitté la salle sans signer d'autographe."]],
  champion:(v)=>[[v+" sur le toit du monde","La coupe a dormi dans un lit. Le vainqueur, beaucoup moins."],["Sacre "+d(v)+" : la ville en pyjama dans la rue","Les klaxons ont duré jusqu'à 4 heures. Le voisin du dessous porte plainte."],["Et à la fin, c'est "+v+" qui gagne","Un tournoi, un trophée, et déjà trois versions de l'histoire."]],
- fannie:(v,p)=>[["Fannie : "+p+" change de trottoir","Zéro manche gagnée. Même la pendule a eu de la peine."],["Humiliation totale pour "+p,"Le match a duré moins longtemps que l'échauffement."],[p+" : « Je m'échauffais »","L'échauffement est terminé. Le combat aussi."],["Trois coups, trois claques, merci "+v,"Les secours sont repartis avec les gâteaux apéro."],["Avis de recherche : l'honneur "+d(p),"Vu pour la dernière fois juste avant la première manche."]],
+ fannie:(v,p)=>[["Fanny : "+p+" change de trottoir","Zéro manche gagnée. Même la pendule a eu de la peine."],["Humiliation totale pour "+p,"Le match a duré moins longtemps que l'échauffement."],[p+" : « Je m'échauffais »","L'échauffement est terminé. Le combat aussi."],["Trois coups, trois claques, merci "+v,"Les secours sont repartis avec les gâteaux apéro."],["Avis de recherche : l'honneur "+d(p),"Vu pour la dernière fois juste avant la première manche."]],
  doux:(v,p)=>[["Scandale : "+v+" épargne "+p,"Le public était venu pour une Fatality. Il repart avec un câlin."],["Une fin gentille choque le pays","« On ne savait pas que c'était autorisé », confie un spectateur en larmes."],[v+" et "+p+" : la paix des braves","Les deux camps ont partagé une pizza. Puis se sont disputés pour la dernière part."]],
  remonte:(v,p)=>[["À un cheveu de la défaite, "+v+" renverse tout","La moitié des spectateurs était déjà partie chercher la voiture."],["Le miracle "+d(v),"Les médecins étudient le cas. Les tricheurs aussi."],[p+" fêtait déjà la victoire","Le champagne était ouvert. Il a été bu quand même."]],
  long:(v,p,q)=>[[q.egal+" égalités : l'arbitre s'endort","Réveillé par le dernier coup, l'arbitre a demandé qui jouait."],["Le combat le plus long depuis le repas de Noël",q.egal+" égalités, deux têtus, et un public qui a raté le dernier bus."],[v+" et "+p+" pensent pareil, et ça inquiète",q.egal+" fois le même geste au même moment. La science est sur le coup."]],
