@@ -2557,6 +2557,28 @@ const BAS=(()=>{
   const X=g_?n?8:122:n?6:92,avant=q.k&&g_?coupe(P[q.k-1].replace(/^.*?« /,"« "),186):[],garde=avant.length+L.length<=5?avant:[],nom=F[id].n.toUpperCase();
   let Y=g_?y+2+Math.max(0,(100-(garde.length+L.length)*LI-24)/2):L.length>2?187:L.length>1?185:192;garde.forEach((l,i)=>T("d",l,X,Y+i*LI,GRISC,-1));Y+=garde.length*LI+(garde.length?4:0);
   if(g_||L.length<3){T("fa",nom,X,Y,FEU,-1);Y+=g_?20:19}let reste=q.plein?1e9:Math.floor(e/RYTHME.lettre);for(const l of L){if(reste<=0)break;const w=reste>=l.length?999:[...propre("d",l)].slice(0,reste).reduce((a,k)=>a+(POL.d.g[k]?POL.d.g[k][1]+POL.d.e:4),0);c.save();c.beginPath();c.rect(X-2,Y-6,w+2,LI+8);c.clip();T("d",l,X,Y,BLANC,-1);c.restore();reste-=l.length;Y+=LI}}
+ // En combat, après un coup : celui qui a touché parle de son côté, l'autre répond du sien. Tout le texte est là d'un coup et les durées ne changent pas.
+ let CV={};
+ function paroles(){if(scene!=="fight"||!G||!G.show)return null;const [a,b]=G.show;if(a===b)return null;const m=msg.replace(/\u00a0/g," ").trim();
+  if(CV.m===m&&CV.g===G)return CV.d;const v=M[a][1]===b?0:1,ids=[G.p1,G.p2],P=m.split(/\n| — (?=[^«»—]{1,20} : «)/).map(x=>x.trim()).filter(Boolean),tete=P.length&&!P[0].includes("«")?P.shift():"";
+  const ok=P.length&&P.length<3&&P.every((l,i)=>{const id=ids[i?1-v:v];return l.startsWith(F[id].n+" : «")&&l.endsWith("»")&&VISAGES[id]&&VISAGES[id].px}),cle=G.round+P.join();
+  const d=ok?{tete:net(tete),t0:CV.d&&CV.d.cle===cle?CV.d.t0:Date.now(),cle,L:P.map((l,i)=>({n:i?1-v:v,id:ids[i?1-v:v],dit:l.replace(/^.*?« /,"« ")}))}:null;
+  if(ok||!P.some(l=>Object.values(F).some(f=>l.startsWith(f.n+" : «"))))CV={m,g:G,d};return d}
+ function cadre(q,x,y,C,kx,ky,e,touche){const u=Math.max(0,Math.min(1,e/140)),dx=Math.round((1-u)*(q.n?C+20:-C-20)),g=t/6|0,parle=e<q.dit.length*52+300,
+   im=visage(q.id,touche&&e<420?"clin":parle?["parle2","parle1","repos","parle1","parle2","repos","parle1"][(g*5+(g>>2))%7]:"repos",G.alt[q.n]),X=x+dx+(touche&&e<420?(t>>1)%2*2-1:0);
+  R("#000",X,y,C+4,C+4);R("#b87840",X+1,y+1,C+2,C+2);R("#fcb430",X+1,y+1,C+2,1);R("#fcb430",X+1,y+1,1,C+2);R("#000",X+2,y+2,C,C);
+  for(let i=0;i<13;i++)R(["#180c24","#1c1030","#20143c","#241848","#2c1c54","#342060","#3c246c","#342060","#2c1c54","#241848","#20143c","#1c1030","#180c24"][i],X+2,y+2+i*C/13,C,C/13);
+  if(im){c.save();c.translate(X+2+(q.n?C:0),y+2);if(q.n)c.scale(-1,1);c.drawImage(im,kx,ky,C,C,0,0,C,C);c.restore()}}
+ const tient=d=>(d.tete?16:0)+(d.L.length>1?coupe(d.L[0].dit,178).length+coupe(d.L[1].dit,178).length:coupe(d.L[0].dit,222).length+1)*LI<=80;
+ function parlent(d){const g=debout(),e=Date.now()-d.t0,N=d.L.length;
+  const ligne=(l,x,y,n,w)=>T("d",l,n?x+w-larg(l):x,y,BLANC,-1);
+  if(g)d.L.forEach((q,i)=>{const C=N>1?78:104,y=N>1?184+i*85:214-(d.tete?8:16),ee=e-i*380,x=q.n?320-C-(N>1?7:10):N>1?3:6,w=N>1?222:186,X=q.n?N>1?8:10:N>1?92:122;if(ee<0)return;
+    cadre(q,x,y,C,N>1?13:0,N>1?11:0,ee,i>0);const L=coupe(q.dit,w),h=(d.tete&&!i?18:0)+20+L.length*LI;let Y=y+2+Math.max(0,(C-h)/2);
+    if(d.tete&&!i){T("d",d.tete,X,Y,JAUNE,-1);Y+=18}T("fa",F[q.id].n.toUpperCase(),X,Y,FEU,-1);Y+=20;L.forEach((l,j)=>T("d",l,X,Y+j*LI,BLANC,-1))});
+  else{const C=N>1?60:78,w=N>1?178:222,A=d.L.map(q=>coupe(q.dit,w)),h=(d.tete?16:0)+(N>1?A[0].length*LI+3+A[1].length*LI:20+A[0].length*LI);let Y=184+Math.max(1,(84-h)/2);
+    d.L.forEach((q,i)=>{const ee=e-i*380;if(ee>=0)cadre(q,q.n?320-C-7:3,N>1?192:184,C,N>1?22:13,N>1?18:11,ee,i>0)});const q0=d.L[0],X=N>1?71:q0.n?8:92;
+    if(d.tete){T("d",d.tete,N>1?160:X,Y,JAUNE,N>1?0:-1);Y+=16}if(N<2){T("fa",F[q0.id].n.toUpperCase(),X,Y,FEU,-1);Y+=20}
+    d.L.forEach((q,i)=>{if(e>=i*380)A[i].forEach((l,j)=>N>1?ligne(l,X,Y+j*LI,q.n,w):T("d",l,X,Y+j*LI,BLANC,-1));Y+=A[i].length*LI+3})}}
  let vu=null,VL=[];const phrases=()=>{if(vu!==msg+list.length){vu=msg+list.length;VL=coupe(msg,304)}return VL};
  // Défi du jour : RECOMMENCER, sous le pouce. Allumé quand le défi n'est plus gagnable : un appui suffit. Sinon il en demande deux, pour ne pas perdre un combat par erreur.
  let sur=-999;
@@ -2567,7 +2589,7 @@ const BAS=(()=>{
   s.fond(y0,h);const n=Math.min(list.length,estCoup()?3:99),spe=list.length>n,L=scene==="fin"&&!n?[]:phrases(),lignes=n?(n<4&&(estCoup()||n<3||list.every(b=>net(b[0]).length<14))?1:Math.ceil(n/2)):0,col=lignes===1?n:2;
   const enf=i=>appui===i&&t-appT<9;
   if(!n&&peutSauter()){const bw=g?150:110,bh=g?40:24,by=y0+h-bh-(g?10:1),qp=parleur(),bx=(qp&&!g?qp.n?117:203:160)-bw/2;if(qp)bulleVisage(qp);else devoile(L,y0+(by-y0-L.length*LI)/2+4);dalle(bx,by,bw,bh,survol,false);T(g?"fa":"d","PASSER",bx+bw/2,by+bh/2-(g?7:5),g?(survol?FEU:METAL):survol?ST_ON:BRUN);zone(g?bx-20:bx-10,by-(g?8:3),bw+(g?40:20),bh+20,()=>{survol=true},saute)}
-  else if(!n)dialogue(L,y0+(h-L.length*LI)/2+4);
+  else if(!n){const d=paroles();if(d&&(g||tient(d)))parlent(d);else dialogue(L,y0+(h-L.length*LI)/2+4)}
   else{const max=lignes>2?(g?3:0):g?6:lignes>1?1:2,reste=L.slice(Math.max(0,L.length-max)),trop=L.slice(0,Math.max(0,L.length-max)),yb=y0+8+reste.length*LI+(g?6:0);
    if(trop.length){c.fillStyle="#000b";c.fillRect(0,177-trop.length*LI,320,trop.length*LI+3);dialogue(trop,181-trop.length*LI)}
    dialogue(reste,y0+8);
