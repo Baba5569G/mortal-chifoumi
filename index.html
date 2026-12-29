@@ -701,7 +701,7 @@ function turn(m1){
  const second=m1!==undefined;if(!second&&DEFI.terme())return;if(!second){if(G.show){G.round++;G.rt=t}G.show=null;G.sp=null;rentre();indice()}choix(m1)}
 function choix(m1){
  const second=m1!==undefined,i=second?1:0,sp=(SPE[i?G.p2:G.p1]||{}).n;
- ui(!second&&G.indice||`${nm(i)}, choisis ton coup${G.mode==="defi"?"."+DEFI.manche():""}`,[...Object.keys(M).map(m=>[M[m][0]+" "+m,()=>{if(JOUR.interdit(m)){hit(.1,900,.5);tone(185,.2,"square",.12);return}
+ ui(!second&&JOUR.fichu()&&JOUR.fichu()+" : défi perdu. Recommence !"||!second&&G.indice||`${nm(i)}, choisis ton coup${G.mode==="defi"?"."+DEFI.manche():""}`,[...Object.keys(M).map(m=>[M[m][0]+" "+m,()=>{if(JOUR.interdit(m)){hit(.1,900,.5);tone(185,.2,"square",.12);return}
   if(second)return clash(m1,m);
   if(G.mode==="defi")return clash(m,DEFI.coup());
   if(!aDeux()){const o=G.prevu||cpu();H.push(m);if(G.spe[1]&&Math.random()<niveau().spe)G.arme[1]=1;return clash(m,o)}
@@ -2558,6 +2558,10 @@ const BAS=(()=>{
   let Y=g_?y+2+Math.max(0,(100-(garde.length+L.length)*LI-24)/2):L.length>2?187:L.length>1?185:192;garde.forEach((l,i)=>T("d",l,X,Y+i*LI,GRISC,-1));Y+=garde.length*LI+(garde.length?4:0);
   if(g_||L.length<3){T("fa",nom,X,Y,FEU,-1);Y+=g_?20:19}let reste=q.plein?1e9:Math.floor(e/RYTHME.lettre);for(const l of L){if(reste<=0)break;const w=reste>=l.length?999:[...propre("d",l)].slice(0,reste).reduce((a,k)=>a+(POL.d.g[k]?POL.d.g[k][1]+POL.d.e:4),0);c.save();c.beginPath();c.rect(X-2,Y-6,w+2,LI+8);c.clip();T("d",l,X,Y,BLANC,-1);c.restore();reste-=l.length;Y+=LI}}
  let vu=null,VL=[];const phrases=()=>{if(vu!==msg+list.length){vu=msg+list.length;VL=coupe(msg,304)}return VL};
+ // Défi du jour : RECOMMENCER, sous le pouce. Allumé quand le défi n'est plus gagnable : un appui suffit. Sinon il en demande deux, pour ne pas perdre un combat par erreur.
+ let sur=-999;
+ function boutonRec(x,y,w,hs){const f=JOUR.fichu(),q=!f&&t-sur<150,on=!!f||q,s=q?"SÛR ? APPUIE":f&&w>200?"RECOMMENCER LE DÉFI":"RECOMMENCER",p=larg(s)>w-10;dalle(x,y,w,hs-2,on&&(q||(t>>4)%4>0),false);T(p?"p":"d",s,x+w/2,y+(hs-2)/2-(p?4:5),on?ST_ON:BRUN);
+  zone(x-1,y,w+4,hs,null,()=>{if(t-t0<20)return;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});if(!f&&!q){sur=t;return}sur=-999;JOUR.recommence()})}
  function dessine(){
   if(!actif())return;Z=[];const s=DALLES,h=bande(),y0=180,g=debout();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.textAlign="left";c.imageSmoothingEnabled=false;if(!Object.values(I).every(i=>i.complete))return;
   s.fond(y0,h);const n=Math.min(list.length,estCoup()?3:99),spe=list.length>n,L=scene==="fin"&&!n?[]:phrases(),lignes=n?(n<4&&(estCoup()||n<3||list.every(b=>net(b[0]).length<14))?1:Math.ceil(n/2)):0,col=lignes===1?n:2;
@@ -2567,14 +2571,15 @@ const BAS=(()=>{
   else{const max=lignes>2?(g?3:0):g?6:lignes>1?1:2,reste=L.slice(Math.max(0,L.length-max)),trop=L.slice(0,Math.max(0,L.length-max)),yb=y0+8+reste.length*LI+(g?6:0);
    if(trop.length){c.fillStyle="#000b";c.fillRect(0,177-trop.length*LI,320,trop.length*LI+3);dialogue(trop,181-trop.length*LI)}
    dialogue(reste,y0+8);
-   const hs=spe?(g?34:22):0,dispo=y0+h-yb-2-hs,hb=estCoup()?Math.min(dispo,122):Math.min(Math.floor(dispo/lignes),g?46:34),dy=g?Math.floor((dispo-hb*lignes)/2):Math.floor((dispo-hb*lignes)/2);
+   const rec=estCoup()&&JOUR.peut()&&G.js.suite.length>0,hs=spe||rec?(g?34:22):0,dispo=y0+h-yb-2-hs,hb=estCoup()?Math.min(dispo,122):Math.min(Math.floor(dispo/lignes),g?46:34),dy=g?Math.floor((dispo-hb*lignes)/2):Math.floor((dispo-hb*lignes)/2);
    list.slice(0,n).forEach((b,i)=>{const r=Math.floor(i/col),dans=r===lignes-1&&n%col&&lignes>1?n%col:col,w=Math.floor((dans===1&&lignes===1?200:312)/dans),x=Math.floor((320-w*dans)/2)+(i%col)*w,y=yb+dy+r*hb;
     estCoup()?s.coup(i,x,y,w,hb,i===cur,enf(i),g):(s.texte(net(b[0]),i,x,y,w,hb,i===cur,enf(i)),b[0].startsWith("💛")&&[14,w-23].forEach(a=>petitCoeur(x+a,y+(hb-3)/2-4+(enf(i)?2:0))),b[0].startsWith("🌋")&&[5,w-16].forEach(a=>petitVolcan(x+a,y+(hb-3)/2-6+(enf(i)?2:0))));zone(x,y,w,hb,()=>vise(i),()=>{cur=i;valide()})});
-   if(spe){const y=y0+h-hs-1,on=cur===3||/PRÊT/.test(list[3][0]);dalle(7,y,306,hs-2,on,enf(3));T("d",net(list[3][0]),160,y+(hs-2)/2-5+(enf(3)?2:0),on?ST_ON:BRUN);zone(4,y,312,hs,()=>vise(3),()=>{cur=3;valide()})}}
+   if(spe){const y=y0+h-hs-1,on=cur===3||/PRÊT/.test(list[3][0]),w=rec?200:306,s_=net(list[3][0]),p=larg(s_)>w-12;dalle(7,y,w,hs-2,on,enf(3));T(p?"p":"d",s_,7+w/2,y+(hs-2)/2-(p?4:5)+(enf(3)?2:0),on?ST_ON:BRUN);zone(4,y,w+5,hs,()=>vise(3),()=>{cur=3;valide()})}
+   if(rec)boutonRec(spe?211:7,y0+h-hs-1,spe?102:306,hs)}
   // Bouton menu, entre les deux barres de vie
   if(scene==="fight"||scene==="fatal"||scene==="defi"){R("#000",149,8,22,14);R("#7c7c94",150,9,20,12);R("#242438",151,10,18,10);for(let i=0;i<3;i++)R("#fcd848",155,12+i*3,10,1);zone(136,0,48,32,null,()=>ouvre(true))}
   if(menuOuvert){Z=[];const HH=H();c.fillStyle="#000b";c.fillRect(0,0,320,HH);const bh=g?46:38,P=options(),y1=Math.floor((HH-P.length*bh)/2)+8;T("fa","MENU",160,y1-24,FEU);P.forEach(([l],i)=>{DALLES.texte(l,i,50,y1+i*bh,220,bh,i===cm,false);zone(50,y1+i*bh,220,bh,()=>{cm=i},()=>{cm=i;options()[i][1]()})})}}
- const options=()=>[["REPRENDRE",()=>ouvre(false)],[mute?"SON : NON":"SON : OUI",()=>$("snd").click()],[document.body.classList.contains("fs")?"QUITTER LE PLEIN ÉCRAN":"PLEIN ÉCRAN",()=>$("full").click()],["RETOUR AU MENU",()=>{menuOuvert=false;menu()}]];
+ const options=()=>[["REPRENDRE",()=>ouvre(false)],...(JOUR.peut()?[["RECOMMENCER",()=>{menuOuvert=false;JOUR.recommence()}]]:[]),[mute?"SON : NON":"SON : OUI",()=>$("snd").click()],[document.body.classList.contains("fs")?"QUITTER LE PLEIN ÉCRAN":"PLEIN ÉCRAN",()=>$("full").click()],["RETOUR AU MENU",()=>{menuOuvert=false;menu()}]];
  function ouvre(v){menuOuvert=v;cm=0;son(()=>tone(260,.08,"square",.14))}
  function vise(i){if(i!==cur){cur=i;son(()=>tone(330,.05,"square",.14))}}
  // Après PASSER, un court délai évite qu'un double appui joue un coup sans le vouloir.
@@ -2585,7 +2590,7 @@ const BAS=(()=>{
  cv.addEventListener("click",e=>{if(!actif())return;e.stopImmediatePropagation();const z=ou(e);if(z)z.fn();else if(!menuOuvert)peutSauter()?saute():passe&&passe()},true);
  cv.addEventListener("pointermove",e=>{if(!actif()||e.pointerType!=="mouse")return;const z=ou(e);survol=false;cv.style.cursor=z?"pointer":"default";z&&z.vise&&z.vise()});
  addEventListener("keydown",e=>{if(!actif()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,n=menuOuvert?4:list.length,spe=n===4&&estCoup()&&!menuOuvert,d=spe&&k==="ArrowDown"?3-cur:spe&&k==="ArrowUp"?(cur===3?-2:0):k==="ArrowRight"?1:k==="ArrowLeft"?-1:k==="ArrowDown"?(n>3&&!menuOuvert?2:1):k==="ArrowUp"?(n>3&&!menuOuvert?-2:-1):0;
-  if(d){e.preventDefault();if(menuOuvert)cm=(cm+d+4)%4;else if(n)vise(((cur+d)%n+n)%n)}else if((k==="Enter"||k===" ")){e.preventDefault();if(e.repeat)return;menuOuvert?options()[cm][1]():valide()}else if(k==="Escape")ouvre(!menuOuvert)});
+  if(d){e.preventDefault();if(menuOuvert)cm=(cm+d+options().length)%options().length;else if(n)vise(((cur+d)%n+n)%n)}else if((k==="Enter"||k===" ")){e.preventDefault();if(e.repeat)return;menuOuvert?options()[cm][1]():valide()}else if(k==="Escape")ouvre(!menuOuvert)});
  return{H,actif,dessine,dalle,coupe,repliques,set(m,l){msg=m;list=l;cur=0;t0=t;menuOuvert=menuOuvert&&actif()},icone(k,i){icone("s",COUPS.indexOf(k),i?298:22,64,0)}}})();
 // ---------- Image de victoire : une affiche du vainqueur, à envoyer ----------
 // PHOTO.prends() note le combat dans G.photo (appelé par end()) ; PHOTO.ouvre() peint l'affiche et l'affiche par-dessus le jeu.
@@ -3136,18 +3141,24 @@ const JOUR=(()=>{
   TEMPLE.page({nom:"DÉFI DU JOUR",texte:[...CARTES.plis(phrase(d).toUpperCase()+" !",176),ok?"RÉUSSI "+fois(ok).toUpperCase():"À GAGNER : 3 CARTES"],
    choix:[ok?["REJOUER",k>1?"DÉJÀ "+k+" JOURS DE SUITE !":"ENCORE UNE FOIS, POUR UNE CARTE",choix]:["RELEVER LE DÉFI",k>1?"DÉJÀ "+k+" JOURS DE SUITE. CONTINUE !":"AUTANT D'ESSAIS QUE TU VEUX",choix],...(ok&&m&&m.n===d.n?[["ENVOYER","TON RÉSULTAT, SUR WHATSAPP",envoie]]:[])]})}
  function choix(){const d=defi();choisir((d.p2?"BATS "+le(d.p2):"BATS TON REFLET").toUpperCase()+" !",d.p2?[d.p2]:[],id=>{G={mode:"cpu",jour:d,titre:"DÉFI DU JOUR",lieu:d.n%11,p1:id,queue:[],score:0,hp:[100,100]};match(d.p2||id)},{noms:["TOI",d.p2?"ORDI":""],pris:[null,d.p2],retour:ouvre})}
+ // RECOMMENCER : retour à la première manche, vies et coup spécial compris. Compte comme un nouvel essai (debut()). L'annonce passe toute seule.
+ // Possible tant que le combat n'est pas gagné : une victoire ne se perd pas par un appui de travers.
+ // Le défi ne peut plus être réussi, même en gagnant : la phrase à dire, ou "".
+ const fichu=()=>{if(!peut()||fait(G.jour.n))return"";const k=G.jour.q.k,x=G.js,p=G.perdu[0];return k==="special"&&!x.sp&&!G.spe[0]?"Coup spécial raté":k==="une"&&p>1||k==="deux"&&p>2?"Trop de manches perdues":k==="vite"&&x.suite.length>=6?"Déjà 6 manches":""};
+ const peut=()=>!!(G&&G.jour&&G.js&&(scene==="fight"&&(!G.fin||G.win===1)||scene==="fatal"&&G.win===1&&!G.gagne));
+ function recommence(){gen++;TL=[];passe=sauter=null;const ou=arena;match(G.p2);arena=ou;const s=()=>sauter&&sauter.g===gen&&(sauter(),1);s();later(()=>{for(let i=0;i<9&&s();i++);},1800)}
  // Appelés par match(), choix(), clash() et end()
  function debut(){G.js={sp:0,eg:0,der:null,suite:[]};const d=G.jour;if(d.q.debut)d.q.debut();if(!fait(d.n)){S.jouressais={...lis("jouressais"),[d.n]:(+lis("jouressais")[d.n]||0)+1};save()}}
  const interdit=m=>!!(G&&G.jour&&G.js&&G.jour.q.non&&G.jour.q.non(m));
  function note(m,v,sp){const x=G.js;x.der=m;x.suite.push(["🟨","🟩","🟥"][v+1]);if(v<0)x.eg++;if(sp)x.sp=1}
- function fin(msg){const d=G.jour,rejoue=["🔁 Retenter",()=>match(G.p2)];if(G.win)return{r:[msg+" Défi du jour raté. Il t'attend jusqu'à minuit !",[rejoue]]};
+ function fin(msg){const d=G.jour,rejoue=["🔁 Retenter",recommence];if(G.win)return{r:[msg+" Défi du jour raté. Il t'attend jusqu'à minuit !",[rejoue]]};
   if(d.q.ok&&!d.q.ok())return{r:[msg+" Mais le défi est raté. "+d.q.rate,[rejoue]]};
-  if(fait(d.n))return{r:[msg+" Défi du jour encore réussi !",[["🔁 Rejouer",()=>match(G.p2)]]]};
+  if(fait(d.n))return{r:[msg+" Défi du jour encore réussi !",[["🔁 Rejouer",recommence]]]};
   const e=Math.max(1,+lis("jouressais")[d.n]||1);S.jourok={...lis("jourok"),[d.n]:e};S.jourmot={n:d.n,p:G.p1,s:G.js.suite.slice(-20).join("")};annonce("DÉFI DU JOUR RÉUSSI !",serie()>1?serie()+" JOURS DE SUITE":"3 CARTES POUR TOI",1);
   return{neuf:true,r:[`${msg} Défi du jour réussi ${fois(e)} ! Voilà 3 cartes.`,[["📨 Mon résultat",envoie]]]}}
  function envoie(){const m=S.jourmot;if(!m||!F[m.p])return;const d=defi(m.n),quand=new Date(m.n*864e5).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"});
   TROCS.resultat([`Défi du jour de Mortal Chifoumi, ${quand} : ${phrase(d,"battre")}.`,`Réussi ${fois(fait(m.n)||1)} avec ${F[m.p].n} ! ${m.s}`,"À toi !"])}
- return{REGLES,RIVAUX,defi,numero,serie,ligne,ouvre,debut,interdit,note,fin,envoie,phrase,fait,affiche:()=>phrase(G.jour)+" !",vie:v=>v===0?G.jour.q.donne:G.jour.q.prend||25}})();
+ return{REGLES,RIVAUX,fichu,peut,recommence,defi,numero,serie,ligne,ouvre,debut,interdit,note,fin,envoie,phrase,fait,affiche:()=>phrase(G.jour)+" !",vie:v=>v===0?G.jour.q.donne:G.jour.q.prend||25}})();
 // ---------- La roue de Jim : une roue à chaque fois que le jeu a été ouvert 3 jours de suite ----------
 // Sauvegarde : S.venues[jour] = 1 quand le menu a été ouvert ce jour-là ; S.roues[jour] = 1 roue gagnée, 2 roue tournée ; S.jackpot = tenue gagnée ; S.cadeaux[jour] = 1 quand la carte du jour a été donnée. Ils ne font que monter (voir fusion()).
 // Le lot est rangé dès que la roue part : fermer le jeu pendant qu'elle tourne ne fait rien perdre, et ne permet pas de recommencer.
