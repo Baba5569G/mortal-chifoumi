@@ -3038,7 +3038,8 @@ const BAS=(()=>{
  const petitVolcan=(x,y)=>["00020200000","00002030000","00003220000","00011311000","00112321100","01111211110","11111111111"].forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=="0"){R("#000",x+i-1,y+j+(v==="1"?0:-1),3,2)}}))||["00020200000","00002030000","00003220000","00011311000","00112321100","01111211110","11111111111"].forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=="0")R(["","#9c7c6c","#fc6c00","#fcd800"][v],x+i,y+j,1,1)}));
  const ST_ON=ST(["#fcfcfc"],"#48240c"),va=(s,w)=>rendu("fa",propre("fa",s),METAL).l<=w&&![...propre("fa",s)].some(x=>x!==" "&&x!=="\u00a0"&&!POL.fa.g[x]);
  const gros=(s,w)=>menuOuvert||list.every(b=>va(net(b[0]),w))?"fa":list.every(b=>larg(net(b[0]))<=w)?"d":"p";
- function dialogue(L,y,x=160){L.forEach((l,i)=>{const m=l.match(/^([^:«]{1,16}\u00a0:)(.*)$/);if(m){const a=larg(m[1]),b=larg(m[2]),X=x-(a+b)/2;T("d",m[1],X,y+i*LI,JAUNE,-1);T("d",m[2],X+a+1,y+i*LI,BLANC,-1)}else T("d",l,x,y+i*LI,BLANC)})}
+ const debutPhrase=v=>!v||/[.!?»…]\s*$/.test(v);
+ function dialogue(L,y,x=160,av=""){L.forEach((l,i)=>{const m=debutPhrase(i?L[i-1]:av)&&l.match(/^([^:«]{1,16}\u00a0:)(.*)$/);if(m){const a=larg(m[1]),b=larg(m[2]),X=x-(a+b)/2;T("d",m[1],X,y+i*LI,JAUNE,-1);T("d",m[2],X+a+1,y+i*LI,BLANC,-1)}else T("d",l,x,y+i*LI,BLANC)})}
  // En facile : l'indice de l'ordi, sur une petite dalle éclairée par une torche du temple.
  const flammeB=(x,y)=>{const k=t/5|0,F=[["00300","03100","03130","31213","31213","03230"],["00030","00310","03130","31213","31213","03230"],["03000","01300","03130","31213","31213","03230"],["00000","00300","03130","31213","31213","03230"]][(k*3+(k>>2))%4];
   c.save();c.globalAlpha=.16+.05*Math.sin(t/7);O_("#fc9018",x+2.5,y+4,11,8);c.restore();F.forEach((l,j)=>[...l].forEach((q,i)=>{if(q!=="0")R(["","#fcb430","#fcfcc0","#e45c10"][q],x+i,y+j,1,1)}));R("#000",x-1,y+6,7,3);R("#8c6c48",x,y+6,5,2);R("#000",x+1,y+9,3,4);R("#5c3820",x+2,y+8,1,4)};
@@ -3049,9 +3050,9 @@ const BAS=(()=>{
  const repliques=(m=msg)=>m.split(/ — (?=[^«»—]{1,20} : «)/);
  function devoile(L,y){const q=LEC;if(!q||q.g!==gen)return dialogue(L,y);let i=0;const P=repliques();
   for(let k=0;k<=q.k&&k<P.length;k++){const l=coupe(P[k],304),fini=k<q.k||q.plein;let reste=fini?1e9:Math.floor((Date.now()-q.t0)/RYTHME.lettre);
-   for(let j=0;j<l.length&&reste>0;j++,i++){const w=larg(l[j]);if(reste>=l[j].length)dialogue([l[j]],y+i*LI);else{
-     const nom=(l[j].match(/^[^:«]{1,18}\u00a0:/)||[""])[0].length,p=[...propre("d",l[j])].slice(0,Math.max(nom,reste)).reduce((a,x)=>a+(POL.d.g[x]?POL.d.g[x][1]+POL.d.e:4),0);
-     c.save();c.beginPath();c.rect(160-w/2-3,y+i*LI-6,p+3,LI+8);c.clip();dialogue([l[j]],y+i*LI);c.restore()}
+   for(let j=0;j<l.length&&reste>0;j++,i++){const w=larg(l[j]);const av=l[j-1]||"";if(reste>=l[j].length)dialogue([l[j]],y+i*LI,160,av);else{
+     const nom=(debutPhrase(av)&&l[j].match(/^[^:«]{1,18}\u00a0:/)||[""])[0].length,p=[...propre("d",l[j])].slice(0,Math.max(nom,reste)).reduce((a,x)=>a+(POL.d.g[x]?POL.d.g[x][1]+POL.d.e:4),0);
+     c.save();c.beginPath();c.rect(160-w/2-3,y+i*LI-6,p+3,LI+8);c.clip();dialogue([l[j]],y+i*LI,160,av);c.restore()}
     reste-=l[j].length}}
   if(q.plein&&(t>>4)%2){const X=304,Y=y+L.length*LI+1;R("#000",X-5,Y-1,11,3);R("#000",X-3,Y+2,7,2);R("#000",X-1,Y+4,3,2);R("#fcd848",X-4,Y,9,1);R("#fcd848",X-3,Y+1,7,1);R("#fcd848",X-2,Y+2,5,1);R("#fcd848",X-1,Y+3,3,1);R("#fcd848",X,Y+4,1,1)}}
  // Celui qui parle, en grand : à gauche pour le premier combattant, à droite pour le second. La réplique d'avant reste en gris si elle tient.
@@ -3114,7 +3115,7 @@ const BAS=(()=>{
   zone(x-1,y,w+4,hs,null,()=>{if(t-t0<20)return;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});if(!f&&!q){sur=t;return}sur=-999;JOUR.recommence()})}
  function dessine(){
   if(!actif())return;Z=[];const s=DALLES,h=bande(),y0=180,g=debout();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.textAlign="left";c.imageSmoothingEnabled=false;if(!Object.values(I).every(i=>i.complete))return;
-  s.fond(y0,h);const n=Math.min(list.length,estCoup()?3:99),spe=list.length>n,L=scene==="fin"&&!n?[]:phrases(),lignes=n?(n<4&&(estCoup()||n<3||list.every(b=>net(b[0]).length<14))?1:Math.ceil(n/2)):0,col=lignes===1?n:2;
+  c.clearRect(0,y0,320,cv.height-y0);s.fond(y0,h);const n=Math.min(list.length,estCoup()?3:99),spe=list.length>n,L=scene==="fin"&&!n?[]:phrases(),lignes=n?(n<4&&(estCoup()||n<3||list.every(b=>net(b[0]).length<14))?1:Math.ceil(n/2)):0,col=lignes===1?n:2;
   const enf=i=>appui===i&&t-appT<9;
   if(!n&&peutSauter()){const bw=g?150:110,bh=g?40:24,by=y0+h-bh-(g?10:1),qp=parleur(),bx=(qp&&!g?qp.n?117:203:160)-bw/2;if(qp)bulleVisage(qp);else devoile(L,y0+(by-y0-L.length*LI)/2+4);dalle(bx,by,bw,bh,survol,false);T(g?"fa":"d","PASSER",bx+bw/2,by+bh/2-(g?7:5),g?(survol?FEU:METAL):survol?ST_ON:BRUN);zone(g?bx-20:bx-10,by-(g?8:3),bw+(g?40:20),bh+20,()=>{survol=true},saute)}
   else if(!n){const d=paroles();if(d&&(g||tient(d)))parlent(d);else{const d2=scinde();if(!d2||!parole1(d2,0)){if(d2&&d2.L.length>1&&scene==="fight"){rangees(d2,178);const N=d2.ap.flatMap(l=>coupe(l,304));dialogue(N,y0+(h-N.length*LI)/2+4)}else dialogue(L,y0+(h-L.length*LI)/2+4)}}}
@@ -4023,7 +4024,7 @@ const RECITS=(()=>{
    if(no){if(!fini){c.save();c.globalAlpha=.3;O_("#fcfcb4",160,60,26);c.restore();c.save();c.translate(160,62+Math.sin(t/18)*3);c.scale(1.7,1.7);CAD[G.p2](0,0);c.restore()}else yeux(160,40,1.6)}else if(fini)tetePieuvre(160,66+Math.sin(t/18)*3,1.5);else mot("?",160,78+Math.sin(t/18)*3,44,"#b45cfc")}
   c.restore();if(e<10&&h.v!=="parle"&&h.v!=="vexe")noirci(1-e/10)}
  // Pendant l'enquête, Sacha n'a plus sa pieuvre sur l'épaule (image() la retire de ses dessins)
- const sansDoudou=()=>CONTES.sansDoudou()||!!G&&G.r==="doudou"&&(["vs","fight","fatal"].includes(scene)||scene==="hist"&&!!G.h&&(G.h.v==="prologue"?G.h.i>0:G.h.v!=="epilogue"&&G.h.v!=="fin"));
+ const sansDoudou=()=>CONTES.sansDoudou()||!!G&&G.r==="doudou"&&(["vs","fight","fatal"].includes(scene)||scene==="hist");
  return{D,N,R,SUSPECTS,choix,debut,carte,encours,enquete,dessine,bilan,affiche,sansDoudou,epilogue,accuse,habits:()=>Object.keys(R).filter(k=>S.recitsfin&&S.recitsfin[k]).map(k=>"!"+R[k].tenue)}})();
 // ---------- Une histoire par personnage : huit contes de cinq combats (neuf pour Babass) ----------
 // Même scène et même mode « hist » que RECITS, avec G.r = "c_" + id du héros. Parties en cours : S.recits ; terminées : S.recitsfin (niveau 1 à 3).
