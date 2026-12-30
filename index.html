@@ -70,7 +70,7 @@ body.combat main>:not(#scene){display:none}body.combat #scene{margin:0;height:au
 #photo{image-rendering:pixelated;background-color:#0c0c18}#photo-cote{flex:none;width:calc(280*var(--u));max-width:100%}#photo canvas{display:block;margin:0 auto;max-width:none}#photo .lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #photo-aide{position:relative;margin:calc(2*var(--u)) 0 calc(6*var(--u));white-space:normal}#photo-bas{display:grid;grid-template-columns:1fr 1fr;gap:calc(5*var(--u)) calc(6*var(--u))}#photo button{display:block;position:relative;width:100%;min-width:0;min-height:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;line-height:0;touch-action:manipulation}#photo-bas>:last-child:nth-child(odd){grid-column:1/-1}#photo button:focus-visible{outline:calc(1*var(--u)) solid #fcd848}
 @media(orientation:landscape){#photo{flex-direction:row;gap:16px}#photo-img{flex:0 0 auto;height:100%}}
-</style></head><body><main>
+body.temple main,body.combat main{background:#000 var(--mur) center/var(--murl) auto}body.temple #scene,body.combat #scene{outline:2px solid #000}</style></head><body><main>
 <h1>MORTAL CHIFOUMI</h1>
 <canvas id="scene" width="320" height="180"></canvas>
 <div id="msg"></div><div id="ui"></div>
@@ -154,7 +154,7 @@ const lireCle=k=>{try{const x=JSON.parse(localStorage.getItem(k));return objet(x
 // Réunit deux sauvegardes sans rien perdre : records et déblocages au maximum, réglages et parties en cours de la plus récente.
 function fusion(a,b){
  const [v,n]=(b.maj||0)>(a.maj||0)?[a,b]:[b,a],r={...v,...n},haut=(x,y)=>Math.max(+x||0,+y||0),deux=(k,f)=>{if(objet(v[k])||objet(n[k])){const x=objet(v[k])?v[k]:{},y=objet(n[k])?n[k]:{};r[k]={...x,...y};if(f)for(const i in r[k])r[k][i]=f(x[i],y[i])}};
- for(const k of["ko","best","tour","grand","gains","troc","trocfait","collector","jackpot"])r[k]=haut(v[k],n[k]);
+ for(const k of["ko","combats","best","tour","grand","gains","troc","trocfait","collector","jackpot"])r[k]=haut(v[k],n[k]);
  for(const k of["w","def","caches","fins","histoire","recitsfin","fetes","cartes","parties","jourok","jouressais","venues","roues","cadeaux","achats","offert","nouvelles"])deux(k,haut);
  deux("fat",(x,y)=>[...new Set([...(x||[]),...(y||[])])].sort());for(const k of["col","vol","cours","recits","recus","envois","bonus","porte","looks","marche"])deux(k);
  r.maj=haut(v.maj,n.maj);return r}
@@ -235,7 +235,7 @@ const COMPTE=(()=>{
   addEventListener("keydown",e=>{if($c.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")ferme()},true);
   addEventListener("online",()=>{if(u)range();else if(lis(DRAPEAU))lance().catch(()=>{})});
   document.addEventListener("visibilitychange",()=>{if(u)range()})}
- return{actif,propose,envoie,ouvre,ouvert:()=>!$c.hidden,demarre(){if(actif&&lis(DRAPEAU))lance().catch(()=>{})},etat:()=>u?accord?etat==="rate"?"HORS LIGNE":"CONNECTÉ":"À CHOISIR":"AUCUN",enligne:()=>!!u&&accord&&etat==="ok"}})();
+ return{actif,propose,du:()=>actif&&!u&&((S.combats||0)>2||S.ko>2)&&!lis(DRAPEAU)&&!lis(VU)&&navigator.onLine!==false,envoie,ouvre,ouvert:()=>!$c.hidden,demarre(){if(actif&&lis(DRAPEAU))lance().catch(()=>{})},etat:()=>u?accord?etat==="rate"?"HORS LIGNE":"CONNECTÉ":"À CHOISIR":"AUCUN",enligne:()=>!!u&&accord&&etat==="ok"}})();
 const rnd=a=>a[Math.random()*a.length|0];
 let G={},scene="titre",arena=0,sel="estelle",t=0,gen=0,fxAt=0,mute=false,ac;
 const later=(f,ms)=>{const g=gen;setTimeout(()=>g===gen&&f(),ms)};
@@ -1168,7 +1168,8 @@ function fatality(qui,n,vol){const f=n==="fete"?FETES.fatal():FAT[qui][n];if(n!=
  G.f={f,vol,qui,o:{x,s,w,e,X:u=>x+s*u,ide,enfant:ide==="sacha"||ide==="pieuvre",nw:nm(G.win).toUpperCase(),ne:nm(1-G.win).toUpperCase()}};
  ui(vol?`${nm(G.win)} pique « ${f.n} » à ${nm(1-G.win)} !\n${nm(G.win)} : « ${rnd(F[idw].vol||["Merci pour l'idée."])} »`:f.n+" !");f.go(G.f.o);later(end,f.ms)}
 const auRevoir=()=>{const q=G.f,k=F[q.qui].col;if(G.gagne)text(G.gagne,175-(BAS.couvre?BAS.couvre+2:0),18,"#fcb400");else{text((q.vol?"PIQUÉE : ":"")+(q.o.titre||q.f.n.toUpperCase()),176,q.o.titre?17:15,k)}};
-function end(){
+let surprise=0;
+function end(){surprise=0;S.combats=(S.combats||0)+1;
  if(G.mode==="defi")G.perdu=DEFI.points();
  const id=G.win?G.p2:G.p1;if(!G.win||aDeux()){S.ko++;S.w[id]=(S.w[id]||0)+1}
  [523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.25),i*160));
@@ -2558,7 +2559,8 @@ const TEMPLE=(()=>{
  // Bruitages du menu
  const son=f=>{if(!ac)return;BUS=SFX;f()},sBouge=()=>son(()=>{hit(.035,3200,.5);tone(587,.07,"triangle",.22);tone(1480,.03,"square",.03)}),sNon=()=>son(()=>{tone(185,.2,"square",.12);tone(196,.2,"square",.12);hit(.1,900,.5)}),sRet=()=>son(()=>{sweep(700,260,.16,.2,"triangle",2600);hit(.08,1600,.35)}),sOk=()=>son(()=>{sweep(196,98,.3,.25);hit(.25,1800,.6);kickDrum(.6);[587,830,1245,1870].forEach((f,i)=>tone(f,.7-i*.12,"triangle",.09-i*.015))});
  const zone=(x,y,w,h,vise,fn)=>Zs.push({x,y,w,h,vise,fn});
- const lignes=()=>[["COMBATTRE","ORDI, DUEL, TOURNOI OU SURVIE",()=>combattre()],["HISTOIRE",(EUX?"QUATORZE":"DOUZE")+" AVENTURES À TERMINER",choisirHist],JOUR.ligne(),["BOUTIQUE",S.gains>=0?"TU AS "+BOUTIQUE.bourse()+" CAILLOUX À DÉPENSER":"CANARDS, TITRES ET PRIX D'AMI",()=>laBoutique()],["ALBUM DE JIM",CARTES.combien()+" CARTES SUR "+CARTES.TOTAL+". UNE PAR VICTOIRE.",()=>{page=0;ouvre("album")}],["DÉFIS",faits()+" RÉUSSIS SUR "+DEFIS.length+". ET LES RECORDS.",()=>ouvre("defis")],["ENTRER UN CODE","UNE CARTE OU UN DÉFI DE TON POTE",()=>TROCS.code()],["OPTIONS","SON, VOIX, PUBLIC ET SANG",()=>ouvre("options")],...FETES.ligne(),...APPLI.ligne()];
+ const lignes=()=>[["COMBATTRE","ORDI, DUEL, TOURNOI OU SURVIE",()=>combattre()],["HISTOIRE",(EUX?"QUATORZE":"DOUZE")+" AVENTURES À TERMINER",choisirHist],["DÉFIS",JOUR.fait(JOUR.numero())?"DÉFI DU JOUR RÉUSSI. ET TOUS LES AUTRES.":"DÉFI DU JOUR : 3 CARTES À GAGNER",()=>lesDefis()],["BOUTIQUE",S.gains>=0?"TU AS "+BOUTIQUE.bourse()+" CAILLOUX À DÉPENSER":"CANARDS, TITRES ET PRIX D'AMI",()=>laBoutique()],["ALBUM DE JIM",CARTES.combien()+" CARTES SUR "+CARTES.TOTAL+". UNE PAR VICTOIRE.",()=>{page=0;ouvre("album")}],["OPTIONS","SON, VOIX, PUBLIC ET SANG",()=>ouvre("options")],...APPLI.ligne()];
+ const lesDefis=(i=0)=>fondu(()=>{gen++;scene="menu";ui("");apresNiv={nom:"DÉFIS",choix:[JOUR.ligne(),["ENTRER UN CODE","UNE CARTE OU UN DÉFI DE TON POTE",()=>TROCS.code()],["MES EXPLOITS",faits()+" RÉUSSIS SUR "+DEFIS.length+". ET LES RECORDS.",()=>ouvre("defis")]]};ecran="niveau";cur=i});
  const combattre=(i=0)=>fondu(()=>{apresNiv={nom:"COMBATTRE",get choix(){return[["CONTRE L'ORDI","L'ORDI NE TRICHE PAS. PROMIS.",()=>pick("cpu")],["DUEL À 2","SUR CE TÉLÉPHONE, OU À DISTANCE",choisirDuel],["TOURNOI","CONTRE L'ORDI, OU ENTRE AMIS",choisirTournoi],["SURVIE","COMBIEN DE COMBATS TIENDRAS-TU ?",()=>pick("surv")],["MODE RAGE : "+(modeRage?"OUI":"NON"),"PRENDS 2 COUPS, LÂCHE TA RAGE : DÉGÂTS X2",()=>{modeRage=!modeRage},1]]}};ecran="niveau";cur=i});
  // Niveau de l'ordi, avant de choisir son combattant
  let apresNiv=null;const TERREUR=ST(["#fcd848","#fc9018","#fc4818","#d81800","#780000"],"#240000","#000");
@@ -2596,7 +2598,7 @@ const TEMPLE=(()=>{
  // ----- Le cadeau de Noël 2026 et l'annonce de la boutique : une fois par joueur, du 30 décembre au 10 janvier (S.offert.noel26) -----
  const NOEL26=20261230;let paq={k:0,t0:0};
  // Puis, du 1er au 10 janvier 2027, le 6 devient 7 (S.offert.an27)
- const paquetDu=()=>{const d=new Date(),n=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),q=objet(S.offert)?S.offert:{};if(TROCS.attend())return"";if(n<=20270110){if(!q.noel26&&n>=NOEL26)return"noel";if(!q.an27&&n>=20270101)return"an"}return nouvelle(n)?"nouv":""};
+ const paquetDu=()=>{if(surprise)return"";const d=new Date(),n=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),q=objet(S.offert)?S.offert:{};if(TROCS.attend())return"";if(n<=20270110){if(!q.noel26&&n>=NOEL26)return"noel";if(!q.an27&&n>=20270101)return"an"}return nouvelle(n)?"nouv":""};
  // ----- Les nouveautés (liste NOUVELLES, plus haut) : une page de pierre, une seule fois par joueur (S.nouvelles[k]) -----
  const nouvelle=n=>NOUVELLES.filter(q=>n>=q.du&&n<=(q.au||99999999)&&!(objet(S.nouvelles)&&S.nouvelles[q.k])).sort((a,b)=>a.du-b.du)[0],
   ouvreNouv=()=>{const d=new Date();return{q:"nouv",k:2,t0:t,n:nouvelle(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()),faits:new Set}},
@@ -2706,7 +2708,7 @@ const TEMPLE=(()=>{
   if(secoue>0){secoue--;c.translate(0,(secoue%2?1:-1)*Math.ceil(secoue/3))}
   if(scene==="titre"){fond("titre");FETES.mur(1);torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(!DEFI.attend()&&TROCS.attend())T("d","UN POTE T'ENVOIE UNE CARTE !",160,188,BLANC);else if(!DEFI.attend()&&FETES.actif())T("fa",FETES.salut(),160,184,BLANC);if(DEFI.attend()){const s=DEFI.attend(),g=rendu("fa",propre("fa",s),BLANC).l<300;T(g?"fa":"d",s,160,g?188:191,BLANC)}zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
   else if(scene==="menu"&&ecran==="menu"){cadre();zone(30,24,56,64,null,()=>secret("G"));zone(234,24,56,64,null,()=>secret("D"));const L=lignes();if(cur>=L.length)cur=0;const pas=L.length>10?13.4:L.length>9?14.6:L.length>8?16:L.length>7?18:L.length>6?20:22,y0=L.length>10?54:L.length>9?55:L.length>8?56:L.length>7?58:L.length>6?62:69;
-   L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}if(/^DÉFI/.test(s)&&(s==="DÉFI DU JOUR"||!L.some(x=>x[0]==="DÉFI DU JOUR"))&&!JOUR.fait(JOUR.numero())){const X=160+w/2+(on?26:9),Y=y+5+(t%50<8?-1:0);R("#000",X-5,Y-5,10,11);R("#d82424",X-4,Y-4,8,9);R("#fc7c60",X-4,Y-4,8,1);R("#fcfcfc",X-1,Y-3,2,4);R("#fcfcfc",X-1,Y+2,2,2)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC);if(COMPTE.actif){plaque();if(!trans)COMPTE.propose()}}
+   L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}if(/^DÉFI/.test(s)&&(s==="DÉFI DU JOUR"||!L.some(x=>x[0]==="DÉFI DU JOUR"))&&!JOUR.fait(JOUR.numero())){const X=160+w/2+(on?26:9),Y=y+5+(t%50<8?-1:0);R("#000",X-5,Y-5,10,11);R("#d82424",X-4,Y-4,8,9);R("#fc7c60",X-4,Y-4,8,1);R("#fcfcfc",X-1,Y-3,2,4);R("#fcfcfc",X-1,Y+2,2,2)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC);const fl=FETES.ligne()[0];if(fl){R("#000",26,191,48,17);R("#6c3820",27,192,46,15);R("#d89048",27,192,46,1);R("#381808",27,206,46,1);T("p","CARTE",50,196,JAUNE);zone(4,185,80,39,null,()=>{sOk();fl[2]()})}if(COMPTE.actif){plaque();if(!trans&&(COMPTE.du()||!surprise&&(S.combats||0)>2))COMPTE.propose()}}
   else if(scene==="menu"&&ecran==="options"){cadre();T("fa","OPTIONS",160,58,OR);
    reglages().forEach(([s,k,v],i)=>{const on=i===cur,y=(COMPTE.actif?76:80)+i*(COMPTE.actif?15:16),st=on?JAUNE:BLANC;if(on)main(84,y+4);T("p",s,98,y,st,-1);
     if(k){const n=barres(k);for(let b=0;b<10;b++){R("#000",162+b*6,y-1,5,9);R(b<n?(on?"#fcb430":"#b4b4c8"):"#30303c",163+b*6,y,4,7);zone(162+b*6,y-6,6,COMPTE.actif?15:16,()=>vise(i),()=>{vise(i);volume(k,b+1===n?b:b+1)})}zone(76,y-6,86,COMPTE.actif?15:16,()=>vise(i),()=>vise(i))}
@@ -2714,7 +2716,7 @@ const TEMPLE=(()=>{
   else if(scene==="menu"&&ecran==="niveau"){const L=rangs(),dur=L[cur][0]==="CAUCHEMAR";cadre(dur);
    T("fa",apresNiv.hist?"HISTOIRE":apresNiv.nom||"NIVEAU",160,58,OR);const TX=apresNiv.texte,y0=TX?82+TX.length*12:L.length>4?81:L.length>3?86:94,pasY=L.length>4?21:24;if(TX){TX.forEach((s,i)=>T("p",s,160,77+i*12,i===TX.length-1?JAUNE:BLANC));}L.forEach(([s,,,coche],i)=>{const on=i===cur;if(coche)return ligneRage(s,i,on);const y=(L[L.length-1][3]?76:y0)+i*(L[L.length-1][3]?19:pasY),w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?s==="CAUCHEMAR"?TERREUR:FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}zone(92,y-5,136,pasY,()=>vise(i),()=>{vise(i);valide()})});
    zone(120,186,80,20,null,retour);T("p","RETOUR",160,190,GRIS);T("p",L[cur][1],160,213,BLANC)}
-  else if(scene==="menu"&&ecran==="defis"){cadre();R("#000",12,50,296,172);R("#7c7c94",13,51,294,170);R("#000",14,52,292,168);R("#1c1c2c",15,53,290,166);T("fa","DÉFIS  "+faits()+" SUR "+DEFIS.length,160,57,OR);
+  else if(scene==="menu"&&ecran==="defis"){cadre();R("#000",12,50,296,172);R("#7c7c94",13,51,294,170);R("#000",14,52,292,168);R("#1c1c2c",15,53,290,166);T("fa","MES EXPLOITS  "+faits()+" SUR "+DEFIS.length,160,57,OR);
    DEFIS.forEach((d,i)=>{const x=18+i%2*143,y=77+(i>>1)*14,ok=S.def&&S.def[d.k],on=i===cur;R("#000",x,y,141,13);R(on?"#6c3820":ok?"#48340c":"#2c2c40",x+1,y+1,139,11);if(ok)main(x+8,y+6);T("p",d.n,x+19,y+3,on?BLANC:ok?JAUNE:GRIS,-1);zone(x,y,141,14,()=>vise(i),()=>vise(i))});
    const d=DEFIS[cur];if(d){T("p",d.d,160,180,BLANC);T("p",(S.def&&S.def[d.k]?"":"À GAGNER : ")+gain(d),160,192,JAUNE)}
    else{T("p",visible("arbitre")?"L'ARBITRE EST LÀ. IL N'A RIEN VU.":SEUIL+" DÉFIS RÉUSSIS : UN COMBATTANT CACHÉ ARRIVE",160,180,GRIS);T("p","HUIT BRAS, HUIT COUPS, DEUX TORCHES AU MENU...",160,192,GRIS)}
@@ -2746,7 +2748,7 @@ const TEMPLE=(()=>{
    else if(sc.fini)FAT[id].forEach((f,i)=>T("p",f.n,160,153+i*11,i===(t>>6)%3?JAUNE:GRIS));
    else{T("p",FAT[id][(t>>6)%3].n,160,150,JAUNE);T("p",`LOOK ${looks(id).n+1} SUR 3`,160,164,BLANC);flecheEq(104,167,-1);flecheEq(216,167,1);zone(78,157,82,18,null,()=>lookSuivant(2));zone(160,157,82,18,null,()=>lookSuivant(1));
     boutonEq("PERSONNALISER",76,178,85,24,"#1c3c60");zone(74,175,86,29,null,ouvreEq);boutonEq("VALIDER",164,178,79,24,"#8c1c0c");zone(160,175,86,29,null,valide)}
-   if(!sc.fini){T("p","RETOUR",160,213,GRIS);zone(120,205,80,19,null,retour);if(sc.eq)dessineEq()}}
+   if(!sc.fini){T("p","RETOUR",160,213,GRIS);zone(120,205,80,19,null,retour);if(COMPTE.actif&&sc.titre==="TON PREMIER COMBAT"&&COMPTE.etat()==="AUCUN"){R("#000",248,182,66,31);R("#6c3820",249,183,64,29);R("#d89048",249,183,64,1);R("#381808",249,211,64,1);T("p","DÉJÀ UN",281,187,BLANC);T("p","COMPTE ?",281,199,JAUNE);zone(244,176,76,44,null,()=>{sOk();surprise=1;menu();COMPTE.ouvre()})}if(sc.eq)dessineEq()}}
   if(reveil)dessineReveil();if(flash)flash--;c.setTransform(1,0,0,1,0,0);
   if(trans){trans.k++;const q=trans.k<9?trans.k:17-trans.k;c.fillStyle=`rgba(0,0,0,${Math.min(4,Math.ceil(q/2))*.25})`;c.fillRect(0,0,W,H);if(trans.k===9){const f=trans.fn;f&&f()}if(trans&&trans.k>=17)trans=null}}
  // Joueurs du tournoi entre amis. cur : 0 = nombre, 1 à n = joueurs, puis les dalles du bas.
@@ -2914,7 +2916,7 @@ const TEMPLE=(()=>{
   else if(scene==="select"&&sc.lieux){const n=sc.lieux[sc.i];if(ferme(n)){sNon();secoue=6;return}sc.fini=true;selT=t;flash=40;secoue=7;sOk();const s=sc;later(()=>s.cb(n??undefined),750)}
   else if(scene==="select"&&sc.eq)fermeEq();
   else if(scene==="select"){const id=ORDRE[sel];if(refus(id)){sNon();secoue=6;return}sc.fini=true;sc.pris[sc.j]=id;if(!sc.j){S.dernier=id;save()}selT=t;secoue=7;sOk();const s=sc;later(()=>s.cb(id),750)}}
- function retour(){if(!libre())return;if(scene==="menu"&&ecran==="paquet"){if(paq.k<2)return valideLePaquet();cur=1;return valideLePaquet()}if(scene==="menu"&&ecran==="boutique"&&mar)return finMarche();if(scene==="select"&&sc.eq)return fermeEq();if(scene==="menu"&&ecran==="menu")return;sRet();if(scene==="menu"&&ecran==="heros")choisirHist();else if(scene==="menu"&&ecran==="cadeaux")lesHeros();else if(scene==="menu"&&ecran==="niveau"&&apresNiv&&apresNiv.de>=0)combattre(apresNiv.de);else if(scene==="menu")ouvre(ecran==="records"?"defis":"menu");else if(scene==="select")sc.retour()}
+ function retour(){if(!libre())return;if(scene==="menu"&&ecran==="paquet"){if(paq.k<2)return valideLePaquet();cur=1;return valideLePaquet()}if(scene==="menu"&&ecran==="boutique"&&mar)return finMarche();if(scene==="select"&&sc.eq)return fermeEq();if(scene==="menu"&&ecran==="menu")return;sRet();if(scene==="menu"&&ecran==="heros")choisirHist();else if(scene==="menu"&&ecran==="cadeaux")lesHeros();else if(scene==="menu"&&ecran==="niveau"&&apresNiv&&apresNiv.de>=0)combattre(apresNiv.de);else if(scene==="menu"&&(ecran==="defis"||ecran==="niveau"&&apresNiv&&apresNiv.nom==="DÉFI DU JOUR"))lesDefis(ecran==="defis"?2:0);else if(scene==="menu")ouvre(ecran==="records"?"defis":"menu");else if(scene==="select")sc.retour()}
  // Ouvre l'écran de choix. o : j = place à l'écran, pris = combattants déjà choisis, noms = étiquettes, retour.
  function choisir(titre,exclus,cb,o={}){
   const suite=()=>{sc={titre,exclus,cb,j:o.j||0,pris:o.pris||[null,null],noms:o.noms||["",""],retour:o.retour||(()=>menu()),non:o.non,hist:o.hist,fini:false};if(exclus.includes(ORDRE[sel]))sel=ORDRE.findIndex(d=>!exclus.includes(d)&&!verrou(d));selT=t;if(scene!=="select"){scene="select";ui("");dire("choix")}else if(sc.j===1&&sc.noms[1]==="J2")dire("j2")};
@@ -2947,7 +2949,9 @@ const TEMPLE=(()=>{
  return{page:page_,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),paquet:()=>ecran==="paquet",heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
 const choisir=TEMPLE.choisir,choisirLieu=TEMPLE.choisirLieu;
 function titre(){scene="titre";ui("")}
-function menu(){ouvreEux();CONTES.arrivent();integre();FETES.maj();if(DEFI.arrive()||ROUE.arrive())return;gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("");if(TEMPLE.paquet())return;ROUE.auMenu(TROCS.arrive())}
+function menu(){ouvreEux();CONTES.arrivent();integre();FETES.maj();if(DEFI.arrive())return;if(premier()&&!TROCS.attend())return premierCombat();if(COMPTE.du())surprise=1;if(!surprise&&ROUE.arrive()){surprise=1;return}gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("");if(TEMPLE.paquet()){surprise=1;return}const troc=TROCS.arrive();if(troc||!surprise){ROUE.auMenu(troc);if(CARTES.ouvert())surprise=1}}
+let premierVu=0;const premier=()=>!premierVu&&!S.ko&&!S.combats&&!Object.keys(S.w||{}).length;
+function premierCombat(){premierVu=1;gen++;debut=0;passe=null;choisir("TON PREMIER COMBAT",[],a=>{S.niv=0;const L=["thibault","jim","babass","estelle"].filter(x=>x!==a);G={mode:"cpu",lieu:0,p1:a,queue:[],score:0,hp:[100,100]};match(rnd(L))},{noms:["TOI",""]})}
 function pick(mode){
  const deux=mode==="duel"||mode==="cpu",noms=deux?["J1",mode==="duel"?"J2":"ORDI"]:["J1",""],neuf=(p1,p2,lieu)=>{G={mode,lieu,p1,queue:[],score:0,hp:[100,100]};match(p2)};
  const deuxieme=a=>choisir(mode==="duel"?"JOUEUR 2, À TOI !":"CHOISIS L'ADVERSAIRE",[a],b=>choisirLieu([a,b],l=>neuf(a,b,l),()=>deuxieme(a)),{j:1,pris:[a,null],noms,retour:un});
@@ -3092,6 +3096,7 @@ const BAS=(()=>{
   if(d){e.preventDefault();if(menuOuvert)cm=(cm+d+options().length)%options().length;else if(n)vise(((cur+d)%n+n)%n)}else if((k==="Enter"||k===" ")){e.preventDefault();if(e.repeat)return;menuOuvert?options()[cm][1]():valide()}else if(k==="Escape")ouvre(!menuOuvert)});
  // Écran du compte : vrais champs et vrais boutons (il en faut pour Google et le clavier), peints avec les dalles et les lettres du jeu.
  const PEINTS=new Map;let murs="";
+ const poseMur=()=>{const m=document.createElement("canvas"),q=m.getContext("2d");m.width=I.mur.width;m.height=I.mur.height;q.drawImage(I.mur,0,0);q.fillStyle="#0006";q.fillRect(0,0,m.width,m.height);const b=document.body.style;b.setProperty("--mur",`url(${m.toDataURL()})`);const l=()=>b.setProperty("--murl",Math.max(innerWidth,innerHeight*.8)+"px");l();addEventListener("resize",l)};I.mur.complete&&I.mur.width?poseMur():I.mur.addEventListener("load",poseMur);
  function pare($c){let peint=PEINTS.get($c);
   const tel=innerHeight>innerWidth*1.15,ph=$c.id==="photo",u=Math.min(innerWidth/312,tel?innerHeight/300:innerHeight/206,ph&&!tel?(innerWidth-innerHeight*.75-48)/280:9);$c.style.setProperty("--u",u+"px");
   const neuf=(w,h)=>{const k=document.createElement("canvas");k.width=w;k.height=h;k.style.width=w*u+"px";const q=k.getContext("2d");q.imageSmoothingEnabled=false;return[k,q]};
