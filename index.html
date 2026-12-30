@@ -2883,6 +2883,13 @@ const APPLI=(()=>{
 //  dessin(e, o) : facultatif, cadre de 296 x 104 (origine en haut à gauche), e = images depuis l'ouverture, o.perso(id,x,y,anim,sens,noir), o.coup(n,f) joue f une seule fois à l'image n. avant() : facultatif, pour préparer les images de cartes (CARTES.face) hors du cadre.
 // Une par une, au premier retour au menu, une seule fois par joueur. Les plus anciennes d'abord.
 const NOUVELLES=[
+ {k:"journal-textes",du:20261231,au:20270228,titre:"300 FAUSSES NOUVELLES !",lignes:["PLUS DE 300 NOUVEAUX TEXTES DANS LE JOURNAL !","APRÈS UN COMBAT, TOUCHE « JOURNAL » ET","ENVOIE LA UNE À TON POTE. IL VA ADORER."],bouton:["AU COMBAT",a=>a.menu()],
+  dessin(e,o){R_("#3c1008",0,0,296,104);c.save();c.globalAlpha=.3;for(let i=0;i<14;i++){const a=i*.449+t/110;P_("#fcb430",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.restore();
+   const z=Math.min(1,e/26);c.save();c.translate(148,52);c.rotate((1-z)*12.56-.05);c.scale(.1+z*.9,.1+z*.9);R_("#000",-41,-49,84,100);R_("#eee4cc",-41,-50,82,98);const E="#1c1814",G="#a69880";
+   R_(E,-36,-45,72,9);for(let i=0;i<12;i++)if(i!==2&&i!==9)R_("#eee4cc",-33+i*5.6,-43,4,5);R_(E,-36,-34,72,1);R_(E,-32,-31,64,4);R_(E,-24,-25,48,4);
+   R_(E,-36,-18,72,34);R_(G,-34,-16,68,30);R_(E,-34,8,68,6);R_("#eee4cc",-12,-13,8,8);R_("#eee4cc",-15,-4,14,13);R_("#eee4cc",-22,-11,4,10);R_("#eee4cc",3,4,22,5);
+   for(let i=0;i<5;i++){R_(G,-36,20+i*5,i%2?34:38,2);if(i)R_(G,8,20+i*5,i%2?28:24,2)}R_(E,8,19,28,4);c.restore();
+   o.coup(26,()=>{hit(.09,3000,.6)})}},
  {k:"pages-album",du:20261231,au:20270228,titre:"UN CADEAU PAR PAGE FINIE",lignes:["LES 10 CARTES D'UN COMBATTANT DANS L'ALBUM :","PAGE DORÉE, 50 CAILLOUX ET UN MOT POUR TOI.","IL T'EN MANQUE UNE ? DEMANDE-LA À UN POTE !"],bouton:["MON ALBUM",a=>a.album(CARTES.ALBUM.map(x=>x[0]).filter(id=>CARTES.connu(id)&&CARTES.reste(id)).sort((x,y)=>CARTES.reste(x)-CARTES.reste(y))[0]||"estelle")],
   avant(){["estelle3","sacha3","babass3","thibault3","jim3"].forEach(k=>CARTES.face(CARTES.DE[k]))},
   dessin(e,o){R_("#3c1008",0,0,296,104);c.save();c.globalAlpha=e>70?.5:.15;for(let i=0;i<14;i++){const a=i*.449+t/110;P_("#fcb430",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.restore();
@@ -3662,45 +3669,402 @@ const PHOTO=(()=>{
 const JOURNAL=(()=>{
  const d=n=>n==="Père Noël"?"du Père Noël":n.startsWith("Le ")?"du "+n.slice(3):/^[aeiouyhàâéèêëîïôûAEIOUYHÀÂÉÈÊËÎÏÔÛ]/.test(n)?"d'"+n:"de "+n;
  const UNES={
- miroir:(v)=>[[v+" bat "+v+", et "+v+" conteste","Les deux camps réclament la victoire. Ils ont le même numéro de téléphone."],["Seul contre soi : "+v+" gagne et perd","La fédération cherche encore à qui remettre la coupe."],["« Je me connaissais mal », avoue "+v,"Le reflet a quitté la salle sans signer d'autographe."]],
- champion:(v)=>[[v+" sur le toit du monde","La coupe a dormi dans un lit. Le vainqueur, beaucoup moins."],["Sacre "+d(v)+" : la ville en pyjama dans la rue","Les klaxons ont duré jusqu'à 4 heures. Le voisin du dessous porte plainte."],["Et à la fin, c'est "+v+" qui gagne","Un tournoi, un trophée, et déjà trois versions de l'histoire."]],
- fannie:(v,p)=>[["Fanny : "+p+" change de trottoir","Zéro manche gagnée. Même la pendule a eu de la peine."],["Humiliation totale pour "+p,"Le match a duré moins longtemps que l'échauffement."],[p+" : « Je m'échauffais »","L'échauffement est terminé. Le combat aussi."],["Trois coups, trois claques, merci "+v,"Les secours sont repartis avec les gâteaux apéro."],["Avis de recherche : l'honneur "+d(p),"Vu pour la dernière fois juste avant la première manche."]],
- doux:(v,p)=>[["Scandale : "+v+" épargne "+p,"Le public était venu pour une Fatality. Il repart avec un câlin."],["Une fin gentille choque le pays","« On ne savait pas que c'était autorisé », confie un spectateur en larmes."],[v+" et "+p+" : la paix des braves","Les deux camps ont partagé une pizza. Puis se sont disputés pour la dernière part."]],
- remonte:(v,p)=>[["À un cheveu de la défaite, "+v+" renverse tout","La moitié des spectateurs était déjà partie chercher la voiture."],["Le miracle "+d(v),"Les médecins étudient le cas. Les tricheurs aussi."],[p+" fêtait déjà la victoire","Le champagne était ouvert. Il a été bu quand même."]],
- long:(v,p,q)=>[[q.egal+" égalités : l'arbitre s'endort","Réveillé par le dernier coup, l'arbitre a demandé qui jouait."],["Le combat le plus long depuis le repas de Noël",q.egal+" égalités, deux têtus, et un public qui a raté le dernier bus."],[v+" et "+p+" pensent pareil, et ça inquiète",q.egal+" fois le même geste au même moment. La science est sur le coup."]],
- normal:(v,p,q)=>[[v+" terrasse "+p,"Le résumé tient en trois gestes. Le débat, lui, va durer tout l'hiver."],["Chifoumi : "+p+" demande la vidéo","La vidéo confirme. "+p+" demande une autre vidéo."],["Exclusif : "+v+" avait un plan","« Taper, puis taper encore. » Les experts parlent déjà de génie."],[p+" au tapis, le tapis va bien","Rassurez-vous : la moquette n'a subi aucun dommage."],["La revanche est déjà demandée",p+" a envoyé onze messages dans la nuit. Dont neuf vocaux."],...(q.geste?[[{pierre:"Une pierre met tout le monde d'accord",feuille:"Vaincre avec une feuille, c'est possible",ciseaux:"Deux doigts ont suffi à "+v}[q.geste],{pierre:"La pierre va bien. Elle remercie ses fans.",feuille:"Le rayon papeterie est en rupture de stock.",ciseaux:"Les coiffeurs du quartier saluent la performance."}[q.geste]]]:[])]};
+ miroir:(v)=>[
+  [`${v} et ${v} ne se parlent plus`,"Le désaccord porte sur la place du canapé. Et sur l'identité du propriétaire."],
+  [`Le double ${d(v)} réclame la moitié du loyer`,"Le propriétaire, lui, réclame deux loyers."],
+  [`${v} perd contre plus fort que soi : ${v}`,"Les parieurs ont été remboursés, puis repris, puis remboursés."],
+  [`Deux ${v}, une seule brosse à dents`,"L'autre brosse à dents a demandé une protection policière."],
+  ["Le miroir de la salle de bains porte plainte","« C'est toujours moi qui prends », déclare la glace, encore fêlée."],
+  [`${v} se met une raclée sans aide extérieure`,"Un gain de temps, estiment les proches."],
+  ["Match truqué ? Les deux camps se ressemblent","L'arbitre a demandé une pièce d'identité. Il en a reçu deux pareilles."],
+  [v+" bat "+v+", et "+v+" conteste","Les deux camps réclament la victoire. Ils ont le même numéro de téléphone."],["Seul contre soi : "+v+" gagne et perd","La fédération cherche encore à qui remettre la coupe."],["« Je me connaissais mal », avoue "+v,"Le reflet a quitté la salle sans signer d'autographe."]],
+ champion:(v)=>[
+  [`${v} dort avec la coupe, la coupe se plaint`,"« Ça ronfle », confie le trophée."],
+  [`Le trophée ${d(v)} sert déjà de saladier`,"Taboulé pour tout le monde. Il reste un goût de victoire."],
+  [`Statue ${d(v)} : la mairie manque de cailloux`,"Ils ont tous servi pendant le tournoi."],
+  [`${v} remercie sa main droite`,"La main gauche a quitté la cérémonie avant la fin."],
+  [`Jour férié en l'honneur ${d(v)}`,"Il tombera un dimanche. La joie est retombée aussi."],
+  [`La planète s'incline, ${v} vérifie son lacet`,"Le héros du jour garde les pieds sur terre. Un des deux, au moins."],
+  [`Triomphe ${d(v)} : le discours dure encore`,"Les invités ont été autorisés à s'asseoir vers minuit."],
+  [`Champagne ! ${v} a cassé le lustre avec le bouchon`,"Dernier coup gagnant de la soirée. Le plus cher, aussi."],
+  [v+" sur le toit du monde","La coupe a dormi dans un lit. Le vainqueur, beaucoup moins."],["Sacre "+d(v)+" : la ville en pyjama dans la rue","Les klaxons ont duré jusqu'à 4 heures. Le voisin du dessous porte plainte."],["Et à la fin, c'est "+v+" qui gagne","Un tournoi, un trophée, et déjà trois versions de l'histoire."]],
+ fannie:(v,p)=>[
+  [`Zéro pointé : ${p} encadre quand même la feuille`,"« L'important, c'est de participer », répète sa maman au téléphone."],
+  [`${p} perd si vite que le chrono n'a pas démarré`,"Le chronométreur jure qu'il se grattait juste l'oreille."],
+  [`Après le combat, ${p} compte sur ses doigts`,"Résultat confirmé : zéro. Même en ajoutant les orteils."],
+  [`${v} gagne sans poser son café`,"Le café était encore chaud à la fin du combat."],
+  [`Fanny embrassée, ${p} rentre en bus`,"Le chauffeur a proposé une minute de silence."],
+  ["Le tableau d'affichage n'a servi que d'un côté",`Le côté ${d(p)} est comme neuf. À saisir.`],
+  [`${p} découvre le chiffre zéro`,"Une belle rencontre, d'après les professeurs de mathématiques."],
+  [`Toujours introuvable : la dignité ${d(p)}`,"Signes particuliers : toute petite, et très rouge."],
+  [`Grand nettoyage : ${v} ne laisse pas une miette`,"L'aspirateur de la salle a été renvoyé chez lui."],
+  [`Même le chat ${d(p)} a changé de camp`,`Il porte désormais l'écharpe ${d(v)}.`],
+  ["Fanny : "+p+" change de trottoir","Zéro manche gagnée. Même la pendule a eu de la peine."],["Humiliation totale pour "+p,"Le match a duré moins longtemps que l'échauffement."],[p+" : « Je m'échauffais »","L'échauffement est terminé. Le combat aussi."],["Trois coups, trois claques, merci "+v,"Les secours sont repartis avec les gâteaux apéro."],["Avis de recherche : l'honneur "+d(p),"Vu pour la dernière fois juste avant la première manche."]],
+ doux:(v,p)=>[
+  [`Bisou plutôt que baston : ${v} casse l'ambiance`,"Les vendeurs de pop-corn demandent des dommages et intérêts."],
+  [`${v} pardonne, ${p} en profite pour finir les chips`,"La paix a un prix : deux euros quarante le paquet."],
+  ["Le bourreau pose son après-midi","« Personne ne m'a prévenu », dit-il avec son goûter à la main."],
+  [`${v} et ${p} partent en vacances ensemble`,"Première dispute prévue au péage."],
+  ["Tendresse interdite : la fédération enquête","Les juges ont visionné le câlin onze fois. Pour être sûrs."],
+  ["Pas de Fatality : les pompiers jouent aux cartes","Ils réclament plus de soirées comme celle-ci."],
+  ["Un combat finit bien, la rédaction panique","Nous n'avions prévu que des photos de gens par terre."],
+  ["Scandale : "+v+" épargne "+p,"Le public était venu pour une Fatality. Il repart avec un câlin."],["Une fin gentille choque le pays","« On ne savait pas que c'était autorisé », confie un spectateur en larmes."],[v+" et "+p+" : la paix des braves","Les deux camps ont partagé une pizza. Puis se sont disputés pour la dernière part."]],
+ remonte:(v,p)=>[
+  [`${v} gagne sur un malentendu, et le garde`,"« On ne rend pas une victoire », précise le service après-vente."],
+  [`Personne n'y croyait, ${v} non plus`,"Notre journal encore moins. Nos excuses à la famille."],
+  [`${p} avait déjà commandé le gâteau`,"Il a fallu gratter le prénom sur le glaçage."],
+  [`Un souffle, un sourcil, et ${v} gagne`,"Le sourcil a fait la différence."],
+  ["Remontée folle : l'ascenseur porte plainte",`${v} a pris l'escalier de secours, sans payer.`],
+  [`Le cœur ${d(v)} a tenu, celui du public moins`,"Trois spectateurs ont mordu le même siège."],
+  [`${p} saluait la foule au moment du dernier coup`,"La foule a répondu d'un signe de la main. Celui de l'adieu."],
+  [`Presque à terre, ${v} retrouve une pièce et gagne`,"Un euro, sous le tapis. La chance du champion."],
+  ["À un cheveu de la défaite, "+v+" renverse tout","La moitié des spectateurs était déjà partie chercher la voiture."],["Le miracle "+d(v),"Les médecins étudient le cas. Les tricheurs aussi."],[p+" fêtait déjà la victoire","Le champagne était ouvert. Il a été bu quand même."]],
+ long:(v,p,q)=>[
+  [`${q.egal} égalités : des enfants sont nés pendant le combat`,"L'un d'eux s'appelle Ciseaux. Les parents assument."],
+  ["Interminable : le stade a fermé, eux non","Le gardien leur a laissé les clés et un mot gentil."],
+  [`${v} et ${p} finissent les gestes de l'autre`,"Les invités du mariage sont attendus samedi."],
+  [`Encore pareil ! Et encore ! Et... ${v} gagne`,"Notre envoyé spécial a une barbe, désormais."],
+  [`${q.egal} fois d'accord, puis fâchés pour toujours`,"Une médiation est prévue. Elle se jouera au chifoumi."],
+  ["Le public a eu le temps d'apprendre le tricot","Bilan : une victoire, quatorze écharpes."],
+  [`Télépathie : ${p} pensait à la même chose, en moins bien`,"Un laboratoire propose d'acheter les deux cerveaux. Prix de gros."],
+  [q.egal+" égalités : l'arbitre s'endort","Réveillé par le dernier coup, l'arbitre a demandé qui jouait."],["Le combat le plus long depuis le repas de Noël",q.egal+" égalités, deux têtus, et un public qui a raté le dernier bus."],[v+" et "+p+" pensent pareil, et ça inquiète",q.egal+" fois le même geste au même moment. La science est sur le coup."]],
+ normal:(v,p,q)=>[
+  [`${v} gagne, ${p} accuse le vent`,"Le combat avait lieu à l'intérieur."],
+  [`${p} avait un mot de ses parents`,"L'arbitre l'a jugé recevable, mais mal orthographié."],
+  [`${v} l'emporte, son voisin déménage`,"« Il a chanté. Toute la nuit. Le même refrain. »"],
+  [`Défaite ${d(p)} : le coach accuse le petit-déjeuner`,"Le croissant refuse de commenter."],
+  [`Mauvaise main : ${p} a joué l'autre`,"« La bonne était beaucoup plus forte », assure l'entourage."],
+  [`Le bras ${d(v)} exposé au musée`,"Son propriétaire viendra le récupérer lundi."],
+  [`Tremblement de terre ? Non, c'était ${p}`,"Les sismologues ont noté la chute 6 sur 10. Style compris."],
+  [`${p} : « J'ai glissé, chef »`,"Une peau de banane est activement recherchée."],
+  [`${v} gagne : les impôts envoient une carte`,"« Bravo. À très vite », dit le message."],
+  [`La stratégie ${d(p)} retrouvée dans une poubelle`,"Elle tenait en un mot : « Pierre ? »"],
+  [`${p} exige un combat sans adversaire`,"La fédération étudie la demande. Elle rit aussi beaucoup."],
+  [`Victoire ${d(v)} : mamie l'avait dit`,"Mamie l'avait dit pour les deux camps, par politesse."],
+  [`Sept experts expliquent la défaite ${d(p)}`,"Le huitième a proposé : « C'est nul. » Il a été engagé."],
+  [`${v} signe un autographe sur le plâtre ${d(p)}`,"Un beau geste. Le stylo était indélébile."],
+  [`Un pigeon perturbe le combat, ${p} plonge`,"L'oiseau a été entendu, puis relâché avec du pain."],
+  [`${p} rend son tablier, ${v} demande un café`,"Le café est arrivé froid. La vengeance aussi."],
+  [`La chute ${d(p)} vue depuis l'espace`,"« On a cru à une météorite », avouent les astronautes."],
+  [`${v} avait révisé, ${p} avait piscine`,"Un mot d'excuse a été retrouvé, encore humide."],
+  [`${p} ira mieux demain, promet la météo`,"Éclaircies prévues sur l'amour-propre en fin de semaine."],
+  [`Victoire ${d(v)} : le caillou veut sa part`,"Son avocat, un gros galet, parle de cinquante pour cent."],
+  [`Un doigt de trop : ${p} invente le râteau`,"Le geste n'est pas homologué. Il fait pourtant très mal."],
+  [`${p} a fermé les yeux au mauvais moment`,"Soit pendant tout le combat, selon nos calculs."],
+  [`${v} dévoile son secret : « J'ai joué mieux »`,"La salle de presse a applaudi. Il était tard."],
+  [`Le combat ${d(p)} classé monument en ruine`,"Visites guidées le week-end, casque obligatoire."],
+  ["Le service des réclamations déborde",`${p} a pris le ticket numéro 214. On sert le 3.`],
+  [`${p} promet de revenir plus fort, ou en retard`,"Les paris sont ouverts. Surtout pour le retard."],
+  [`${v} fait le tour du quartier avec les bras levés`,"Deux taxis se sont arrêtés."],
+  [`${p} perd le combat et ses clés le même soir`,"Le serrurier joue ciseaux. Ça ne s'invente pas."],
+  [`${v} vend déjà le film de sa victoire`,"Durée : quatre minutes, dont trois de ralenti."],
+  [`Après sa défaite, ${p} se met au jardinage`,"« Au moins, les cailloux, là, je les ramasse. »"],
+  [v+" terrasse "+p,"Le résumé tient en trois gestes. Le débat, lui, va durer tout l'hiver."],["Chifoumi : "+p+" demande la vidéo","La vidéo confirme. "+p+" demande une autre vidéo."],["Exclusif : "+v+" avait un plan","« Taper, puis taper encore. » Les experts parlent déjà de génie."],[p+" au tapis, le tapis va bien","Rassurez-vous : la moquette n'a subi aucun dommage."],["La revanche est déjà demandée",p+" a envoyé onze messages dans la nuit. Dont neuf vocaux."],...(q.geste?[[{pierre:"Une pierre met tout le monde d'accord",feuille:"Vaincre avec une feuille, c'est possible",ciseaux:"Deux doigts, et "+v+" gagne"}[q.geste],{pierre:"La pierre va bien. Elle remercie ses fans.",feuille:"Le rayon papeterie est en rupture de stock.",ciseaux:"Les coiffeurs du quartier saluent la performance."}[q.geste]]]:[])]};
  // Quand ce combattant perd
  const PERD={
- roi:p=>[["Le Roi Galette en miettes","Les pigeons du quartier demandent une revanche."],["Chute de la monarchie : "+p+" s'écrase","La fève a été retrouvée. Elle va bien."]],
- yeti:p=>[["Enfin une photo nette du Yéti. Au sol","Les spécialistes confirment : ça existe, et ça ronfle."],["Fonte des glaces : "+p+" accuse la défaite","La chope géante devrait être libre d'ici l'été."]],
- estelle:p=>[[p+" lance un sort à la rédaction","Cet article a été écrit par un crapaud. Merci de votre patience."],["La boule de cristal n'avait rien vu","Elle est en réparation. Sous garantie, heureusement."]],
- sacha:p=>[[p+" exige un goûter de compensation","Les négociations portent sur le nombre de tartines."],["Drame : une brique retrouvée sous un pied","Le vainqueur boite encore. La vengeance se mange froide."]],
- babass:p=>[["Scandale : "+p+" accuse encore sa manette","La manette dément. Elle a pris un avocat."],[p+" réclame un hors-jeu","« Au chifoumi, ça n'existe pas », rappelle la fédération pour la douzième fois."],["Le stick droit "+d(p)+" placé en garde à vue","Il aurait bougé tout seul. Personne ne le croit."]],
- thibault:p=>[[p+" rate la victoire mais pas l'apéro","Le perdant a tenu à féliciter tout le bar. Un par un."],["Un rot mal placé coûte la victoire à "+p,"Le jury a noté la performance 9 sur 10. Hors concours."]],
- jim:p=>[["La cote "+d(p)+" s'effondre","Sa carte s'échange désormais contre un demi-sandwich."],[p+" perd, mais sous pochette plastique","« L'état reste neuf », insiste le collectionneur."]],
- aurelie:p=>[[p+" veut couper la scène au montage","La réalisatrice de la soirée parle d'un simple problème de lumière."],["Tapis rouge pour les autres, tapis tout court pour "+p,"La montée des marches s'est faite dans l'autre sens."]],
- ombre:p=>[["La lumière revient, "+p+" cherche ses lunettes","La compagnie d'électricité remercie chaleureusement le vainqueur."],["L'obscurité perd un point","Les vendeurs de bougies sont sous le choc."]],
- pieuvre:p=>[["Huit bras, zéro victoire","« Trop de choix », plaide la peluche, passée au vert de colère."],["Une peluche en colère inonde la salle d'encre","Le pressing du quartier affiche complet jusqu'au printemps."]],
- noel:p=>[["Le Père Noël au tapis, les enfants sous le choc","Les cadeaux seront livrés. Mais de travers."],["Les rennes changent de camp","« On cherchait un patron qui gagne », explique le premier de l'attelage."]],
- claude:p=>[["Erreur 404 : victoire introuvable",p+" s'excuse pour la gêne occasionnée. En douze paragraphes."],["Un écran reconnaît ses torts","« Tu as raison, je me suis trompé. » Les experts parlent d'une première mondiale."]],
- pli:p=>[[p+" prend un mauvais pli","Le repassage est prévu lundi, à feu très doux."],["Une feuille retrouvée froissée","Elle dit que tout va bien. Un coin dit le contraire."]],
- arbitre:p=>[["L'arbitre se met un carton rouge","Il a contesté sa propre décision, puis s'est expulsé."],["L'arbitre n'a rien vu, pas même le coup","Ses lunettes noires sont entendues comme témoins."]]};
+ roi:p=>[
+  ["Galette au sol : la règle des cinq secondes s'applique","Le vainqueur a quand même soufflé dessus."],
+  ["La couronne était en carton","Le peuple s'en doutait. Le roi l'apprend ce matin."],
+  ["Le Roi Galette coupé en huit parts égales","La plus petite est pour l'arbitre, qui boude."],
+  ["Fin de règne : il ne reste que la frangipane","Les historiens demandent une petite cuillère."],
+  ["Le Roi Galette en miettes","Les pigeons du quartier demandent une revanche."],["Chute de la monarchie : "+p+" s'écrase","La fève a été retrouvée. Elle va bien."]],
+ yeti:p=>[
+  ["Le Yéti rase les murs, et le reste","Le barbier du quartier a fermé pour épuisement."],
+  [`Avalanche de reproches sur ${p}`,"Les skieurs sont priés de rester chez eux."],
+  ["Le mythe tombe, la moquette est trempée","Le vainqueur a proposé un sèche-cheveux. Il en faudrait douze."],
+  ["Un grand poilu pleure dans la neige","Ses larmes gèlent. On en vend déjà en porte-clés."],
+  ["Enfin une photo nette du Yéti. Au sol","Les spécialistes confirment : ça existe, et ça ronfle."],["Fonte des glaces : "+p+" accuse la défaite","La chope géante devrait être libre d'ici l'été."]],
+ estelle:p=>[
+  [`${p} accuse un corbeau de lui avoir soufflé pierre`,"Le corbeau a croassé « feuille ». Il a des témoins."],
+  [`Le balai ${d(p)} mis en fourrière`,"Stationnement interdit sur un perdant."],
+  ["Une potion de victoire, périmée depuis mardi","« Il fallait lire l'étiquette », soupire le chaudron."],
+  ["Monstres : 0, chifoumi : 1",`${p} chasse les griffons sans souci. Les cailloux, c'est autre chose.`],
+  [`Dix points en moins pour la maison ${d(p)}`,"Le dortoir ne lui parle plus. Les tableaux non plus."],
+  [`${p} se téléporte dans le mauvais sens`,"Droit dans le poing du vainqueur. La cape va bien."],
+  [p+" lance un sort à la rédaction","Cet article a été écrit par un crapaud. Merci de votre patience."],["La boule de cristal n'avait rien vu","Elle est en réparation. Sous garantie, heureusement."]],
+ sacha:p=>[
+  [`La pieuvre ${d(p)} boude, côté violet dehors`,"Selon les experts, c'est du sérieux jusqu'au dessert."],
+  [`${p} demande à recommencer « pour de vrai »`,"Cette fois-là comptait pour du beurre, précise la cour de récré."],
+  ["Créature sauvage en fuite après la défaite","Elle refuse de rentrer dans sa boule. On la comprend."],
+  [`Un château en briques s'écroule, ${p} aussi`,"Le plan disait pourtant : pièce 47 sous pièce 48."],
+  [`${p} plaide la fatigue : c'était l'heure de la sieste`,"L'arbitre a vérifié. C'était vrai. Il s'est endormi aussi."],
+  ["Rançon demandée : trois crêpes et un dessin animé",`${p} garde l'arbitre dans sa cabane.`],
+  [p+" exige un goûter de compensation","Les négociations portent sur le nombre de tartines."],["Drame : une brique retrouvée sous un pied","Le vainqueur boite encore. La vengeance se mange froide."]],
+ babass:p=>[
+  [`${p} simule une blessure, puis en trouve une vraie`,"Le kiné hésite entre un pansement et un Oscar."],
+  [`« Y avait du lag », jure ${p}`,"Le combat se déroulait en personne, à un mètre."],
+  [`${p} prend un carton pour célébration du mauvais côté`,"Trois glissades sur les genoux, toutes après la défaite."],
+  [`Mercato : un club de pétanque veut ${p}`,"Depuis hier soir, il insiste beaucoup moins."],
+  [`${p} éteint la console avant la fin`,"L'adversaire n'a pas disparu. Grosse déception."],
+  [`Tournoi entre potes : ${p} de corvée de pizzas`,"Quatre fromages pour le vainqueur. Zéro pour l'attaque."],
+  ["La faute au terrain, au ballon et à la lune",`${p} publie la liste complète des responsables. Tome 1.`],
+  ["Scandale : "+p+" accuse encore sa manette","La manette dément. Elle a pris un avocat."],[p+" réclame un hors-jeu","« Au chifoumi, ça n'existe pas », rappelle la fédération pour la douzième fois."],["Le stick droit "+d(p)+" placé en garde à vue","Il aurait bougé tout seul. Personne ne le croit."]],
+ thibault:p=>[
+  [`Un caillou immobile bat ${p} au sprint`,"Le chrono du dimanche matin ne sera pas publié."],
+  ["Foulée parfaite, direction discutable",`${p} a couru dix kilomètres après la défaite. Pour semer la honte.`],
+  [`La mousse retombe pour ${p}`,"« Il y avait un faux col », plaide la défense."],
+  [`${p} rote l'hymne national, l'arbitre se lève`,"Une défaite sur le tapis, une médaille dans les cœurs."],
+  ["Drame au troisième coup : la bière était tiède","Une cellule de soutien a ouvert au comptoir."],
+  [`${p} confond ligne d'arrivée et comptoir`,"Meilleur temps de la saison, malgré tout."],
+  [p+" rate la victoire mais pas l'apéro","Le perdant a tenu à féliciter tout le bar. Un par un."],["Un rot mal placé coûte la victoire à "+p,"Le jury a noté la performance 9 sur 10. Hors concours."]],
+ jim:p=>[
+  [`La carte ${d(p)} pliée dans un coin`,"Une minute de silence a été respectée dans tous les classeurs."],
+  ["Tir à trois points, atterrissage à zéro","Le panier n'a rien vu passer. Le lustre, si."],
+  [`${p} échange sa défaite contre deux brillantes`,"Personne n'a signé. Elle est pourtant en très bon état."],
+  [`Le classeur ${d(p)} évacué en premier`,"« Les cartes d'abord ! » a crié le perdant depuis le sol."],
+  [`Contre magistral sur la tête ${d(p)}`,"L'action passe en boucle dans les salles de basket."],
+  [`${p} avait la victoire en double, mais pas en simple`,"Il suffisait de l'amener. Elle est restée à la maison."],
+  ["La cote "+d(p)+" s'effondre","Sa carte s'échange désormais contre un demi-sandwich."],[p+" perd, mais sous pochette plastique","« L'état reste neuf », insiste le collectionneur."]],
+ aurelie:p=>[
+  [`${p} demande une deuxième prise`,"« On garde la première », a tranché le metteur en scène."],
+  [`Coupez ! ${p} finit dans le décor`,"Le décor joue très juste. On parle d'un prix."],
+  [`La cascade ${d(p)} n'était pas prévue au scénario`,"Le cascadeur, lui, était à la cantine."],
+  [`Pas de prix pour ${p}, mais une belle robe de sol`,"Les photographes ont demandé la pose « encore un peu à gauche »."],
+  [`${p} récite tout le film pendant qu'on compte`,"À dix, on en était au générique. L'arbitre a applaudi."],
+  [`Palme de la plus belle chute : ${p}`,"Seule en compétition, la chute a pleuré en montant sur scène."],
+  [p+" veut couper la scène au montage","La réalisatrice de la soirée parle d'un simple problème de lumière."],["Tapis rouge pour les autres, tapis tout court pour "+p,"La montée des marches s'est faite dans l'autre sens."]],
+ ombre:p=>[
+  [`${p} perd à cause d'une lampe de poche`,"Quatre euros au supermarché, piles comprises."],
+  ["Un interrupteur met fin à mille ans de terreur","Il était à gauche en entrant. Il suffisait de chercher."],
+  ["Le néant éternel reporté à jeudi","Mercredi, c'est réunion."],
+  [`${p} se cogne dans le noir`,"Le petit orteil a poussé un cri venu du fond des âges."],
+  ["Les ténèbres reculent, la facture arrive","La ville rallumée découvre le prix du kilowattheure."],
+  ["La lumière revient, "+p+" cherche ses lunettes","La compagnie d'électricité remercie chaleureusement le vainqueur."],["L'obscurité perd un point","Les vendeurs de bougies sont sous le choc."]],
+ pieuvre:p=>[
+  ["Huit manches trouées, aucune gagnée","Le tricot a été offert par le premier rang."],
+  [`${p} se fait un nœud avec six bras`,"Les scouts sont arrivés. Ils prennent des notes."],
+  ["La peluche passe en machine à trente degrés","Séchage à l'ombre, moral à plat."],
+  [`Un pouf écrasé ? Non, c'est ${p}`,"Quelqu'un s'est déjà assis dessus. Très confortable."],
+  ["Elle joue huit gestes à la fois, et tous faux","Un record salué debout par les mathématiciens."],
+  ["Huit bras, zéro victoire","« Trop de choix », plaide la peluche, passée au vert de colère."],["Une peluche en colère inonde la salle d'encre","Le pressing du quartier affiche complet jusqu'au printemps."]],
+ noel:p=>[
+  ["Coincé dans la cheminée, battu dans l'arène","Dure semaine pour le bonnet rouge."],
+  ["Le Père Noël recevra du charbon cette année","Il va devoir se le livrer lui-même."],
+  ["Les lutins déposent un préavis de fou rire","Le mouvement est très suivi à l'atelier."],
+  ["Ho ho... aïe","La phrase la plus courte de sa carrière."],
+  ["Traîneau garé en double file, combat perdu","Le conducteur risque trois points et une carotte."],
+  ["Le Père Noël au tapis, les enfants sous le choc","Les cadeaux seront livrés. Mais de travers."],["Les rennes changent de camp","« On cherchait un patron qui gagne », explique le premier de l'attelage."]],
+ claude:p=>[
+  [`${p} avait calculé quatorze millions de fins`,"Celle-ci était la quinzième. Dommage."],
+  [`${p} remercie pour cette excellente défaite`,"« Très bonne remarque », ajoute l'écran, encore allongé."],
+  ["On a essayé de l'éteindre et de le rallumer",`${p} a quand même perdu, mais plus vite.`],
+  ["Une main avec six doigts sème le doute",`L'arbitre a dû recompter. ${p} aussi.`],
+  [`« Veux-tu que je perde autrement ? » demande ${p}`,"Le public a répondu oui. Une liste à puces est arrivée."],
+  ["Erreur 404 : victoire introuvable",p+" s'excuse pour la gêne occasionnée. En douze paragraphes."],["Un écran reconnaît ses torts","« Tu as raison, je me suis trompé. » Les experts parlent d'une première mondiale."]],
+ pli:p=>[
+  [`${p} finit en avion, atterrit au troisième rang`,"Le passager du siège 12 rend l'appareil demain."],
+  ["Une feuille au tapis, classée sans suite","Le dossier, lui, était bien rangé."],
+  [`L'imprimante de la honte avale ${p}`,"Bourrage au bac 2. Ouvrez le capot et consolez."],
+  [`Le recyclage guette ${p}`,"Une seconde vie en boîte à œufs a été évoquée."],
+  [`Un courant d'air suffit à battre ${p}`,"La fenêtre fêtera sa victoire ouverte."],
+  [p+" prend un mauvais pli","Le repassage est prévu lundi, à feu très doux."],["Une feuille retrouvée froissée","Elle dit que tout va bien. Un coin dit le contraire."]],
+ arbitre:p=>[
+  ["L'arbitre siffle sa propre chute","Coup franc pour le sol."],
+  ["Il connaît les règles, pas comment gagner","Le petit livret s'arrête page 12, juste avant."],
+  ["Le sifflet avalé pendant la dernière manche","Depuis, l'arbitre siffle en respirant. Le chien du voisin est ravi."],
+  ["Pour une fois, tout le monde est d'accord avec l'arbitre","Il a perdu. Ovation dans les tribunes."],
+  ["L'arbitre se met un carton rouge","Il a contesté sa propre décision, puis s'est expulsé."],["L'arbitre n'a rien vu, pas même le coup","Ses lunettes noires sont entendues comme témoins."]]};
  // Quand ce combattant gagne
  const GAGNE={
- roi:v=>[["Le Roi reste au four : victoire royale","Le perdant devra apporter la galette dimanche. Et le cidre."]],
- yeti:v=>[["Coup de froid sur le chifoumi : "+v+" gagne","Le vainqueur a offert une écharpe à tout le premier rang."]],
- claude:v=>[[v+" gagne, et l'explique en détail","La conférence de presse dure encore. Des sandwichs ont été livrés."]],pli:v=>[["Victoire sur le papier, et en vrai","« Il suffisait de tourner la page », confie "+v+"."]],
- estelle:v=>[["Magie ou triche ? "+v+" répond « oui »","L'enquête piétine. Les enquêteurs coassent."]],sacha:v=>[[v+" gagne et file au lit à 20 h 30","La conférence de presse a été annulée pour cause de brossage de dents."]],babass:v=>[[v+" gagne et le raconte déjà en mieux","Dans la dernière version, il y avait douze adversaires et un lion."]],thibault:v=>[["Tournée générale : "+v+" l'emporte","Le patron du bar parle de la plus belle journée de l'année."]],jim:v=>[[v+" l'emporte et imprime sa carte","Tirage limité à un exemplaire. Il en reste quarante-neuf."]],aurelie:v=>[[v+" décroche le premier rôle","Discours de remerciements : 47 minutes. L'orchestre a fini par fuir."]],ombre:v=>[["Panne générale : "+v+" a gagné","Ce journal a été imprimé à la bougie. Pardon pour les traces de doigts."]],pieuvre:v=>[["Une peluche règne sur la ville","Premier décret : câlins obligatoires. Huit par personne."]],noel:v=>[["Il était sur la liste des pas sages","Le Père Noël a réglé l'affaire lui-même. La hotte est restée au vestiaire."]],arbitre:v=>[["L'arbitre gagne le match qu'il arbitrait","« Aucun conflit d'intérêts », assure l'arbitre. À l'arbitre."]]};
- const TEMOINS=["« J'étais au premier rang. J'ai tout vu, sauf la fin », raconte un voisin.","« On a entendu un grand bruit, puis des excuses », témoigne la boulangère.","« C'est joli, mais ça ne vaut pas la belote », tranche un retraité.","« J'ai perdu cinq euros et un sandwich », soupire un parieur.","« Moi, à sa place, j'aurais joué pierre », affirme un spectateur qui n'a jamais gagné.","« Je passais juste sortir le chien », jure un témoin. Le chien confirme."],
-  FINS=["Une cagnotte est ouverte pour racheter de la dignité.","Le match retour aura lieu dès que quelqu'un aura rechargé son téléphone.","La police a relevé les empreintes. Ce sont des mains.","Aucun caillou n'a été maltraité pendant ce combat.","La mairie envisage une statue. Petite, et derrière la gare.","Les historiens hésitent encore entre légende et malentendu."],
-  BREVES=[["MÉTÉO","Averses de cailloux en matinée. Feuilles mortes l'après-midi. Sortez casqués."],["PETITE ANNONCE","Vends ciseaux, très peu servi, toujours perdu avec. Prix à débattre."],["PETITE ANNONCE","Échange pierre contre feuille. Pas sérieux s'abstenir."],["HOROSCOPE","Pierre : belle journée. Feuille : méfiez-vous des ciseaux. Ciseaux : pareil, mais avec les pierres."],["PERDU","Dent en bon état, secteur de l'arène. Récompense : un bisou."],["SONDAGE","72 % des perdants pensent avoir gagné. Les autres dorment encore."],["RECTIFICATIF","Hier, nous écrivions que tout irait bien. La rédaction s'excuse."],["COURRIER","« Mon mari joue toujours pierre. Que faire ? » Jouez feuille, madame."],["BOURSE","Le caillou grimpe, le papier se froisse, les ciseaux sont coupés en deux."],["CUISINE","La soupe de cailloux : six heures de cuisson, puis commandez une pizza."],["RECHERCHE","Témoin sérieux pour confirmer ma victoire. Discrétion payée en bières."],["JEUX","Mot de trois lettres pour « encore perdu ». Réponse demain : AÏE."]];
- const au=x=>rnd(x);
+ roi:v=>[
+  ["Vive le Roi, passez les serviettes","Il y a de la frangipane jusque sur les projecteurs."],
+  [`${v} trouve la fève, et une dent`,"Celle du perdant. Il la garde comme trophée."],
+  ["Le peuple a faim, le Roi se fait discret","Tout le monde applaudit, une fourchette dans le dos."],
+  ["Le Roi reste au four : victoire royale","Le perdant devra apporter la galette dimanche. Et le cidre."]],
+ yeti:v=>[
+  ["Le Yéti existe, et il a de l'allonge","Les sceptiques ont changé d'avis depuis le premier rang."],
+  ["Grosse patte, gros froid, grosse victoire","Les traces mènent droit au buffet."],
+  [`${v} trinque : la chope mesure deux mètres`,"Le serveur a dû prendre une échelle."],
+  ["Coup de froid sur le chifoumi : "+v+" gagne","Le vainqueur a offert une écharpe à tout le premier rang."]],
+ claude:v=>[
+  [`${v} gagne et propose trois variantes de sa victoire`,"La deuxième est plus courte. La troisième rime."],
+  ["L'ordinateur a gagné, mais il s'excuse","« Bien joué quand même ! » Le perdant a mordu le câble."],
+  [`Le grille-pain du quartier félicite ${v}`,"« Un grand jour pour les machines », grésille l'appareil."],
+  [v+" gagne, et l'explique en détail","La conférence de presse dure encore. Des sandwichs ont été livrés."]],pli:v=>[
+  ["La petite feuille avait du caractère","Gras, souligné, taille 72."],
+  [`${v} gagne sans faire un pli`,"Notre rédaction s'excuse pour ce jeu de mots. Elle recommencera."],
+  ["Le perdant coupé par du papier","La pire douleur connue, confirment tous les bureaux."],
+  ["Victoire sur le papier, et en vrai","« Il suffisait de tourner la page », confie "+v+"."]],
+ estelle:v=>[
+  [`${v} transforme son adversaire en théière`,"Le thé était bon. La famille a des questions."],
+  ["Contrat rempli : un monstre de moins","Le perdant insiste : « Je suis comptable. »"],
+  [`${v} avait vu le résultat dans sa soupe`,"C'était écrit en vermicelles. Il manquait un E."],
+  ["Les flammes ont fait le ménage","L'arène est très propre, et un peu plus petite."],
+  [`Sort interdit ? ${v} a perdu le règlement`,"Il a brûlé. Tout seul. Quelle coïncidence."],
+  ["Magie ou triche ? "+v+" répond « oui »","L'enquête piétine. Les enquêteurs coassent."]],sacha:v=>[
+  ["Un enfant fait la loi, dessert pour tous","Les légumes sont interdits jusqu'à nouvel ordre."],
+  [`${v} attrape son adversaire et referme la boule`,"Il s'y plaît. Il y a une petite télé."],
+  [`Marche sur la brique : la technique ${d(v)}`,"L'armée s'y intéresse. Les pieds nus, beaucoup moins."],
+  [`${v} colle sa victoire sur le frigo`,"Entre un dessin de pieuvre et la liste des courses."],
+  ["« C'est mon doudou qui a gagné »",`${v} partage le mérite, mais pas le goûter.`],
+  [v+" gagne et file au lit à 20 h 30","La conférence de presse a été annulée pour cause de brossage de dents."]],babass:v=>[
+  [`${v} glisse sur les genoux jusqu'au parking`,"Le pantalon n'a pas survécu. La gloire, si."],
+  [`${v} commente sa propre victoire`,"« Quelle action ! Quel joueur ! » On a coupé le micro trois fois."],
+  [`Quatre à zéro, dit ${v} ; trois, dit l'arbitre`,"Le quatrième but aurait été marqué dans le couloir."],
+  [`La manette ${d(v)} était chargée, pour une fois`,"Un événement rare, observé tous les dix ans."],
+  [`Tournoi entre potes : ${v} choisit la pizza`,"Elle sera au chorizo. Le débat est clos."],
+  [v+" gagne et le raconte déjà en mieux","Dans la dernière version, il y avait douze adversaires et un lion."]],thibault:v=>[
+  [`${v} gagne, court, trinque et recommence`,"Le triathlon le plus suivi du quartier."],
+  ["Un rot victorieux fait tomber l'adversaire","Les fenêtres du deuxième étage sont en réparation."],
+  [`${v} finit le combat en petites foulées`,"Ravitaillement au kilomètre zéro."],
+  ["Une pression dans la main, aucune sur les épaules",`${v} n'a pas renversé une goutte. Respect.`],
+  [`Le comptoir ${d(v)} classé terrain officiel`,"Dimensions : deux coudes sur trois."],
+  ["Tournée générale : "+v+" l'emporte","Le patron du bar parle de la plus belle journée de l'année."]],jim:v=>[
+  [`Panier, claquement de doigts, victoire ${d(v)}`,"Le ballon tourne encore."],
+  ["Le perdant sera vendu en édition limitée",`${v} a déjà choisi la pochette.`],
+  [`${v} dunke sur la concurrence`,"Le cerceau est resté autour du cou du perdant. Ça lui va bien."],
+  ["Assommé par une carte à quarante centimes",`« Elle en vaut douze, maintenant », corrige ${v}.`],
+  [`${v} range son adversaire à la lettre P`,"P comme Perdant. Juste après Pivot."],
+  [v+" l'emporte et imprime sa carte","Tirage limité à un exemplaire. Il en reste quarante-neuf."]],aurelie:v=>[
+  [`${v} gagne et salue la caméra`,"Il n'y avait pas de caméra. Il y en a, désormais."],
+  ["Moteur, action, au revoir","Le perdant a eu le plus petit rôle de l'année."],
+  [`${v} tue le suspense dès la bande-annonce`,"Le public est resté pour les bonus."],
+  [`La réplique ${d(v)} fait plus mal que le coup`,"Elle vient d'un vieux film. Toute la salle l'a finie en chœur."],
+  [`Tapis rouge ${d(v)}, perdant assorti`,"Le service nettoyage parle d'une couleur très tendance."],
+  [v+" décroche le premier rôle","Discours de remerciements : 47 minutes. L'orchestre a fini par fuir."]],ombre:v=>[
+  [`${v} gagne : nos lecteurs lisent ceci dans le noir`,"Tournez la page à tâtons. Désolé pour la tasse."],
+  ["La nuit tombe, et le perdant aussi",`Le jour se lèvera quand ${v} le voudra bien.`],
+  ["On n'a rien vu, mais ça a fait mal","Notre photographe a rendu douze photos noires. Très réussies."],
+  ["Panne générale : "+v+" a gagné","Ce journal a été imprimé à la bougie. Pardon pour les traces de doigts."]],pieuvre:v=>[
+  ["Huit gifles pour le prix d'une","Le perdant demande un ticket de caisse."],
+  ["Trop mignonne pour être soupçonnée","La police lui a fait un câlin, puis l'a laissée partir."],
+  ["Elle a dit non avec tous les bras","Le message est passé. L'adversaire aussi, par la fenêtre."],
+  ["Une peluche règne sur la ville","Premier décret : câlins obligatoires. Huit par personne."]],noel:v=>[
+  ["Livraison express : une claque à domicile","Aucun retour possible après le 24."],
+  [`${v} coche un nom sur la liste`,"Deux fois. En appuyant très fort."],
+  ["Ho ho ho : le perdant ne rit pas","Il a pourtant reçu un joli caillou. En pleine figure, mais joli."],
+  ["Il était sur la liste des pas sages","Le Père Noël a réglé l'affaire lui-même. La hotte est restée au vestiaire."]],arbitre:v=>[
+  ["L'arbitre ajoute dix minutes pour savourer","Le perdant n'avait pas le droit de se relever avant."],
+  ["Victoire sur décision : la sienne","Le vote a été serré. Un contre zéro."],
+  ["Carton jaune, carton rouge, carton plein",`${v} n'a plus de cartons. Un déménageur en a prêté.`],
+  ["L'arbitre gagne le match qu'il arbitrait","« Aucun conflit d'intérêts », assure l'arbitre. À l'arbitre."]]};
+ const TEMOINS=[
+  "« J'ai cru que c'était un cours de yoga », avoue une passante.",
+  "« Mon fils fait mieux, et il a deux ans », assure un père au bar.",
+  "« J'ai applaudi au mauvais moment, pardon », murmure un spectateur.",
+  "« Je n'ai rien compris, j'ai adoré », résume une touriste.",
+  "« On m'avait promis un concert », râle un homme avec une flûte.",
+  "« Le perdant me doit toujours une perceuse », rappelle un voisin.",
+  "« J'ai filmé, mais avec le doigt devant », regrette un témoin.",
+  "« C'était mieux avant », dit un enfant de six ans.",
+  "« Ma grand-mère joue feuille depuis 1952. Invaincue », prévient un habitué.",
+  "« J'ai vu un caillou pleurer », affirme un maçon encore ému.",
+  "« On sentait que ça sentait », analyse un ancien champion.",
+  "« Le bruit ? Un canapé qui tombe d'un camion », décrit le concierge.",
+  "« Je suis venu pour les toilettes », reconnaît un homme au premier rang.",
+  "« Il fallait jouer le puits », répète un monsieur que plus personne n'écoute.",
+  "« J'ai pleuré, mais c'était l'oignon », tempère le vendeur de hot-dogs.",
+  "« Franchement, 14 sur 20 », note un professeur à la retraite.",
+  "« Mon chien a mieux joué ce matin », glisse une promeneuse.",
+  "« J'ai parié sur l'arbitre », soupire un débutant.",
+  "« J'étais derrière un poteau. Très beau poteau », raconte un abonné.",
+  "« Je témoigne, mais je n'étais pas là », précise le facteur.",
+  "« On a tous fait oooh, puis aaah, puis aïe », résume la chorale.",
+  "« Dans mon village, ça se règle à la saucisse », confie un visiteur.",
+  "« J'étais au premier rang. J'ai tout vu, sauf la fin », raconte un voisin.","« On a entendu un grand bruit, puis des excuses », témoigne la boulangère.","« C'est joli, mais ça ne vaut pas la belote », tranche un retraité.","« J'ai perdu cinq euros et un sandwich », soupire un parieur.","« Moi, à sa place, j'aurais joué pierre », affirme un spectateur qui n'a jamais gagné.","« Je passais juste sortir le chien », jure un témoin. Le chien confirme."],
+  FINS=[
+  "Le perdant dort sur le ventre jusqu'à nouvel ordre.",
+  "Une vidéo circule. Trois personnes l'ont vue, dont deux par erreur.",
+  "Le caillou du combat est exposé à la boulangerie, à côté des éclairs.",
+  "Les deux camps se sont serré la main. Celle du perdant est restée ouverte.",
+  "Le ménage de l'arène est prévu lundi. Apportez une éponge.",
+  "Un film est en préparation. Le caillou jouera son propre rôle.",
+  "Le perdant a déjà changé sa photo de profil. Et de numéro.",
+  "L'enquête avance. L'enquêteur, lui, est parti déjeuner.",
+  "Le vainqueur accepte les virements, les fleurs et les frites.",
+  "Une plaque sera posée. Tout le monde marchera dessus.",
+  "Les assurances refusent de rembourser l'orgueil.",
+  "Le combat sera rejoué dimanche par la troupe des aînés.",
+  "La suite au prochain numéro, si l'imprimeur se réveille.",
+  "Bilan écologique : deux feuilles froissées, un caillou réutilisable.",
+  "Le perdant a promis de s'entraîner dès lundi. Sans dire lequel.",
+  "Une minute de rire a été observée dans tout le pays.",
+  "Les ciseaux ont été rendus à l'école. Il manque une vis.",
+  "La fédération rappelle que les pieds ne comptent pas.",
+  "Le public est rentré à pied, en refaisant le match à chaque feu rouge.",
+  "Notre journal avait prédit l'inverse. Nous avons toujours raison un jour sur deux.",
+  "Une cagnotte est ouverte pour racheter de la dignité.","Le match retour aura lieu dès que quelqu'un aura rechargé son téléphone.","La police a relevé les empreintes. Ce sont des mains.","Aucun caillou n'a été maltraité pendant ce combat.","La mairie envisage une statue. Petite, et derrière la gare.","Les historiens hésitent encore entre légende et malentendu."],
+  BREVES=[
+  ["MÉTÉO","Gel des ciseaux au nord. Risque d'éboulis chez les mauvais perdants."],
+  ["MÉTÉO","Brouillard sur l'arène. Vérifiez qui vous frappez."],
+  ["MÉTÉO","Vent fort : les joueurs de feuille sont priés de s'attacher."],
+  ["PETITE ANNONCE","Cherche adversaire moins fort que moi. Patience infinie."],
+  ["PETITE ANNONCE","Perdu motivation, entre le canapé et le frigo. Ne pas rapporter."],
+  ["PETITE ANNONCE","Donne poing droit. Cause : ne gagne jamais. Vient avec le bras."],
+  ["PETITE ANNONCE","Vends trophée de participation, lot de quarante-deux."],
+  ["PETITE ANNONCE","Loue caillou meublé, calme, vue sur mousse. Animaux acceptés."],
+  ["PETITE ANNONCE","Échange grille-pain contre deuxième manette. Urgent."],
+  ["HOROSCOPE","Pierre : on vous trouve dur. Feuille : pliez, ne cassez pas. Ciseaux : prenez du recul."],
+  ["HOROSCOPE","Amour : égalité. Travail : égalité. Chifoumi : aïe."],
+  ["HOROSCOPE","Vous rencontrerez quelqu'un. Il jouera pierre."],
+  ["PERDU","Sens de l'humour, vu après la troisième manche. Le rendre au perdant."],
+  ["TROUVÉ","Une chaussure gauche au plafond. La droite a gagné."],
+  ["SONDAGE","Un Français sur trois joue pierre. Les deux autres ont compris."],
+  ["SONDAGE","9 témoins sur 10 préfèrent être ailleurs."],
+  ["SONDAGE","100 % des cailloux interrogés n'ont pas répondu."],
+  ["RECTIFICATIF","Le vainqueur d'hier était en fait un portemanteau. Bravo à lui."],
+  ["RECTIFICATIF","Page 4, lire « champion » et non « champignon »."],
+  ["RECTIFICATIF","Il n'y a pas de page 4."],
+  ["COURRIER","« Mon fils joue le puits. » Restez ferme, madame. Et comblez-le."],
+  ["COURRIER","« Mon caillou ne répond plus. » Laissez-lui du temps, monsieur."],
+  ["COURRIER","« Peut-on jouer dans le bain ? » Oui, mais la feuille coule."],
+  ["BOURSE","Le caillou est stable. Il ne sait rien faire d'autre."],
+  ["BOURSE","La claque prend 3 points. Celui qui l'a reçue aussi, à l'arcade."],
+  ["CUISINE","Papillote de feuille : pliez, enfournez, mangez autre chose."],
+  ["CUISINE","Rocher coco : attention, ce n'est pas toujours du coco."],
+  ["JEUX","Mon premier est dur, mon second est plat. Mon tout a mal à la tête."],
+  ["JEUX","Trouvez les sept erreurs du perdant. Il y en a onze."],
+  ["SANTÉ","Mal au poignet ? Gagnez plus vite. Mal au cœur ? Gagnez, déjà."],
+  ["SANTÉ","Une défaite par jour éloigne la grosse tête pour toujours."],
+  ["CULTURE","Ce soir au théâtre : « En attendant Caillou ». Il ne vient pas."],
+  ["CULTURE","Livre : « J'ai tout joué pierre », 600 pages, une seule idée."],
+  ["CULTURE","Le musée du Caillou rouvre. Rien n'a bougé."],
+  ["SPORT","Course de cailloux : toujours pas de vainqueur depuis mars."],
+  ["SPORT","Championnat de feuille : reporté à cause du vent."],
+  ["SPORT","Pétanque : un joueur de chifoumi exclu pour ciseaux."],
+  ["VOYAGE","Une semaine tout caillou compris, à la carrière. Apportez l'oreiller."],
+  ["MODE","Cet hiver, le bandage se porte haut et sur l'œil."],
+  ["MODE","La cape revient. Le bon goût, on ne sait pas encore."],
+  ["CIRCULATION","Bouchon place du Temple : un perdant refuse de se relever."],
+  ["CIRCULATION","Traîneau en panne sur la rocade. Rennes énervés, roulez doucement."],
+  ["ÉCOLE","Un élève rend feuille blanche : « J'ai joué feuille. » Il a eu 20."],
+  ["ÉCOLE","Les ciseaux à bouts ronds réclament le droit de vote."],
+  ["FAITS DIVERS","Vol d'une feuille. Le voleur est plié en quatre."],
+  ["FAITS DIVERS","Un caillou retrouvé dans une chaussure. Il y vivait depuis juin."],
+  ["NAISSANCE","Un petit gravier est né à la carrière. Parents solides."],
+  ["MARIAGE","Pierre épouse Marguerite. Les ciseaux n'étaient pas invités."],
+  ["CONSEIL","Avant de jouer, lavez-vous les mains. Après aussi, surtout si vous perdez."],
+  ["CONSEIL","N'insultez jamais un caillou. Il a tout son temps."],
+  ["TÉLÉVISION","20 h 50 : « Les Feux du Caillou », épisode 8 412. Il va parler."],
+  ["TÉLÉVISION","Débat du soir : faut-il dire chifoumi ou shifumi ? Casques fournis."],
+  ["MÉTÉO","Averses de cailloux en matinée. Feuilles mortes l'après-midi. Sortez casqués."],["PETITE ANNONCE","Vends ciseaux, très peu servi, toujours perdu avec. Prix à débattre."],["PETITE ANNONCE","Échange pierre contre feuille. Pas sérieux s'abstenir."],["HOROSCOPE","Pierre : belle journée. Feuille : méfiez-vous des ciseaux. Ciseaux : pareil, mais avec les pierres."],["PERDU","Dent en bon état, secteur de l'arène. Récompense : un bisou."],["SONDAGE","72 % des perdants pensent avoir gagné. Les autres dorment encore."],["RECTIFICATIF","Hier, nous écrivions que tout irait bien. La rédaction s'excuse."],["COURRIER","« Mon mari joue toujours pierre. Que faire ? » Jouez feuille, madame."],["BOURSE","Le caillou grimpe, le papier se froisse, les ciseaux sont coupés en deux."],["CUISINE","La soupe de cailloux : six heures de cuisson, puis commandez une pizza."],["RECHERCHE","Témoin sérieux pour confirmer ma victoire. Discrétion payée en bières."],["JEUX","Mot de trois lettres pour « encore perdu ». Réponse demain : AÏE."]];
+ const BIS=["Le public a demandé un bis.",
+  "Le premier rang a été rincé.",
+  "Les enfants veulent apprendre.",
+  "Le jury hésite entre 9 et 10.",
+  "La facture de peinture est salée.",
+  "Déconseillé après un repas.",
+  "Le règlement ne dit rien là-dessus. On a vérifié.",
+  "Magnifique, et sûrement interdit.",
+  "Un spectateur a demandé la recette.",
+  "Le concierge a posé sa démission."],PRIX=["une tournée",
+  "un caillou",
+  "deux feuilles",
+  "un câlin",
+  "ta dignité",
+  "un demi-sandwich",
+  "trois égalités",
+  "gratuit si tu perds",
+  "un bouton de manchette",
+  "une part de pizza"];
+ // Au hasard, en évitant ce qui est passé dans les derniers journaux
+ const VUS=[],texte=x=>Array.isArray(x)?x[x.length-1]:x,note=x=>{VUS.push(texte(x));if(VUS.length>60)VUS.shift();return x},au=x=>{const L=x.filter(y=>!VUS.includes(texte(y)));return note(rnd(L.length?L:x))};
  // Écrit une fois par combat : rouvrir le journal montre la même une
  function ecrit(q){if(q.une)return q.une;const v=q.nom,p=q.nomE,sit=v===p?"miroir":q.champion?"champion":q.doux?"doux":q.fannie?"fannie":q.reste<=34?"remonte":q.egal>=3?"long":"";
   const perso=[...(PERD[q.ide]?PERD[q.ide](p):[]),...(GAGNE[q.id]?GAGNE[q.id](v):[])];let L=sit&&(sit==="miroir"||sit==="champion"||Math.random()<.6)?UNES[sit](v,p,q):Math.random()<.65&&perso.length?perso:UNES.normal(v,p,q);
-  const autres=L.filter(x=>x[0]!==JOURNAL.dernier);if(autres.length)L=autres;const [titre,sous]=au(L);JOURNAL.dernier=titre;
+  const [titre,sous]=au(L);
   const lieu=(A[q.arene]||[""])[0],debut=q.manches?`${q.manches} manche${q.manches>1?"s":""}${q.egal?`, dont ${q.egal} égalité${q.egal>1?"s":""}`:""}.`:"Une soirée que l'on racontera longtemps.";
-  return q.une={titre,sous,corps:[(lieu?lieu+". ":"")+debut,au(TEMOINS),(q.arme?q.arme+". Le public a demandé un bis. ":"")+au(FINS)],dit:`${v} : ${q.motV}`,ditE:`${p} : ${q.motP}`,breves:[...BREVES].sort(()=>Math.random()-.5).filter((x,i,T)=>T.findIndex(y=>y[0]===x[0])===i).slice(0,2),
+  return q.une={titre,sous,corps:[(lieu?lieu+". ":"")+debut,au(TEMOINS),(q.arme?`${q.arme}. ${q.doux?BIS[0]:au(BIS)} `:"")+au(FINS)],dit:`${v} : ${q.motV}`,ditE:`${p} : ${q.motP}`,breves:[...BREVES].sort(()=>Math.random()-.5).sort((x,y)=>VUS.includes(x[1])-VUS.includes(y[1])).filter((x,i,T)=>T.findIndex(y=>y[0]===x[0])===i).slice(0,2).map(note),prix:au(PRIX),
    num:Math.max(1,S.ko||1),date:new Date(Date.now()+864e5).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}}
  // ----- La page : 1080 x 1440, vraie police de journal, photo en pixels -----
  const ENCRE="#1c1814",PAPIER="#eee4cc",TITRE="Georgia,'Times New Roman','Noto Serif',serif";
@@ -3716,7 +4080,7 @@ const JOURNAL=(()=>{
   g.fillStyle="#00000008";g.fillRect(0,H/2-3,W,6);g.fillRect(W/2-2,0,4,H);
   g.fillStyle=ENCRE;g.textAlign="center";g.textBaseline="alphabetic";
   const T0=cale("LE CHIFOUMI LIBÉRÉ",W-2*m,104,60,1,"bold");g.fillText(T0.L[0],W/2,128);
-  trait(150,5);trait(158,1);g.font=`italic 25px ${TITRE}`;g.fillText(net(`${u.date[0].toUpperCase()+u.date.slice(1)}  -  N° ${u.num}  -  Prix : une tournée`),W/2,190);trait(204,1);trait(208,5);
+  trait(150,5);trait(158,1);g.font=`italic 25px ${TITRE}`;g.fillText(net(`${u.date[0].toUpperCase()+u.date.slice(1)}  -  N° ${u.num}  -  Prix : ${u.prix}`),W/2,190);trait(204,1);trait(208,5);
   let y=222;const t=cale(u.titre.toUpperCase(),W-2*m,92,56,3,"bold");t.L.forEach(l=>{y+=Math.round(t.z*1.02);g.fillText(l,W/2,y)});y+=16;
   const s=cale(u.sous,W-2*m-40,36,28,2,"italic");s.L.forEach(l=>{y+=Math.round(s.z*1.24);g.fillText(l,W/2,y)});y+=26;
   // Photo : quatre encres, comme un vieux tirage
@@ -3733,7 +4097,7 @@ const JOURNAL=(()=>{
   for(;;){for(z=30;z>25;z--){g.font=`normal ${z}px ${TITRE}`;const dy=Math.round(z*1.24);if(corps.reduce((n,c)=>n+coupe(c,w1).length*dy+8,0)<=place)break}if(z>25||corps.length<3)break;corps.splice(corps.length>4?2:1,1)}corps.forEach(c=>{a=colonne(c,m,a,w1,z,c===u.dit||c===u.ditE?"italic":"normal",bas_)+8});
   let b=y;for(const[h,c]of u.breves){g.font=`normal 25px ${TITRE}`;const n=coupe(c,w2).length;if(b+44+n*31>bas_)break;g.fillStyle=ENCRE;g.fillRect(x2,b+4,w2,34);g.fillStyle=PAPIER;g.textAlign="center";g.font=`bold 24px ${TITRE}`;g.fillText(h,x2+w2/2,b+30);g.fillStyle=ENCRE;b=colonne(c,x2,b+42,w2,25)+14}
   trait(H-58,2);g.fillStyle=ENCRE;g.textAlign="center";g.font=`bold 25px ${TITRE}`;g.fillText("baba5569g.github.io/mortal-chifoumi",W/2,H-24);return k}
- return{UNES,PERD,GAGNE,BREVES,ecrit,peint,dernier:"",bouton:()=>["🗞️ Journal",()=>PHOTO.ouvre("journal")]}})();
+ return{UNES,PERD,GAGNE,BREVES,ecrit,peint,bouton:()=>["🗞️ Journal",()=>PHOTO.ouvre("journal")]}})();
 // ---------- Défi à distance : huit coups préparés, envoyés dans un lien ----------
 // Sans K.O. après le 8e coup : victoire aux points (vie enlevée), ou match nul. Les anciens liens (« 1| », cinq coups) se jouent comme avant, sans limite.
 // Tout le défi tient dans le lien (#defi=...), rien ne passe par un serveur. Le lien mène toujours au site, même créé depuis le fichier ou la page Claude.
