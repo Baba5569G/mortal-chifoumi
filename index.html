@@ -1162,6 +1162,7 @@ function fatality(qui,n,vol){const f=n==="fete"?FETES.fatal():FAT[qui][n];if(n!=
  ui(vol?`${nm(G.win)} pique « ${f.n} » à ${nm(1-G.win)} !\n${nm(G.win)} : « ${rnd(F[idw].vol||["Merci pour l'idée."])} »`:f.n+" !");f.go(G.f.o);later(end,f.ms)}
 const auRevoir=()=>{const q=G.f,k=F[q.qui].col;if(G.gagne)text(G.gagne,175,18,"#fcb400");else{text((q.vol?"PIQUÉE : ":"")+(q.o.titre||q.f.n.toUpperCase()),176,q.o.titre?17:15,k)}};
 function end(){
+ if(G.mode==="defi")G.perdu=DEFI.points();
  const id=G.win?G.p2:G.p1;if(!G.win||aDeux()){S.ko++;S.w[id]=(S.w[id]||0)+1}
  [523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.25),i*160));
  G.gagne=nm(G.win).toUpperCase()+" GAGNE !";let msg=`${nm(G.win)} GAGNE !${FANNIE()?" Fanny !":""}`,next=[["🔁 Revanche",()=>match(G.p2)]];
@@ -3265,8 +3266,10 @@ const DEFI=(()=>{
  function arrive(){if(!recu)return false;const d=recu;recu=null;gen++;debut=0;passe=null;
   choisir(titreDe(d).toUpperCase(),[d.id],id=>choisirLieu([id,d.id],lieu=>{G={mode:"defi",lieu,p1:id,queue:[],score:0,hp:[100,100],noms:[S.nom||F[id].n,qui(d)],titre:"DÉFI À DISTANCE",d,k:0};match(d.id)},()=>{recu=d;arrive()}),{pris:[null,d.id],noms:["TOI",""],retour:()=>menu()});return true}
  const limite=()=>G.mode==="defi"&&G.d&&G.d.c.length===N;
+ // Points encaissés par chacun (un coup spécial X2 en vaut deux, trois au plus) : le même compte au K.O. et aux points.
+ const points=()=>G.hp.map(h=>Math.min(3,Math.round((100-h)/34)));
  // Appelé au début de chaque manche : après le 8e coup, le combat s'arrête.
- function terme(){if(!limite()||G.k<N)return false;const pts=G.hp.map(h=>Math.min(3,Math.round((100-h)/34))),[a,b]=[pts[1],pts[0]],id=G.p1;G.perdu=pts;G.show=null;G.sp=null;gong();
+ function terme(){if(!limite()||G.k<N)return false;G.perdu=points();const [b,a]=G.perdu,id=G.p1;G.show=null;G.sp=null;gong();
   if(a===b){G.fin="MATCH NUL !";LU.forEach(f=>garde(f));[523,523,659].forEach((f,i)=>later(()=>tone(f,.25,"triangle",.12),i*180));ui(`${N} coups, et personne ne tombe : match nul, ${a} à ${b} ! Réponds à ${nm(1)}, ou lance un nouveau défi !`,[["📨 Répondre",()=>TROCS.resultat([`Match nul ${a} à ${b} entre ${nm(0)} et ${nm(1)} à Mortal Chifoumi ! Personne n'est tombé.`])],["⚔️ Défier à nouveau",()=>prepare(id,[a,b])],["🏠 Menu",menu]]);return true}
   G.win=a>b?0:1;G.fin="AUX POINTS !";joue(LU[G.win],"victoire");joue(LU[1-G.win],"touche",garde);ui(`${N} coups, pas de K.O. : on compte les points...`);later(end,1700);return true}
  // Le coup suivant du défi. Dans un ancien lien, après les cinq, le combattant improvise, toujours pareil pour un même lien.
@@ -3300,7 +3303,7 @@ const DEFI=(()=>{
  champ.oninput=()=>{S.nom=netNom(champ.value);save();pret()};
  addEventListener("keydown",e=>{if($d.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")$d.hidden=true},true);
  addEventListener("hashchange",adresse);
- return{adresse,prend,arrive,coup,terme,manche:()=>limite()?` Coup ${G.k+1} sur ${N}.`:"",bilan,nouveau,prepare,dessine,attend:()=>recu&&titreDe(recu).toUpperCase()}})();
+ return{adresse,prend,arrive,coup,terme,points,manche:()=>limite()?` Coup ${G.k+1} sur ${N}.`:"",bilan,nouveau,prepare,dessine,attend:()=>recu&&titreDe(recu).toUpperCase()}})();
 // ---------- Album de cartes de Jim : une carte gagnée à chaque victoire ----------
 // 10 cartes par combattant : 5 communes (rareté 0), 3 rares (1), 2 brillantes (2), voir RAR. Clé d'une carte : id + numéro de 0 à 9 (« jim3 ») : ne jamais la changer.
 // Sauvegarde : S.cartes[clé] = nombre de fois gagnée, S.parties[clé] = nombre d'exemplaires partis (donnés à un pote, ou 3 contre 1). Les deux ne font que monter
