@@ -155,7 +155,7 @@ const lireCle=k=>{try{const x=JSON.parse(localStorage.getItem(k));return objet(x
 function fusion(a,b){
  const [v,n]=(b.maj||0)>(a.maj||0)?[a,b]:[b,a],r={...v,...n},haut=(x,y)=>Math.max(+x||0,+y||0),deux=(k,f)=>{if(objet(v[k])||objet(n[k])){const x=objet(v[k])?v[k]:{},y=objet(n[k])?n[k]:{};r[k]={...x,...y};if(f)for(const i in r[k])r[k][i]=f(x[i],y[i])}};
  for(const k of["ko","combats","best","tour","grand","gains","troc","trocfait","collector","jackpot"])r[k]=haut(v[k],n[k]);
- for(const k of["w","def","caches","fins","histoire","recitsfin","fetes","cartes","parties","jourok","jouressais","venues","roues","cadeaux","achats","offert","nouvelles"])deux(k,haut);
+ for(const k of["w","def","caches","fins","histoire","recitsfin","fetes","cartes","parties","jourok","jouressais","venues","roues","cadeaux","achats","offert","nouvelles","pages"])deux(k,haut);
  deux("fat",(x,y)=>[...new Set([...(x||[]),...(y||[])])].sort());for(const k of["col","vol","cours","recits","recus","envois","bonus","porte","looks","marche"])deux(k);
  r.maj=haut(v.maj,n.maj);return r}
 let S={w:{},ko:0,best:0,tour:0,col:{},qte:true},gardee=true;
@@ -2552,9 +2552,15 @@ const APPLI=(()=>{
 // Règle de Bastien : chaque nouveau combattant, histoire, événement, objet... a la sienne. Pour en ajouter une, il suffit d'une ligne ici :
 //  k : son nom, jamais réutilisé (gardé dans S.nouvelles[k] une fois vue) ; du, au : dates AAAAMMJJ (du = jour de la mise en ligne, au = dernier jour où on l'annonce) ;
 //  titre : 26 signes au plus ; lignes : 3 au plus, 48 signes chacune ; bouton : [mot, api => ...] avec api.combattre(id), api.histoire(id), api.boutique(), api.album(id), api.menu() ;
-//  dessin(e, o) : facultatif, cadre de 296 x 104 (origine en haut à gauche), e = images depuis l'ouverture, o.perso(id,x,y,anim,sens,noir), o.coup(n,f) joue f une seule fois à l'image n.
+//  dessin(e, o) : facultatif, cadre de 296 x 104 (origine en haut à gauche), e = images depuis l'ouverture, o.perso(id,x,y,anim,sens,noir), o.coup(n,f) joue f une seule fois à l'image n. avant() : facultatif, pour préparer les images de cartes (CARTES.face) hors du cadre.
 // Une par une, au premier retour au menu, une seule fois par joueur. Les plus anciennes d'abord.
 const NOUVELLES=[
+ {k:"pages-album",du:20261231,au:20270228,titre:"UN CADEAU PAR PAGE FINIE",lignes:["LES 10 CARTES D'UN COMBATTANT DANS L'ALBUM :","PAGE DORÉE, 50 CAILLOUX ET UN MOT POUR TOI.","IL T'EN MANQUE UNE ? DEMANDE-LA À UN POTE !"],bouton:["MON ALBUM",a=>a.album(CARTES.ALBUM.map(x=>x[0]).filter(id=>CARTES.connu(id)&&CARTES.reste(id)).sort((x,y)=>CARTES.reste(x)-CARTES.reste(y))[0]||"estelle")],
+  avant(){["estelle3","sacha3","babass3","thibault3","jim3"].forEach(k=>CARTES.face(CARTES.DE[k]))},
+  dessin(e,o){R_("#3c1008",0,0,296,104);c.save();c.globalAlpha=e>70?.5:.15;for(let i=0;i<14;i++){const a=i*.449+t/110;P_("#fcb430",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.restore();
+   if(e>70)CARTES.cadreOr(38,6,220,92);else R_("#6c3820",38,6,220,92);R_("#48241a",44,12,208,80);["estelle3","sacha3","babass3","thibault3","jim3"].forEach((k,i)=>{if(e>12+i*11)CARTES.dessine(CARTES.DE[k],48+i*40.5,25,.52,i*30)});if(e>70)CARTES.coinsOr(38,6,220,92);
+   for(let i=0;i<5;i++)o.coup(12+i*11,()=>hit(.06,3500+i*300,.4));o.coup(70,()=>{[523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.4,"square",.08),i*80))});
+   if(e>70&&e<84){c.save();c.globalAlpha=1-(e-70)/14;R_("#fcfcd8",0,0,296,104);c.restore()}}},
  {k:"claude-pli",du:20270101,au:20270331,titre:"DEUX NOUVEAUX COMBATTANTS",lignes:["CLAUDE, UN ÉCRAN QUI A TOUJOURS UNE RÉPONSE.","PLI, UNE FEUILLE QUI NE SE LAISSE PAS PLIER.","2 HISTOIRES, 20 CARTES ET UN RAYON CHEZ JIM."],bouton:["LES ESSAYER",a=>a.combattre("claude")],
   dessin(e,o){const vu=e>78;o.coup(1,()=>{for(let i=0;i<8;i++)later(()=>kickDrum(.35+i*.05),i*150)});o.coup(78,()=>{hit(.5,1800,.7);kickDrum(1);[523,659,784,1047,1319].forEach((f,i)=>later(()=>tone(f,.5,"triangle",.14),i*90))});
    R_("#101030",0,0,148,104);R_("#3c1840",148,0,148,104);c.save();c.globalAlpha=vu?.5:.16;for(let i=0;i<12;i++){const a=i*.524+t/110;P_("#90fcd8",74,60,74+Math.cos(a)*190,60+Math.sin(a)*190,74+Math.cos(a+.24)*190,60+Math.sin(a+.24)*190)}c.restore();
@@ -2656,7 +2662,7 @@ const TEMPLE=(()=>{
   API_N={combattre(id){const i=ORDRE.indexOf(id);if(i>=0)sel=i;pick("cpu")},histoire(id){fondu(()=>{placeHeros();const i=CONTES.ORDRE.indexOf(id);if(i>=0)cur=i})},boutique:()=>laBoutique(),album(id){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ouvre("album")},menu:()=>fondu(()=>menu())};
  function valideNouv(){const q=paq.n;if(t-paq.t0<30)return;S.nouvelles={...(objet(S.nouvelles)?S.nouvelles:{}),[q.k]:1};save();if(cur||!q.bouton){sRet();return API_N.menu()}sOk();flash=20;q.bouton[1](API_N)}
  function dessineNouv(){const q=paq.n,e=t-paq.t0;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);T("p","DU NOUVEAU !",160,6,JAUNE);T("fa",q.titre,160,18,FEU);
-  pierreB(8,39,304,112,0);R("#000",11,42,298,106);c.save();c.translate(12,43);c.beginPath();c.rect(0,0,296,104);c.clip();
+  pierreB(8,39,304,112,0);R("#000",11,42,298,106);if(q.avant)q.avant();c.save();c.translate(12,43);c.beginPath();c.rect(0,0,296,104);c.clip();
   const o={coup:(n,f)=>{if(e>=n&&!paq.faits.has(n)){paq.faits.add(n);son(f)}},perso:(id,x,y,a,d,n)=>perso(id,x,y,a,d,n?"noir":"",paq.t0)};if(q.dessin)q.dessin(e,o);else{R("#241048",0,0,296,104);c.globalAlpha=.4;for(let i=0;i<14;i++){const a=i*.449+t/90;P_("#fcd848",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.globalAlpha=1;mot("!",148,52+Math.sin(t/12)*4,70,"#fcd848")}c.restore();
   q.lignes.forEach((s,i)=>{if(e>20+i*14)T("p",s,160,156+i*11,BLANC)});
   (q.bouton?[[q.bouton[0],0,88],["PLUS TARD",1,232]]:[["CONTINUER",0,160]]).forEach(([s,i,x])=>{const on=i===cur;pierreB(x-68,193,136,24,on);T("fa",s,x,198,on?FEU:METAL);zone(x-70,188,140,34,()=>vise(i),()=>{cur=i;valideLePaquet()})})}
@@ -2769,7 +2775,7 @@ const TEMPLE=(()=>{
   Zs=[];ORDRE=[...BASE,...CACHES.filter(visible)];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;R("#000",0,0,W,cv.height);
   if(!Object.values(I).every(i=>i.complete&&i.naturalWidth))return;
   if(secoue>0){secoue--;c.translate(0,(secoue%2?1:-1)*Math.ceil(secoue/3))}
-  if(scene==="titre"){fond("titre");FETES.mur(1);torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(!DEFI.attend()&&TROCS.attend())T("d","UN POTE T'ENVOIE UNE CARTE !",160,188,BLANC);else if(!DEFI.attend()&&FETES.actif())T("fa",FETES.salut(),160,184,BLANC);if(DEFI.attend()){const s=DEFI.attend(),g=rendu("fa",propre("fa",s),BLANC).l<300;T(g?"fa":"d",s,160,g?188:191,BLANC)}zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
+  if(scene==="titre"){fond("titre");FETES.mur(1);torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(!DEFI.attend()&&TROCS.attend())T("d",TROCS.titre(),160,188,BLANC);else if(!DEFI.attend()&&FETES.actif())T("fa",FETES.salut(),160,184,BLANC);if(DEFI.attend()){const s=DEFI.attend(),g=rendu("fa",propre("fa",s),BLANC).l<300;T(g?"fa":"d",s,160,g?188:191,BLANC)}zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
   else if(scene==="menu"&&ecran==="menu"){cadre();zone(30,24,56,64,null,()=>secret("G"));zone(234,24,56,64,null,()=>secret("D"));const L=lignes();if(cur>=L.length)cur=0;const pas=L.length>10?13.4:L.length>9?14.6:L.length>8?16:L.length>7?18:L.length>6?20:22,y0=L.length>10?54:L.length>9?55:L.length>8?56:L.length>7?58:L.length>6?62:69;
    L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}if(/^DÉFI/.test(s)&&(s==="DÉFI DU JOUR"||!L.some(x=>x[0]==="DÉFI DU JOUR"))&&!JOUR.fait(JOUR.numero())){const X=160+w/2+(on?26:9),Y=y+5+(t%50<8?-1:0);R("#000",X-5,Y-5,10,11);R("#d82424",X-4,Y-4,8,9);R("#fc7c60",X-4,Y-4,8,1);R("#fcfcfc",X-1,Y-3,2,4);R("#fcfcfc",X-1,Y+2,2,2)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC);const fl=FETES.ligne()[0];if(fl){R("#000",26,191,48,17);R("#6c3820",27,192,46,15);R("#d89048",27,192,46,1);R("#381808",27,206,46,1);T("p","CARTE",50,196,JAUNE);zone(4,185,80,39,null,()=>{sOk();fl[2]()})}if(COMPTE.actif){plaque();if(!trans&&(COMPTE.du()||!surprise&&(S.combats||0)>2))COMPTE.propose()}}
   else if(scene==="menu"&&ecran==="options"){cadre();T("fa","OPTIONS",160,58,OR);
@@ -2837,22 +2843,23 @@ const TEMPLE=(()=>{
  function mesDoubles(){if(!libreA())return;page=enDouble()?0:NP();cur=11;son(()=>{hit(.14,2600,.5);sweep(500,900,.1,.08,"triangle",3000)})}
  const libreA=()=>libre()&&!CARTES.ouvert();
  function tourne(d){if(!libreA())return;const n=NP()+pagesD();page=(page+d+n)%n;if(cur>9)cur=0;son(()=>{hit(.14,2600,.5);sweep(500,900,.1,.08,"triangle",3000)})}
- function carteAlbum(i){if(!libreA())return;cur=i;const q=vuesA()[i];if(q&&CARTES.nb(q.cle))CARTES.zoom(q.cle);else sNon()}
+ function carteAlbum(i){if(!libreA())return;const deja_=cur===i;cur=i;const q=vuesA()[i];if(q&&CARTES.nb(q.cle))CARTES.zoom(q.cle);else if(q&&CARTES.connu(q.id)){if(deja_){sOk();TROCS.demande(q)}else sBouge()}else sNon()}
  function echange(){if(!libreA())return;cur=12;if(!CARTES.troc()){sNon();secoue=6}}
  function avecPote(){if(!libreA())return;cur=13;TROCS.ouvre()}
  function dessineAlbum(){
+  if(libreA()&&$("echange").hidden)CARTES.pagesDues();
   page=Math.min(page,NP()+pagesD()-1);const dbl=enDouble(),id=dbl?null:CARTES.page(page),su=dbl||CARTES.connu(id),D=CARTES.doubles(),M=CARTES.manque().length;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);
   const vues=vuesA(),ici=vues.filter(q=>CARTES.nb(q.cle)).length;
   T("fa","ALBUM DE JIM : "+CARTES.combien()+" SUR "+CARTES.TOTAL,160,2,OR);T("fa",dbl?"MES DOUBLES":su?F[id].n:"???",160,20,dbl?FEU:METAL);
-  [-1,1].forEach(d=>{for(let i=0;i<8;i++){const x=160+d*(76-i+Math.sin(t/8)*2);R("#000",x-1,26-i-1,3,i*2+3)}for(let i=0;i<8;i++)R("#fcd848",160+d*(76-i+Math.sin(t/8)*2),26-i,1,i*2+1);zone(d<0?52:200,10,68,28,null,()=>tourne(d))});T("p",dbl?pagesD()>1?(page-NP()+1)+" SUR "+pagesD():D?D+" EN TROP":"":ici+" SUR 10",268,24,BLANC);
+  [-1,1].forEach(d=>{for(let i=0;i<8;i++){const x=160+d*(76-i+Math.sin(t/8)*2);R("#000",x-1,26-i-1,3,i*2+3)}for(let i=0;i<8;i++)R("#fcd848",160+d*(76-i+Math.sin(t/8)*2),26-i,1,i*2+1);zone(d<0?52:200,10,68,28,null,()=>tourne(d))});T("p",dbl?pagesD()>1?(page-NP()+1)+" SUR "+pagesD():D?D+" EN TROP":"":ici+" SUR 10",264,24,!dbl&&CARTES.doree(id)?JAUNE:BLANC);const dor=!dbl&&CARTES.doree(id);if(dor)zone(268,8,52,28,null,()=>{if(libreA())CARTES.revoir(id)});
   if(id==="jim"&&CADEAUX.gagne("jim")){T("p","+ LA 1/1",50,24,t%60<30?JAUNE:BLANC);zone(26,14,50,22,null,()=>{if(libreA())CARTES.zoom("jimX")})}
-  R("#000",2,37,316,110);R("#6c3820",3,38,314,108);R("#48241a",4,39,312,106);
+  if(dor){CARTES.cadreOr(0,35,320,114);R("#48241a",4,39,312,106)}else{R("#000",2,37,316,110);R("#6c3820",3,38,314,108);R("#48241a",4,39,312,106)}
   vues.forEach((q,i)=>{const x=6+i%5*62,y=40+(i/5|0)*53,n=CARTES.nb(q.cle);CARTES.vignette(q,x,y,su,i*40);
    if(n>1){const s="X"+n,w=rendu("p",propre("p",s),BLANC).l+6;R("#000",x+57-w,y+3,w,12);R("#d82424",x+58-w,y+4,w-2,10);T("p",s,x+57-w/2,y+6,BLANC)}
    if(n&&CARTES.neuves.has(q.cle)&&t%40<28){R("#000",x+22,y+36,36,12);R("#fcd848",x+23,y+37,34,10);T("p","NEUVE",x+40,y+39,BLANC)}
-   if(cur===i){c.strokeStyle=t%24<12?"#fcfcfc":"#48d848";c.lineWidth=2;c.strokeRect(x,y,60,51)}zone(x-1,y-1,62,53,()=>vise(i),()=>carteAlbum(i))});
+   if(cur===i){c.strokeStyle=t%24<12?"#fcfcfc":"#48d848";c.lineWidth=2;c.strokeRect(x,y,60,51)}zone(x-1,y-1,62,53,()=>vise(i),()=>carteAlbum(i))});if(dor)CARTES.coinsOr(0,35,320,114,1);
   if(dbl&&!vues.length){T("fa","AUCUN DOUBLE",160,74,METAL);T("d","Gagne des combats, ils viendront tout seuls.",160,98,BLANC)}
-  const q=vues[Math.min(9,cur)],L=cur===13?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11||!q?["MES DOUBLES",D?"Tu as "+D+(D>1?" cartes":" carte")+" en trop, à échanger. "+(dbl?"Touche une carte pour la voir.":"Touche DOUBLES pour "+(D>1?"les":"la")+" voir."):"Les cartes que tu as en plusieurs fois seront ici."]:cur===12?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:dbl?[q.titre,F[q.id].n+", carte "+["commune","rare","brillante"][q.r]+". Tu l'as "+CARTES.nb(q.cle)+" fois, tu peux en donner "+(CARTES.nb(q.cle)-1)+"."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:["PAS ENCORE GAGNÉE",q.r===2?"Carte brillante. Elle sort environ une fois sur sept.":q.r?"Carte rare. Une fanny en donne toujours au moins une.":"Gagne un combat pour ouvrir un paquet."];
+  const q=vues[Math.min(9,cur)],L=cur===13?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11||!q?["MES DOUBLES",D?"Tu as "+D+(D>1?" cartes":" carte")+" en trop, à échanger. "+(dbl?"Touche une carte pour la voir.":"Touche DOUBLES pour "+(D>1?"les":"la")+" voir."):"Les cartes que tu as en plusieurs fois seront ici."]:cur===12?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:dbl?[q.titre,F[q.id].n+", carte "+["commune","rare","brillante"][q.r]+". Tu l'as "+CARTES.nb(q.cle)+" fois, tu peux en donner "+(CARTES.nb(q.cle)-1)+"."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:[CARTES.reste(q.id)<4?CARTES.reste(q.id)>1?"PLUS QUE "+CARTES.reste(q.id)+" CARTES AVANT LE CADEAU":"LA DERNIÈRE AVANT LE CADEAU !":"PAS ENCORE GAGNÉE",(q.r===2?"Brillante, une fois sur sept.":q.r?"Rare. Une fanny en donne une.":"Commune. Gagne un combat.")+" Touche encore pour la demander à un pote."];
   T("d",L[0],160,151,JAUNE);CARTES.plis(L[1],306).forEach((s,i)=>T("d",s,160,163+i*12,BLANC));
   const ok=D>=CARTES.TROC&&M>0;let x=7;[["RETOUR",66,()=>{cur=10;retour()}],[dbl?"L'ALBUM":"DOUBLES : "+D,84,mesDoubles],["3 CONTRE 1",78,echange],["AVEC UN POTE",78,avecPote]].forEach(([s,w,f],i)=>{const on=cur===10+i,g=rendu("fa",propre("fa",s),METAL).l<w-14,mort=i===2&&!ok;BAS.dalle(x,189,w-2,32,on||i===2&&ok&&t%40<20);{const p=rendu("d",propre("d",s),METAL).l>w-8;T(p?"p":"d",s,x+w/2-1,p?202:200,mort?SOMBRE:on||i===2?FEU:i===1&&D?JAUNE:BLANC)}zone(x,186,w,38,()=>vise(10+i),f);x+=w})}
  {let x0=null;cv.addEventListener("touchstart",e=>{x0=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
@@ -3009,10 +3016,10 @@ const TEMPLE=(()=>{
   const a=actif(),b=!a&&BAS.actif(),h=a?HB():b?BAS.H():180;if(cv.height!==h){cv.height=h;if(!a)cv.style.cursor=""}
   document.body.classList.toggle("temple",a);document.body.classList.toggle("combat",b);if(b)document.body.style.setProperty("--h",h);if(a)dessine();return a}
  const logo=new Image;logo.src=IMG.a_petit;logo.alt="MORTAL CHIFOUMI";document.querySelector("h1").replaceChildren(logo);
- return{page:page_,torche,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),paquet:()=>ecran==="paquet",heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
+ return{haut:id=>tenue(id),page:page_,torche,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),paquet:()=>ecran==="paquet",heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
 const choisir=TEMPLE.choisir,choisirLieu=TEMPLE.choisirLieu;
 function titre(){scene="titre";ui("")}
-function menu(){ouvreEux();CONTES.arrivent();integre();FETES.maj();if(DEFI.arrive())return;if(premier()&&!TROCS.attend())return premierCombat();if(COMPTE.du())surprise=1;if(!surprise&&ROUE.arrive()){surprise=1;return}gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("");if(TEMPLE.paquet()){surprise=1;return}const troc=TROCS.arrive();if(troc||!surprise){ROUE.auMenu(troc);if(CARTES.ouvert())surprise=1}}
+function menu(){ouvreEux();CONTES.arrivent();integre();FETES.maj();if(DEFI.arrive())return;if(premier()&&!TROCS.attend())return premierCombat();if(COMPTE.du())surprise=1;if(!surprise&&ROUE.arrive()){surprise=1;return}gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("");if(TEMPLE.paquet()){surprise=1;return}const troc=TROCS.arrive();if(troc||!surprise){ROUE.auMenu(troc);if(CARTES.ouvert())surprise=1}CARTES.verse();if(!troc&&!surprise&&!CARTES.ouvert()&&CARTES.pagesDues())surprise=1}
 let premierVu=0;const premier=()=>!premierVu&&!S.ko&&!S.combats&&!Object.keys(S.w||{}).length;
 function premierCombat(){premierVu=1;gen++;debut=0;passe=null;choisir("TON PREMIER COMBAT",[],a=>{S.niv=0;const L=["thibault","jim","babass","estelle"].filter(x=>x!==a);G={mode:"cpu",lieu:0,p1:a,queue:[],score:0,hp:[100,100]};match(rnd(L))},{noms:["TOI",""]})}
 function pick(mode){
@@ -3253,6 +3260,13 @@ const PHOTO=(()=>{
   if(q.code){R("#000",13,y,190,36);R("#b87840",14,y+1,188,34);R("#0c0604",16,y+3,184,30);mets("d",q.code,L/2,y+18-7.5*1,JAUNE,2);y+=43;cale("d","Menu «\u00a0Entrer un code\u00a0»",L/2,y,BLANC,204);y+=14}else y+=16;
   cale("d","baba5569g.github.io/mortal-chifoumi",L/2,y,JAUNE,204);
   return k}
+ // ----- La carte demandée à un pote, en grand -----
+ function peintDemande(q){const k=document.createElement("canvas");k.width=L*K;k.height=H*K;const g=k.getContext("2d");g.imageSmoothingEnabled=false;g.scale(K,K);
+  const R=(f,x,y,w,h)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},mets=(f,s,x,y,st,z=1)=>{const r=rendu(f,propre(f,s),st);g.drawImage(r,Math.round(x-(r.l/2+2)*z),Math.round(y-(2+r.haut)*z),r.width*z,r.height*z)},cale=(f,s,x,y,st,w,m=1)=>mets(f,s,x,y,st,Math.min(m,w/larg(f,s)));
+  g.drawImage(I.mur,0,0,L,170,0,0,L,170);g.drawImage(I.mur,0,0,L,H-170,0,170,L,H-170);for(let i=0;i<16;i++){const a=i*.3927+.1;g.globalAlpha=.3;g.fillStyle=i%2?"#fcb430":"#90480c";g.beginPath();g.moveTo(L/2,122);g.lineTo(L/2+Math.cos(a)*320,122+Math.sin(a)*320);g.lineTo(L/2+Math.cos(a+.2)*320,122+Math.sin(a+.2)*320);g.fill()}g.globalAlpha=1;
+  cale("fa",q.titre,L/2,9,FEU,204,1.35);const im=CARTES.face(q.q),x=Math.round(L/2-63),y=31,w=126,h=178.5;R("#000",x-5,y-5,w+10,h+10);R("#fcf0a0",x-4,y-4,w+8,h+8);R("#d87818",x-3,y-3,w+7,h+7);R("#fcb430",x-3,y-3,w+6,h+6);R("#000",x-1,y-1,w+2,h+2);if(im)g.drawImage(im,x,y,w,h);
+  cale("fa","TU L'AS EN DOUBLE ?",L/2,221,FEU,204);R("#000",43,239,130,24);R("#b87840",44,240,128,22);R("#0c0604",46,242,124,18);cale("d",q.code,L/2,246,JAUNE,118,1.25);
+  cale("d","baba5569g.github.io/mortal-chifoumi",L/2,270,BLANC,204);return k}
  // ----- Ce que l'appareil permet -----
  const peutEnvoyer=()=>{try{return!!(fichier&&navigator.share&&navigator.canShare&&navigator.canShare(colis()))}catch(e){return false}},
   peutCopier=()=>!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem),seule=()=>{try{return self===top&&!window.claude}catch(e){return false}};
@@ -3270,10 +3284,10 @@ const PHOTO=(()=>{
   if(!B.length&&!refus.range&&(dl||seule()))B.push(bouton("ENREGISTRER",range));
   if(peutCopier()&&!refus.copie&&(!peutEnvoyer()||refus.envoie))B.push(bouton("COPIER",copie));
   bas.replaceChildren(...B,bouton("RETOUR",ferme));dis(peutEnvoyer()&&!refus.envoie?"Choisis WhatsApp, ou une autre appli.":geste())}
- function ouvre(carte){const q=carte&&(carte.fete||carte.defi)?carte:G.photo,une=carte==="journal";if(!q||ouverte)return;const kj=une&&JOURNAL.peint(q,decorDe(q));legende=q.defi?q.mots:q.fete?q.mots+" Viens te battre : "+ADRESSE:une?"À la une : "+q.une.titre+". Viens te battre : "+ADRESSE:"";
-  const k=kj||(q.defi?peintDefi(q):q.fete?peintCarte(q):peint(q));url=k.toDataURL("image/png");const b=atob(url.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-  fichier=new File([u],"mortal-chifoumi-"+(une?"journal-":q.defi?"defi-":q.fete?"carte-"+q.fete+"-":"")+q.nom.normalize("NFD").replace(/[^a-z0-9]+/gi,"").toLowerCase()+".png",{type:"image/png"});
-  im.src=url;im.alt=une?`Journal : ${q.une.titre}. ${q.une.sous}`:q.defi?`${q.titre} Code : ${q.code}`:q.fete?`${q.titre} ${q.mot}`:`${q.nom} gagne contre ${q.nomE}`;boutons();ouverte=true;$p.hidden=false;BAS.pare($p);hit(.05,6000,.6);later(()=>hit(.07,3500,.5),90);bas.firstChild.focus({preventScroll:true});if(peutEnvoyer()&&!refus.envoie)envoie(true)}
+ function ouvre(carte){const q=carte&&(carte.fete||carte.defi||carte.demande)?carte:G.photo,une=carte==="journal";if(!q||ouverte)return;const kj=une&&JOURNAL.peint(q,decorDe(q));legende=q.defi||q.demande?q.mots:q.fete?q.mots+" Viens te battre : "+ADRESSE:une?"À la une : "+q.une.titre+". Viens te battre : "+ADRESSE:"";
+  const k=kj||(q.demande?peintDemande(q):q.defi?peintDefi(q):q.fete?peintCarte(q):peint(q));url=k.toDataURL("image/png");const b=atob(url.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  fichier=new File([u],"mortal-chifoumi-"+(une?"journal-":q.demande?"cherche-":q.defi?"defi-":q.fete?"carte-"+q.fete+"-":"")+q.nom.normalize("NFD").replace(/[^a-z0-9]+/gi,"").toLowerCase()+".png",{type:"image/png"});
+  im.src=url;im.alt=une?`Journal : ${q.une.titre}. ${q.une.sous}`:q.defi||q.demande?`${q.titre} ${q.demande?q.nom+". ":""}Code : ${q.code}`:q.fete?`${q.titre} ${q.mot}`:`${q.nom} gagne contre ${q.nomE}`;boutons();ouverte=true;$p.hidden=false;BAS.pare($p);hit(.05,6000,.6);later(()=>hit(.07,3500,.5),90);bas.firstChild.focus({preventScroll:true});if(peutEnvoyer()&&!refus.envoie)envoie(true)}
  function ferme(){ouverte=false;$p.hidden=true;im.removeAttribute("src");const f=suite;suite=null;f&&f()}
  // Clavier : le jeu, dessous, ne doit rien recevoir
  addEventListener("keydown",e=>{if(!ouverte)return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();ferme()}},true);
@@ -3611,8 +3625,51 @@ const CARTES=(()=>{
  const manque=()=>TOUTES.filter(q=>visible(q.id)&&!nb(q.cle)),neuves=new Set,CHANCES=[55,30,15];
  const tire=(L,P)=>{const n=[0,1,2].map(r=>L.some(q=>q.r===r)?P[r]:0);let u=Math.random()*(n[0]+n[1]+n[2]),r=0;while(r<2&&(u>=n[r]||!n[r])){u-=n[r];r++}while(!n[r])r--;return rnd(L.filter(q=>q.r===r))};
  function range(q){reprise();const avant=nb(q.cle);S.cartes={...(objet(S.cartes)?S.cartes:{}),[q.cle]:avant?compte("parties",q.cle)+avant+1:1};neuves.add(q.cle);save();
-  if(!avant&&ALBUM.find(x=>x[0]===q.id)[1].every((_,k)=>nb(q.id+k)))annonce("PAGE COMPLÈTE : "+F[q.id].n,combien()+" CARTES SUR "+TOTAL_(),"carte");
+  verse();
   if(!avant&&complet()){annonce("ALBUM TERMINÉ !",S.collector?"LES "+TOTAL_()+" CARTES !":"TENUE "+TENUES.collector.n);S.collector=1;save()}return{q,neuve:!avant,n:avant+1}}
+ // ----- Cadeau d'une page finie : 50 cailloux tout de suite, puis la page dorée et la phrase du combattant -----
+ // S.pages[id] = 1 : cailloux donnés, page pas encore montrée ; 2 : montrée. Ne fait que monter (voir fusion()). Les pages finies avant cette nouveauté sont payées au premier menu.
+ // Nouveau combattant : ajouter sa phrase ici.
+ const PRIME=50,METAL_=ST(["#fcfcfc","#e4e4f0","#c0c0d4","#9c9cb4","#7c7c98"],"#000","#040408"),MERCI_={
+  estelle:"Dix cartes de moi. Range-les loin des crapauds, ils signent n'importe quoi.",
+  sacha:"Toute ma page ! Ma pieuvre est devenue violette. Ça veut dire bravo.",
+  babass:"Dix cartes, dix buts. Et cette fois, la manette n'y est pour rien.",
+  thibault:"La page est pleine et mon verre est vide. Il faut équilibrer.",
+  jim:"Tu as fini MA page ? J'ai quelque chose dans l'œil. Une pochette, sûrement.",
+  ombre:"Dix cartes. Et pas une seule où on me voit vraiment.",
+  noel:"Page terminée ! Je te passe sur la liste des sages. Au crayon.",
+  pieuvre:"Dix cartes, huit bras. Tiens-moi les deux dernières.",
+  arbitre:"Page complète. Je n'ai rien vu, mais je valide.",
+  aurelie:"Et... coupez ! Dix cartes, une seule prise. On la garde.",
+  claude:"Dix cartes. J'ai recompté sur mes doigts : douze. Bravo quand même !",
+  pli:"Une page entière, et pas un seul pli. Je le prends presque mal."};
+ const lesPages=()=>objet(S.pages)?S.pages:{},faite=id=>[...Array(10).keys()].every(k=>nb(id+k)),reste=id=>[...Array(10).keys()].filter(k=>!nb(id+k)).length,
+  aVoir=()=>ALBUM.map(x=>x[0]).filter(id=>lesPages()[id]===1&&(EUX||!RIVE.includes(id)));
+ function verse(){const L=ALBUM.map(x=>x[0]).filter(id=>!lesPages()[id]&&(EUX||!RIVE.includes(id))&&faite(id));if(!L.length)return;BOUTIQUE.offre(null,PRIME*L.length);S.pages={...lesPages(),...Object.fromEntries(L.map(id=>[id,1]))};save()}
+ // Montre les pages gagnées pas encore vues ; renvoie false s'il n'y en a pas
+ function pagesDues(suite){verse();const L=aVoir();if(!L.length)return false;S.pages={...lesPages(),...Object.fromEntries(L.map(id=>[id,2]))};save();pageDoree(L,suite);return true}
+ function pageDoree(L,suite,revoir){O={phase:"page",e:0,L,suite,revoir};son(()=>{hit(.14,2600,.5);sweep(300,900,.25,.1,"triangle",3000)})}
+ const coinOr=(x,y,a,b)=>{R("#000",x-(a<0?13:0),y-(b<0?13:0),14,14);R("#fcfcd8",x-(a<0?12:-1),y-(b<0?12:-1),12,12);R("#fcb430",x-(a<0?11:-2),y-(b<0?11:-2),11,11);R("#903c0c",x-(a<0?8:-4),y-(b<0?8:-4),6,6);R("#fcd848",x-(a<0?7:-5),y-(b<0?7:-5),4,4)};
+ // Le cadre doré, avec un reflet qui passe
+ function cadreOr(x,y,w,h){R("#000",x,y,w,h);R("#fcf0a0",x+1,y+1,w-2,h-2);R("#d87818",x+2,y+2,w-3,h-3);R("#fcb430",x+2,y+2,w-4,h-4);
+  const u=(t*2.2)%(w+260)-20;c.save();c.beginPath();c.rect(x+1,y+1,w-2,h-2);c.clip();P_("#fcfcfc",x+u,y,x+u+16,y,x+u+16-h*.4,y+h,x+u-h*.4,y+h);P_("#fcfcd8",x+u+22,y,x+u+27,y,x+u+27-h*.4,y+h,x+u+22-h*.4,y+h);c.restore();R("#90480c",x+4,y+4,w-8,h-8);R("#000",x+5,y+5,w-10,h-10)}
+ const coinsOr=(x,y,w,h,petit)=>{if(petit){for(const X of[x,x+w-9])for(const Y of[y,y+h-9]){R("#000",X,Y,9,9);R("#fcfcd8",X+1,Y+1,7,7);R("#d87818",X+2,Y+2,6,6);R("#fcd848",X+3,Y+3,3,3)}return}coinOr(x-2,y-2,1,1);coinOr(x+w+1,y-2,-1,1);coinOr(x-2,y+h+1,1,-1);coinOr(x+w+1,y+h+1,-1,-1)};
+ function dessinePage(){const e=O.e,HH=cv.height,y0=Math.round((HH-224)/2),L=O.L,seul=L.length===1,DE_=seul?64:20+L.length*5;
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;c.fillStyle="#100618";c.fillRect(0,0,320,HH);
+  const or=e>=DE_;c.globalAlpha=or?.42:.16;for(let i=0;i<16;i++){const a=i*.3927+t/170;P_(i%2?"#fcb430":"#90480c",160,HH/2,160+Math.cos(a)*420,HH/2+Math.sin(a)*420,160+Math.cos(a+.2)*420,HH/2+Math.sin(a+.2)*420)}c.globalAlpha=1;
+  c.translate(0,y0);T("fa",seul?"PAGE TERMINÉE !":L.length+" PAGES TERMINÉES !",160,7,FEU);
+  if(seul){const id=L[0],x=116,y=27,w=198,h=118;c.fillStyle="#0008";c.beginPath();c.ellipse(56,146,30,5,0,0,7);c.fill();pose(id,or?"victoire":"garde",or?Math.floor((e-DE_)/6):0,56,146,id==="pieuvre"?.66:.8,1,TEMPLE.haut(id));
+   if(or){cadreOr(x,y,w,h);coinsOr(x,y,w,h)}else{R("#000",x,y,w,h);R("#6c3820",x+1,y+1,w-2,h-2)}R("#48241a",x+6,y+6,w-12,h-12);
+   for(let i=0;i<10;i++){const d=e-8-i*5;if(d<0)continue;const z=.5+Math.max(0,6-d)*.05,X=x+10+i%5*36+17,Y=y+7+(i/5|0)*52+25;dessine(DE[id+i],X-W*z/2,Y-H*z/2,z*.96,i*20);if(pile(d,0)&&!O.revoir)son(()=>hit(.05,3500+i*250,.35))}
+   if(or){T("fa",F[id].n,56,27,METAL_);const M=plis("« "+MERCI_[id]+" »",304);M.forEach((s,i)=>T("d",s,160,(M.length>1?153:160)+i*13,JAUNE))}}
+  else{const n=L.length,co=n>8?6:n>4?4:Math.min(n,4),li=Math.ceil(n/co);cadreOr(8,28,304,116);R("#48241a",14,34,292,104);coinsOr(8,28,304,116);
+   L.forEach((id,i)=>{if(e<12+i*5)return;const l=i/co|0,dans=Math.min(co,n-l*co),X=160+(i%co-(dans-1)/2)*(280/co),Y=li>1?82+l*53:130,s=(li>1?.35:.76)*(id==="pieuvre"?.8:1);c.fillStyle="#0008";c.beginPath();c.ellipse(X,Y,s*26,3,0,0,7);c.fill();pose(id,"victoire",Math.floor((e-12-i*5)/6),X,Y,s,1,TEMPLE.haut(id));if(pile(e,12+i*5))son(()=>hit(.05,3500+i*200,.35))});
+   if(or)plis("Jim : « Des pages finies, et tu ne disais rien ? Tiens. Et recompte devant moi. »",304).forEach((s,i)=>T("d",s,160,153+i*13,JAUNE))}
+  if(pile(e,DE_)&&!O.revoir)fete(2);
+  if(or){if(!O.revoir){const d=e-DE_,k=Math.min(1,d/40),n=Math.round(PRIME*L.length*k),s=n+" CAILLOUX POUR TOI",l=rendu("fa",propre("fa",s),FEU).l;T("fa",s,160,184,FEU);GRAND.petitCaillou(160-l/2-20,200,.9);GRAND.petitCaillou(160+l/2+20,200,.9);
+     for(let i=0;i<22;i++){const g=d-i*1.5;if(g>0&&g<70)caillouR(20+i*47%284,-y0-10+g*g*.09+g*1.5,3+i%3,g/9+i)}}else T("p","PAGE DORÉE",160,190,GRIS);
+   if(e<DE_+10){c.fillStyle=`rgba(255,248,200,${.8-(e-DE_)*.08})`;c.fillRect(0,-y0,320,HH)}}
+  c.restore();if(e>DE_+40&&t%60<44)T("p","TOUCHE POUR CONTINUER",160,HH-y0-13,GRIS)}
  // Appelé par end() quand un joueur gagne. La carte est rangée tout de suite ; l'ouvrir n'est que le spectacle. Un double est retiré une fois au sort : à cent cartes, l'album reste finissable.
  function gagne(){if(G.win&&!aDeux())return null;const L=TOUTES.filter(q=>visible(q.id)),P=FANNIE()?[0,75,25]:CHANCES;let q=tire(L,P);if(nb(q.cle))q=tire(L,P);return range(q)}
  // Une carte offerte (roue de Jim) : P = chances par rareté, ou 0 pour les chances habituelles. On cherche d'abord une carte qui manque.
@@ -3660,7 +3717,8 @@ const CARTES=(()=>{
  const DEB=84;
  function touche(){if(!O)return;if(O.phase==="paquet"){if(O.e<16)return;O.phase="ouvre";O.e=0;son(()=>{hit(.35,5200,.8);sweep(900,2600,.25,.1,"sawtooth",5000)});return}
   if(O.phase==="ouvre"&&O.e<DEB+12){if(O.e>16&&O.e<56)O.e=56;return}if(O.phase==="zoom"&&O.e<8)return;
-  const f=O.suite;O=null;son(()=>hit(.06,3000,.4));f&&f()}
+  if(O.phase==="page"&&O.e<(O.L.length===1?90:40+O.L.length*5)){O.e=Math.max(O.e,O.L.length===1?63:19+O.L.length*5);return}
+  const f=O.suite,p=O.phase!=="page";O=null;son(()=>hit(.06,3000,.4));if(p&&pagesDues(f))return;f&&f()}
  function fete(r){son(()=>{hit(.25,1800,.6);kickDrum(.6);const L=[[523,784],[523,659,784,1047],[523,659,784,1047,1319,1568,2093]][r];L.forEach((f,i)=>setTimeout(()=>{if(!mute){BUS=SFX;tone(f,r===2?.4:.22,"square",.08);tone(f/2,.3,"triangle",.12)}},i*(r===2?70:85)))})}
  function textes(q,x,y,w,haut){const L=[];const ajoute=(s,st,f="d",dy=14)=>L.push([s,st,f,dy]);
   if(O.phase==="ouvre"){ajoute(O.neuve?"NOUVELLE !":"EN DOUBLE",O.neuve?FEU:GRIS,"fa",20)}
@@ -3670,7 +3728,7 @@ const CARTES=(()=>{
   if(O.phase==="ouvre")plis("Jim : « "+O.dit+" »",w).forEach((s,i)=>{if(!i)L[L.length-1][3]=19;ajoute(s,JAUNE)});else if(O.n>1)L[L.length-1][3]=19,ajoute("TU L'AS "+O.n+" FOIS",GRIS,"p");
   const h=L.reduce((s,l)=>s+l[3],0);let Y=haut?y:y-h/2;for(const[s,st,f,dy]of L){T(f,s,x,Y,st);Y+=dy}}
  function image_(){
-  if(!O)return;O.e++;const q=O.q,HH=cv.height,e=O.e,grand=HH>320,fx=grand?88:8,fy=grand?14:Math.round((HH-204)/2),cx=160,cy=HH/2,ph=O.phase,fin=ph==="zoom"||e>=DEB;
+  if(!O)return;O.e++;if(O.phase==="page")return dessinePage();const q=O.q,HH=cv.height,e=O.e,grand=HH>320,fx=grand?88:8,fy=grand?14:Math.round((HH-204)/2),cx=160,cy=HH/2,ph=O.phase,fin=ph==="zoom"||e>=DEB;
   if(!face(q)){if(e>300){const f=O.suite;O=null;f&&f()}return}
   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;c.fillStyle=ph==="paquet"?`rgba(4,2,12,${Math.min(.88,e/14)})`:"rgba(4,2,12,.92)";c.fillRect(0,0,320,HH);
   const mx=fx+72,my=fy+102;
@@ -3690,7 +3748,7 @@ const CARTES=(()=>{
  // Tant qu'une carte est à l'écran, le jeu dessous ne reçoit rien
  addEventListener("click",e=>{if(!O||e.target!==cv)return;e.stopImmediatePropagation();touche()},true);
  addEventListener("keydown",e=>{if(!O||e.ctrlKey||e.metaKey||e.altKey)return;e.stopImmediatePropagation();if(["Enter"," ","Escape","Backspace"].includes(e.key)){e.preventDefault();if(!e.repeat)touche()}},true);
- return{UNIQUE,ALBUM,TOUTES,DE,NP,get TOTAL(){return TOTAL_()},TROC,face,vignette,aDonner,donne,recoit,nb,combien,doubles,manque,complet,neuves,gagne,offre,troc,ouvre,zoom,dessine,vide,image:image_,ouvert:()=>!!O,plis,
+ return{verse,pagesDues,revoir:id=>pageDoree([id],null,1),doree:id=>!!lesPages()[id],reste,cadreOr,coinsOr,MERCI:MERCI_,UNIQUE,ALBUM,TOUTES,DE,NP,get TOTAL(){return TOTAL_()},TROC,face,vignette,aDonner,donne,recoit,nb,combien,doubles,manque,complet,neuves,gagne,offre,troc,ouvre,zoom,dessine,vide,image:image_,ouvert:()=>!!O,plis,
   page:i=>ALBUM[i][0],connu:id=>visible(id),habits:()=>S.collector?["!collector"]:[],
   // Une scène qui s'enchaîne toute seule attend que la carte soit refermée
   apres(f){const g=gen;if(!O)return f();const s=O.suite;O.suite=()=>{s&&s();if(g===gen)f()}}}})();
@@ -3704,7 +3762,9 @@ const TROCS=(()=>{
  const melange=(...v)=>{let h=2166136261;for(const x of v){h^=x;h=Math.imul(h,16777619)>>>0;h^=h>>>13}return(h^h>>>15)&32767},signes=(v,n)=>Array.from({length:n},(_,i)=>AL[v>>5*(n-1-i)&31]).join(""),valeur=s=>[...s].reduce((v,x)=>v*32+AL.indexOf(x),0);
  const ecrit=(rang,h)=>signes(rang^melange(h,77)&1023,2)+signes(h,3)+signes(melange(rang,h,1993),3);
  const propre=s=>String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1"),joli=x=>x.slice(0,4)+"-"+x.slice(4);
- function lit(x){if(x.length!==8||[...x].some(k=>!AL.includes(k)))return null;const h=valeur(x.slice(2,5)),rang=valeur(x.slice(0,2))^melange(h,77)&1023;return valeur(x.slice(5))===melange(rang,h,1993)?{rang,q:CARTES.TOUTES[rang]}:null}
+ // Une demande (« il me manque cette carte ») a le même code de 8 signes : rang de la carte + 512. Il y a donc place pour 512 cartes.
+ const DEM=512;
+ function lit(x){if(x.length!==8||[...x].some(k=>!AL.includes(k)))return null;const h=valeur(x.slice(2,5)),rang=valeur(x.slice(0,2))^melange(h,77)&1023;return valeur(x.slice(5))===melange(rang,h,1993)?rang>=DEM?{rang,q:CARTES.TOUTES[rang-DEM],demande:1}:{rang,q:CARTES.TOUTES[rang]}:null}
  // Code court d'un défi, 8 signes aussi : 5 = contenu (coups, spécial, score, combattant) et 3 = contrôle. Le prénom n'y tient pas, il est seulement dans le lien.
  // Le combattant est son rang dans CARTES.ALBUM : ne jamais changer cet ordre, ajouter à la fin (33 au plus).
  const masque=k=>melange(k,5)<<10^melange(k,9);
@@ -3714,12 +3774,13 @@ const TROCS=(()=>{
   let n=v/33|0;const q=CARTES.ALBUM[v%33],s=n%17;n=n/17|0;const sp=n%9-1;n=n/9|0;if(n>=6561)return null;const c=[];for(let i=0;i<8;i++){c.unshift(n%3);n=n/3|0}
   return{id:q&&F[q[0]]?q[0]:"",c,sp,nom:"",score:s?[s-1>>2,s-1&3]:null}}
  const carte=k=>objet(S[k])?S[k]:{},nomDe=q=>F[q.id].n;
- function refuse(x){const r=lit(x);return!r?"Ce code ne marche pas. Vérifie les 8 signes avec ton pote.":!r.q?"Cette carte est plus récente que ton jeu. Mets-le à jour, puis réessaie.":carte("envois")[x]?"C'est toi qui as envoyé cette carte. Elle est pour ton pote.":carte("recus")[x]?"Cette carte est déjà dans ton album. Un code ne sert qu'une fois.":""}
+ function refuse(x){const r=lit(x);return!r?"Ce code ne marche pas. Vérifie les 8 signes avec ton pote.":!r.q?"Cette carte est plus récente que ton jeu. Mets-le à jour, puis réessaie.":r.demande?"":carte("envois")[x]?"C'est toi qui as envoyé cette carte. Elle est pour ton pote.":carte("recus")[x]?"Cette carte est déjà dans ton album. Un code ne sert qu'une fois.":""}
  // ----- Recevoir -----
- function prend(x){S.recus={...carte("recus"),[x]:1};const q=lit(x).q;CARTES.recoit(q,()=>TEMPLE.album(q.id,q.k))}
+ function prend(x){if(lit(x).demande)return demandee(lit(x).q);S.recus={...carte("recus"),[x]:1};const q=lit(x).q;CARTES.recoit(q,()=>TEMPLE.album(q.id,q.k))}
  function adresse(){const m=/^#carte=([\w-]+)$/.exec(location.hash);if(!m)return;const x=propre(m[1]),non=refuse(x);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   if(non)return annonce(!lit(x)?"CE LIEN EST ILLISIBLE":!lit(x).q?"METS LE JEU À JOUR":carte("envois")[x]?"C'EST TOI QUI L'AS ENVOYÉE":"CARTE DÉJÀ DANS TON ALBUM",!lit(x)?"REDEMANDE-LE À TON POTE":!lit(x).q?"CETTE CARTE EST TROP RÉCENTE":carte("envois")[x]?"CETTE CARTE EST POUR TON POTE":"UN LIEN NE SERT QU'UNE FOIS",1);
-  recue=x;const suite=()=>{if(scene==="menu"&&!CARTES.ouvert())arrive();else if(scene!=="titre")annonce("UN POTE T'ENVOIE UNE CARTE !","REVIENS AU MENU POUR L'OUVRIR",1)};if(APPLI.safari())passe_("UN POTE T'ENVOIE UNE CARTE !",joli(x),SITE+"#carte="+x,"Ouvrir ici",suite);else suite()}
+  recue=x;const suite=()=>{if(scene==="menu"&&!CARTES.ouvert())arrive();else if(scene!=="titre")annonce(titreR(),lit(x).demande?"REVIENS AU MENU POUR RÉPONDRE":"REVIENS AU MENU POUR L'OUVRIR",1)};if(APPLI.safari())passe_(titreR(),joli(x),SITE+"#carte="+x,"Ouvrir ici",suite);else suite()}
+ const titreR=()=>recue&&lit(recue).demande?"UN POTE CHERCHE UNE CARTE !":"UN POTE T'ENVOIE UNE CARTE !";
  function arrive(){if(!recue)return false;const x=recue;recue="";if(refuse(x))return false;$e.hidden=true;prend(x);return true}
  // ----- La fenêtre -----
  const el=(n,s,p={})=>Object.assign(document.createElement(n),{textContent:s},p),bouton=(s,f)=>el("button",s,{onclick:f}),ferme=()=>{$e.hidden=true};
@@ -3727,11 +3788,25 @@ const TROCS=(()=>{
  const image=q=>{const k=CARTES.face(q),i=el("img","",{alt:q.titre});if(k)i.src=k.toDataURL();return i};
  const ligne=(q,s,f)=>{const t=nomDe(q)+", "+NR[q.r]+s,b=bouton(q.titre+" : "+t,f);b.className="echange-ligne";b.peindre={k:CARTES.face(q),a:q.titre,b:t};return b};
  function ouvre(){const n=CARTES.aDonner().length,e=Object.keys(carte("envois")).length;
-  montre("ÉCHANGER AVEC UN POTE",[el("p",n?"Tu donnes une carte que tu as en double. Elle quitte ton album et arrive dans le sien.":"Tu n'as pas encore de carte en double à donner. Tu peux déjà recevoir celles de tes potes.")],[...(n?[bouton("Donner un double",liste)]:[]),bouton("Entrer un code reçu",()=>code(ouvre)),...(e?[bouton("Mes cartes envoyées",envoyees)]:[]),bouton("Retour",ferme)])}
+  montre("ÉCHANGER AVEC UN POTE",[el("p",n?"Tu donnes une carte que tu as en double. Elle quitte ton album et arrive dans le sien.":"Tu n'as pas encore de carte en double à donner. Tu peux déjà recevoir celles de tes potes.")],[...(n?[bouton("Donner un double",liste)]:[]),bouton("Entrer un code reçu",()=>code(ouvre)),...(CARTES.manque().length?[bouton("Demander une carte",manquantes)]:[]),...(e?[bouton("Mes cartes envoyées",envoyees)]:[]),bouton("Retour",ferme)])}
  function liste(){const L=CARTES.aDonner();if(!L.length)return ouvre();montre("QUELLE CARTE DONNER ?",L.map(q=>ligne(q,", tu l'as "+CARTES.nb(q.cle)+" fois",()=>confirme(q))),[bouton("Retour",ouvre)])}
  function confirme(q){montre("DONNER CETTE CARTE ?",[image(q),el("p","« "+q.titre+" », "+nomDe(q)+", "+NR[q.r]+". Un exemplaire quitte ton album dès que le lien est créé. Il t'en restera "+(CARTES.nb(q.cle)-1)+".")],[bouton("Oui, la donner",()=>donne(q)),bouton("Non",liste)])}
  function donne(q){let x,n=0;const rang=CARTES.TOUTES.indexOf(q);do x=ecrit(rang,Math.random()*32768|0);while((carte("envois")[x]||carte("recus")[x])&&++n<200);
   if(n>=200||!CARTES.donne(q))return ouvre();S.envois={...carte("envois"),[x]:{c:q.cle,d:Date.now()}};save();envoi(x)}
+ // ----- Demander une carte qui manque : une image à envoyer, et un lien qui ouvre chez le pote « Tu l'as en double ? » -----
+ function manquantes(){const L=CARTES.manque().filter(q=>q.id!=="jimX").sort((a,b)=>CARTES.reste(a.id)-CARTES.reste(b.id)||a.n-b.n).slice(0,12);if(!L.length)return ouvre();
+  montre("QUELLE CARTE DEMANDER ?",L.map(q=>ligne(q,CARTES.reste(q.id)===1?", la dernière !":", il en manque "+CARTES.reste(q.id),()=>demande(q,manquantes))),[bouton("Retour",ouvre)],"Les pages presque finies d'abord. Les autres cartes se demandent dans l'album.")}
+ function demande(q,retour=ferme,dit=""){const x=ecrit(DEM+CARTES.TOUTES.indexOf(q),melange(q.n,7,512)),nom=String(S.nom||"").trim(),page=CARTES.reste(q.id)===1;lien=SITE+"#carte="+x;
+  mots=(nom?nom+" cherche":"Je cherche")+` une carte de Mortal Chifoumi : « ${q.titre} » (${nomDe(q)}, ${NR[q.r]}). ${page?"C'est la dernière de la page ! ":""}Tu l'as en double ? Touche le lien pour la donner.\nCode : ${joli(x)}`;const m=mots,l=lien;
+  let ok=!!navigator.share&&!refus.p;try{if(ok&&navigator.canShare)ok=navigator.canShare({title:"a",text:"a",url:SITE})}catch(e){ok=false}
+  montre("DEMANDER CETTE CARTE",[image(q),el("p","« "+q.titre+" », "+nomDe(q)+", "+NR[q.r]+"."),el("p","Si ton pote l'a en double, le lien lui propose de te la donner.")],
+   [bouton("Partager l'image",()=>PHOTO.ouvre({demande:1,q,nom:q.titre,titre:"IL ME MANQUE CETTE CARTE !",code:joli(x),mots:m+"\n"+l})),
+    ok?bouton("Partager le lien",async()=>{try{await navigator.share({title:"Mortal Chifoumi",text:m,url:l});info.textContent="Demande envoyée !"}catch(e){if(e&&e.name==="AbortError")return;refus.p=1;demande(q,retour,"Le partage est refusé ici. Passe par WhatsApp ou copie le lien.")}}):el("a","WhatsApp",{target:"_blank",rel:"noopener",href:"https://wa.me/?text="+encodeURIComponent(m+"\n"+l)}),
+    bouton("Copier le lien",async()=>{try{await navigator.clipboard.writeText(m+"\n"+l);info.textContent="Demande copiée. Colle-la dans la discussion."}catch(e){info.textContent="La copie est refusée ici. Envoie l'image à la place."}}),bouton("Retour",retour)],dit)}
+ // Chez le pote qui reçoit la demande
+ function demandee(q){const n=CARTES.nb(q.cle),su=n||CARTES.connu(q.id),nom="« "+q.titre+" », "+nomDe(q)+", "+NR[q.r]+". ";
+  if(n>1)return montre("UN POTE CHERCHE CETTE CARTE",[image(q),el("p",nom+"Tu l'as "+n+" fois !"),el("p","Si tu la donnes, un exemplaire quitte ton album. Il t'en restera "+(n-1)+".")],[bouton("Oui, la donner",()=>donne(q)),bouton("Non",ferme)]);
+  montre("UN POTE CHERCHE CETTE CARTE",[...(su?[image(q)]:[]),el("p",nom+(n?"Tu l'as une seule fois, alors tu la gardes.":"Toi non plus, tu ne l'as pas.")),el("p","Quand tu l'auras en double, rouvre son lien pour la donner.")],[bouton("D'accord",ferme)])}
  function envoyees(){const E=carte("envois");montre("MES CARTES ENVOYÉES",Object.keys(E).filter(x=>objet(E[x])&&CARTES.DE[E[x].c]).sort((a,b)=>(+E[b].d||0)-(+E[a].d||0)).slice(0,20).map(x=>ligne(CARTES.DE[E[x].c],", code "+joli(x),()=>envoi(x))),[bouton("Retour",ouvre)],"Touche une carte pour revoir son lien ou son code.")}
  function envoi(x,dit=""){const q=CARTES.DE[carte("envois")[x].c],nom=String(S.nom||"").trim();lien=SITE+"#carte="+x;
   mots=(nom?nom+" t'envoie":"Je t'envoie")+` une carte de Mortal Chifoumi : « ${q.titre} » (${nomDe(q)}, ${NR[q.r]}) ! Le lien ne marche qu'une fois.\nCode : ${joli(x)}`;
@@ -3764,7 +3839,7 @@ const TROCS=(()=>{
  const bip=()=>{if(ac&&!mute){BUS=SFX;tone(150,.15,"square",.08)}};
  addEventListener("keydown",e=>{if($e.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")ferme()},true);
  addEventListener("hashchange",adresse);
- return{ouvre,code,passe:passe_,codeDefi,litDefi,adresse,arrive,resultat,lit,ecrit,attend:()=>!!recue}})();
+ return{demande,titre:titreR,ouvre,code,passe:passe_,codeDefi,litDefi,adresse,arrive,resultat,lit,ecrit,attend:()=>!!recue}})();
 // ---------- Défi du jour : le même pour tout le monde, choisi par la date, sans serveur ----------
 // REGLES et RIVAUX passent tous une fois avant de revenir. Changer ces listes change les défis à venir : tous les potes doivent alors avoir la même version.
 // Sauvegarde : S.jourok[jour] = essais au moment de la réussite, S.jouressais[jour] = essais faits, S.jourmot = dernier résultat à envoyer. Jour = nombre de jours depuis 1970, à l'heure du téléphone.
