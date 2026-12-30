@@ -170,7 +170,7 @@ addEventListener("storage",e=>{if(e.key===CLE&&e.newValue)recoit(lireCle(CLE))})
 // Écarte ce qu'une mise à jour aurait rendu inutilisable (combattant ou tenue retirés), sans toucher au reste.
 function verifie(){const ok=id=>!!F[id];
  if(S.hist&&!(ok(S.hist.id)&&PARCOURS[S.hist.id]&&S.hist.k>=0&&S.hist.k<=5))S.hist=null;
- for(const id in S.col){const v=S.col[id];if(!(PAL[v]||typeof v==="string"&&v[0]==="!"&&TENUES[v.slice(1)]))delete S.col[id]}
+ for(const id in S.col){const v=S.col[id];if(v!==null&&!(PAL[v]||typeof v==="string"&&v[0]==="!"&&TENUES[v.slice(1)]))delete S.col[id]}
  const q=S.cours;if(q){if(q.tour&&!(ok(q.tour.p1)&&Array.isArray(q.tour.reste)&&q.tour.reste.length&&q.tour.reste.every(ok)))q.tour=null;if(q.surv&&!(ok(q.surv.p1)&&q.surv.hp>0&&(!q.surv.p2||ok(q.surv.p2))))q.surv=null}
  if(S.amis&&(!Array.isArray(S.amis.j)||S.amis.arbre&&!S.amis.arbre.flat().every(m=>[m.a,m.b].every(p=>!p||ok(p.id)))))delete S.amis;
  bilan(true);if(faits()>=SEUIL&&!visible("arbitre"))S.caches={...S.caches,arbitre:1}}
@@ -662,10 +662,12 @@ const PUBLIC=(()=>{
   if(k==="hue"&&e<150&&!CAM){c.globalAlpha=e>130?(150-e)/20:1;[[62,0],[160,16],[262,8]].forEach(([x,d],i)=>{if(e>d)mot("HOUUU",x+Math.sin(e/5+i)*2,152-Math.min(12,(e-d)/2),13,"#a4e048")})}
   c.restore()}
  return{TH,bouge,dessine,jette,manche,reagit,panneau,get lev(){return Math.round(lev)}}})();
-let last=0;
-function draw(ts){
- if(ts-last<15)return requestAnimationFrame(draw);const dt=temps(Math.min(100,ts-last||16));last=ts||0;
- t++;if(TEMPLE.image()){CARTES.image();dessineBravo();return requestAnimationFrame(draw)}const d0=t-(G.imp||-99),q=d0>=0&&d0<14?14-d0:0;
+// Le jeu compte en images (t), 60 par seconde. Selon l'écran (30 images en économie d'énergie, 90 ou 144 sur d'autres téléphones), on en saute ou on en rattrape.
+// dT = images avancées cette fois ; pile(e,n) : vrai une seule fois, quand le compteur e passe par n.
+let last=0,du=0,dT=1;const PAS_=1000/60,pile=(e,n)=>e>=n&&e-dT<n;
+function draw(ts){ts=ts||0;
+ if(ts<du-2)return requestAnimationFrame(draw);if(ts-du>100)du=ts;dT=1;du+=PAS_;while(ts>=du-2){dT++;du+=PAS_}const dt=temps(Math.min(100,ts-last||16));last=ts||0;
+ t+=dT;if(TEMPLE.image()){CARTES.image();dessineBravo();return requestAnimationFrame(draw)}const d0=t-(G.imp||-99),q=d0>=0&&d0<14?14-d0:0;
  const sx=(Math.random()-.5)*q|0,sy=(Math.random()-.5)*q|0;PUBLIC.bouge();camera(sx,sy);
  const a=A[arena],box=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  arene(arena,arena===8&&scene==="fatal"&&G.f&&G.f.f===DECO[8]?-1:d0);
@@ -1165,7 +1167,7 @@ function fatality(qui,n,vol){const f=n==="fete"?FETES.fatal():FAT[qui][n];if(n!=
  e.x=Math.max(90,Math.min(230,e.x));const x=e.x,s=w.dir;
  G.f={f,vol,qui,o:{x,s,w,e,X:u=>x+s*u,ide,enfant:ide==="sacha"||ide==="pieuvre",nw:nm(G.win).toUpperCase(),ne:nm(1-G.win).toUpperCase()}};
  ui(vol?`${nm(G.win)} pique « ${f.n} » à ${nm(1-G.win)} !\n${nm(G.win)} : « ${rnd(F[idw].vol||["Merci pour l'idée."])} »`:f.n+" !");f.go(G.f.o);later(end,f.ms)}
-const auRevoir=()=>{const q=G.f,k=F[q.qui].col;if(G.gagne)text(G.gagne,175,18,"#fcb400");else{text((q.vol?"PIQUÉE : ":"")+(q.o.titre||q.f.n.toUpperCase()),176,q.o.titre?17:15,k)}};
+const auRevoir=()=>{const q=G.f,k=F[q.qui].col;if(G.gagne)text(G.gagne,175-(BAS.couvre?BAS.couvre+2:0),18,"#fcb400");else{text((q.vol?"PIQUÉE : ":"")+(q.o.titre||q.f.n.toUpperCase()),176,q.o.titre?17:15,k)}};
 function end(){
  if(G.mode==="defi")G.perdu=DEFI.points();
  const id=G.win?G.p2:G.p1;if(!G.win||aDeux()){S.ko++;S.w[id]=(S.w[id]||0)+1}
@@ -1502,7 +1504,7 @@ const RANG=[["jim",40,1],["babass",95,1],["estelle",160,1],["thibault",225,-1],[
 function dessineHist(){const h=G.h;if(!h)return;const e=t-h.t0,p=G.p1;c.save();
  if(h.v==="prologue"){
   if(h.i===0){salon(true,RANG);if(e%90<60)bulle(["Pierre !","Feuille !","Ciseaux !"][(e/90|0)%3],[80,238,134][(e/90|0)%3],50)}
-  else if(h.i===1){const n=e>46;salon(!n&&!(e%14<4&&e>14),RANG);if(n){noirci(.88);yeux(160,64,2.2);if(e>90)bulle("Bouh.",160,100)}if(e===46){hit(.2,3000,.8);sweep(200,50,1,.3);G.imp=t}}
+  else if(h.i===1){const n=e>46;salon(!n&&!(e%14<4&&e>14),RANG);if(n){noirci(.88);yeux(160,64,2.2);if(e>90)bulle("Bouh.",160,100)}if(pile(e,46)){hit(.2,3000,.8);sweep(200,50,1,.3);G.imp=t}}
   else if(h.i===2){fondu("#04020e","#0c0c24","#181848");etoile(30,70);ville(0);for(let i=0;i<5;i++){const q=Math.min(1,Math.max(0,(e-i*12)/40)),X=36+i*62;ampoule(160+(X-160)*q,50+Math.sin(t/16+i)*3+(1-q)*20,8,true)}yeux(160,24,1.6)}
   else{fondu("#04020e","#181848","#0c0c24");etoile(30,120);R_("#0c0c18",0,150,320,30);c.save();c.globalAlpha=.16;P_("#fcfcb4",160,-30,70,176,250,176);c.restore();sprite(c,p,160,172,e>50?"victoire":"garde",e>50?pose3(p):pas(p,"garde"),1,false,1.1)}}
  else if(h.v==="parle"){noirci(.12);const chic=(S.w[p]||0)>=3;[1-h.w,h.w].forEach((i,rg)=>{const id=i?G.p2:p,x=i?242:78,on=rg===1;if(on)noirci(.42);sprite(c,id,x,174-(on&&e<40?Math.abs(Math.sin(e/6))*4:0),"garde",pas(id,"garde",i*300),i?-1:1,i?id===p&&!chic:chic,1.15);if(on){const y=22+(t>>4)%2*2;P_("#000",x-9,y-2,x+9,y-2,x,y+9);P_("#fcd848",x-6,y,x+6,y,x,y+6)}});if(G.p2==="ombre")yeux(160,40,2);else ampoule(160,60+Math.sin(t/18)*3,11,true)}
@@ -2825,17 +2827,17 @@ const TEMPLE=(()=>{
  const libre=()=>!trans&&!reveil&&!(sc&&sc.fini);
  function vise(i){if(i!==cur&&libre()){cur=i;sBouge()}}
  function viseP(i){if(i!==sel&&libre()){sel=i;selT=t;sBouge()}}
- function habille(){const id=ORDRE[sel];if(!libre()||refus(id))return sNon();const L=[undefined,...PAL.keys(),...habits()],n=L[(L.indexOf(S.col[id])+1)%L.length];if(n===undefined)delete S.col[id];else S.col[id]=n;save();sBouge()}
+ function habille(){const id=ORDRE[sel];if(!libre()||refus(id))return sNon();const L=[undefined,...PAL.keys(),...habits()],n=L[(L.indexOf(S.col[id]??undefined)+1)%L.length];S.col[id]=n??null;save();sBouge()}
  // ----- S'équiper en choisissant son combattant. Chaque combattant garde ses réglages, et trois looks complets (S.looks) -----
  // S.looks[id] = {n: look porté, L: [trois photos des réglages]}. Le look porté se lit dans S.col, S.porte et S.nu ; sa photo est prise quand on en change.
  let eqL=0,vuDernier=0;const joueurEq=()=>sc&&!sc.j;
  const rayonsEq=()=>{const id=ORDRE[sel],B=BOUTIQUE,L=[["TENUE","tenue"]];if(id!=="noel")L.push(["TÊTE","tete"]);if(joueurEq())L.push(["COUP GAGNANT","effet"],["ENTRÉE","entree"],["TITRE","titre"]);if(joueurEq()&&B.a("inutile"))L.push(["LE CAILLOU","inutile"]);return L};
  const tenuesEq=()=>[undefined,...PAL.keys(),...habits()],nomTenue=v=>v===undefined?"D'ORIGINE":typeof v==="string"&&v[0]==="!"?TENUES[v.slice(1)].n:"COULEUR "+(+v+1);
  const choixEq=r=>r==="tenue"?tenuesEq():r==="inutile"?["","inutile"]:["",...(r==="tete"&&FETES.chapeau(ORDRE[sel])?["fete"]:[]),...BOUTIQUE.liste(r).filter(BOUTIQUE.a)];
- const misEq=(r,id=ORDRE[sel])=>{if(r==="tenue")return S.col[id];const k=BOUTIQUE.liste(r==="inutile"?"bazar":r).find(k=>(r!=="inutile"||k===r)&&BOUTIQUE.porte(k,id));return k||(r==="tete"&&FETES.chapeau(id)&&!FETES.nu(id)?"fete":"")};
+ const misEq=(r,id=ORDRE[sel])=>{if(r==="tenue")return S.col[id]??undefined;const k=BOUTIQUE.liste(r==="inutile"?"bazar":r).find(k=>(r!=="inutile"||k===r)&&BOUTIQUE.porte(k,id));return k||(r==="tete"&&FETES.chapeau(id)&&!FETES.nu(id)?"fete":"")};
  const looks=id=>{const q=objet(S.looks)&&S.looks[id];return objet(q)&&Array.isArray(q.L)&&q.n>=0&&q.n<3?q:{n:0,L:[]}},DUREE=["effet","entree","titre"];
  function changeLook(id,n){const q=looks(id),L=[0,1,2].map(i=>objet(q.L[i])?q.L[i]:null),P=objet(S.porte)?S.porte:{},x={col:S.col[id]??null,tete:P["t_"+id]||"",nu:S.nu&&S.nu[id]?1:0};for(const r of DUREE)x[r]=P[r+"_"+id]??P[r]??"";L[q.n]=x;const y=L[n]||{};
-  S.looks={...(objet(S.looks)?S.looks:{}),[id]:{n,L}};const v=y.col??undefined;if(v===undefined||!tenuesEq().includes(v))delete S.col[id];else S.col[id]=v;
+  S.looks={...(objet(S.looks)?S.looks:{}),[id]:{n,L}};const v=y.col??undefined;S.col[id]=v===undefined||!tenuesEq().includes(v)?null:v;
   S.porte={...P,["t_"+id]:y.tete||""};for(const r of DUREE)S.porte[r+"_"+id]=y[r]||"";S.nu={...S.nu,[id]:y.nu?1:0};save()}
  const lookSuivant=(d=1)=>{const id=ORDRE[sel];if(!libre()||refus(id))return sNon();changeLook(id,(looks(id).n+d)%3);selT=t;sBouge()};
  const reprendsDernier=()=>{if(vuDernier)return;vuDernier=1;const L=[...BASE,...CACHES.filter(visible)],i=L.indexOf(S.dernier);if(i>=0&&!verrou(S.dernier)){ORDRE=L;sel=i}};
@@ -2847,7 +2849,7 @@ const TEMPLE=(()=>{
  const parPage=r=>r==="titre"?6:8,ventesEq=r=>r==="tenue"||r==="inutile"?[]:BOUTIQUE.liste(r).filter(k=>!BOUTIQUE.a(k)),toutEq=r=>[...choixEq(r),...ventesEq(r)];
  const pageDe=r=>{eqP=Math.max(0,Math.floor(toutEq(r).indexOf(misEq(r))/parPage(r)))};
  function rayonEq(i){eqL=i;eqV="";eqT=t;pageDe(rayonsEq()[i][1])}
- function poseEq(r,n){const id=ORDRE[sel],a=misEq(r);if(n===a)return;if(r==="tenue"){if(n===undefined)delete S.col[id];else S.col[id]=n;return}
+ function poseEq(r,n){const id=ORDRE[sel],a=misEq(r);if(n===a)return;if(r==="tenue"){S.col[id]=n??null;return}
   if(a&&a!=="fete")BOUTIQUE.bascule(a,id);if(n&&n!=="fete")BOUTIQUE.bascule(n,id);if(r==="tete"&&FETES.chapeau(id))S.nu={...S.nu,[id]:n==="fete"?0:1}}
  function changeEq(i,d){const r=rayonsEq()[i][1],L=choixEq(r);if(L.length<2)return sNon();eqV="";eqT=t;poseEq(r,L[(L.indexOf(misEq(r))+d+L.length)%L.length]);pageDe(r);save();sBouge()}
  function toucheEq(r,k){eqT=t;if(r!=="tenue"&&r!=="inutile"&&k&&k!=="fete"&&!BOUTIQUE.a(k)){eqV=k;return sNon()}eqV="";poseEq(r,k);save();sBouge()}
@@ -2934,7 +2936,7 @@ const TEMPLE=(()=>{
   if(ecran==="menu"&&h)return secret(h<0?"G":"D");if(ecran==="defis"){const m=DEFIS.length+2;if(v||h)vise((cur+v*2+h+m)%m);return}const n=ecran==="menu"?lignes().length:ecran==="records"?ORDRE.length+1:ecran==="niveau"?rangs().length:reglages().length;if(v)vise((cur+v+n)%n);
   if(h&&ecran==="options"){const r=reglages()[cur];if(r[1])volume(r[1],barres(r[1])+h);else if(r[2])r[3]()}}
  addEventListener("keydown",e=>{if(!actif()||scene==="titre"||e.ctrlKey||e.metaKey||e.altKey||!NOMS_TOUCHES.test(e.key))return;e.preventDefault();if(!e.repeat||/^Arrow/.test(e.key))touche(e.key)});
- const ou=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return Zs.findLast(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)};
+ const ou=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return Zs.slice().reverse().find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)};
  cv.addEventListener("pointermove",e=>{if(!actif()||e.pointerType!=="mouse")return;const z=ou(e);cv.style.cursor=z?"pointer":"default";if(z&&z.vise)z.vise()});
  cv.addEventListener("click",e=>{if(!actif())return;e.stopImmediatePropagation();const z=ou(e);if(z&&!trans)z.fn()},true);
  // Appelé à chaque image : vrai si le temple a dessiné l'écran.
@@ -3064,7 +3066,7 @@ const BAS=(()=>{
   else if(!n){const d=paroles();if(d&&(g||tient(d)))parlent(d);else{const d2=scinde();if(!d2||!parole1(d2,0)){if(d2&&d2.L.length>1&&scene==="fight"){rangees(d2,178);const N=d2.ap.flatMap(l=>coupe(l,304));dialogue(N,y0+(h-N.length*LI)/2+4)}else dialogue(L,y0+(h-L.length*LI)/2+4)}}}
   else{const d2=estCoup()?null:scinde(),pl=d2&&parole1(d2,lignes),LL=d2?pl?[]:d2.ap.flatMap(l=>coupe(l,304)):L,W=pl?pl.w:312,XC=pl?pl.x:160,max=lignes>2?(g?3:0):g?6:lignes>1?1:2,reste=LL.slice(Math.max(0,LL.length-max)),trop=LL.slice(0,Math.max(0,LL.length-max)),ind=estCoup()&&scene==="fight"&&G.indice&&msg===G.indice,yb=pl?pl.y:y0+8+reste.length*LI+(g?6:0)+(ind?g?4:3:0);
    if(d2&&!pl)rangees(d2,178-trop.length*LI);
-   if(trop.length){c.fillStyle="#000b";c.fillRect(0,177-trop.length*LI,320,trop.length*LI+3);dialogue(trop,181-trop.length*LI)}
+   BAS.couvre=trop.length?trop.length*LI+3:0;if(trop.length){c.fillStyle="#000b";c.fillRect(0,177-trop.length*LI,320,trop.length*LI+3);dialogue(trop,181-trop.length*LI)}
    if(!ind)dialogue(reste,y0+8);
    const rec=estCoup()&&JOUR.peut()&&G.js.suite.length>0,hs=spe||rec?(g?34:22):0,dispo=y0+h-yb-2-hs,hb=estCoup()?Math.min(dispo,122):Math.min(Math.floor(dispo/lignes),g?46:34),dy=g?Math.floor((dispo-hb*lignes)/2):Math.floor((dispo-hb*lignes)/2);
    list.slice(0,n).forEach((b,i)=>{const r=Math.floor(i/col),dans=r===lignes-1&&n%col&&lignes>1?n%col:col,w=Math.floor((dans===1&&lignes===1?Math.min(200,W):W)/dans),x=Math.floor(XC-w*dans/2)+(i%col)*w,y=yb+dy+r*hb;
@@ -3082,7 +3084,7 @@ const BAS=(()=>{
  let survol=false,repos=-99;const peutSauter=()=>!!sauter&&sauter.g===gen;
  function saute(){const f=sauter;if(!peutSauter()||t-repos<12)return;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});survol=false;repos=t;f()}
  function valide(){if(!list.length&&peutSauter())return saute();if(t-repos<24)return;if(!list.length)return passe&&passe();if(t-t0<8)return;const f=list[cur][1];appui=cur;appT=t;son(()=>{sweep(196,98,.2,.25);kickDrum(.5)});const l=list,g=gen;setTimeout(()=>{if(g===gen&&l===list)f()},130)}
- const ou=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*cv.height/r.height;return Z.findLast(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)};
+ const ou=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*cv.height/r.height;return Z.slice().reverse().find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)};
  cv.addEventListener("click",e=>{if(!actif())return;e.stopImmediatePropagation();const z=ou(e);if(z)z.fn();else if(!menuOuvert)peutSauter()?saute():passe&&passe()},true);
  cv.addEventListener("pointermove",e=>{if(!actif()||e.pointerType!=="mouse")return;const z=ou(e);survol=false;cv.style.cursor=z?"pointer":"default";z&&z.vise&&z.vise()});
  addEventListener("keydown",e=>{if(!actif()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,n=menuOuvert?4:list.length,spe=n>3&&estCoup()&&!menuOuvert,d=spe&&k==="ArrowDown"?(cur<3?3-cur:0):spe&&k==="ArrowUp"?(cur>=3?1-cur:0):k==="ArrowRight"?1:k==="ArrowLeft"?-1:k==="ArrowDown"?(n>3&&!menuOuvert?2:1):k==="ArrowUp"?(n>3&&!menuOuvert?-2:-1):0;
@@ -3610,7 +3612,7 @@ const CARTES=(()=>{
    if(e>=16){const u=Math.min(1,(e-16)/40),v=u*u*(3-2*u),n=e<44?1:Math.min(1,(e-44)/36),X=vers(cx,mx,v),Y=vers(cy+4,my,v)-Math.sin(u*3.14)*14,z=vers(s*.95,2,v),a=(1-n)*3.1416,co=Math.cos(a),recto=co>0,w=Math.max(.02,Math.abs(co))*W*z,im=recto?face(q):dos();c.drawImage(im,X-w/2,Y-H*z/2,w,H*z)}
    if(chute<HH){c.drawImage(k,0,16,84,104,x0,y0+16*s+chute,84*s,104*s)}
    if(e<46){const d=Math.max(0,e-14);c.save();c.translate(x0+d*7,y0-d*3+d*d*.12);c.rotate(tr*.06+d*.05);c.drawImage(k,0,0,84,16,0,0,84*s,16*s);c.restore();if(e<16)for(let i=0;i<8;i++)R(i%2?"#fcfcfc":"#fcd848",x0+tr*84*s+(i*13)%17-8,y0+16*s+(i*7)%13-6,2,2)}
-   if(e===62)fete(O.neuve?q.r:0)}
+   if(pile(e,62))fete(O.neuve?q.r:0)}
   else{const d=ph==="ouvre"?e-DEB:99,s=2+(d<8?(8-d)*.03:0);dessine(q,mx-W*s/2,my-H*s/2,s);if(d<9){c.fillStyle=`rgba(255,255,255,${.75-d*.08})`;c.fillRect(0,0,320,HH)}
    if(d<70&&ph==="ouvre"&&(q.r||O.neuve))for(let i=0;i<14+q.r*14;i++){const a=i*2.4,v=1.2+i%5*.55,X=mx+Math.cos(a)*(60+d*v*1.6),Y=my+Math.sin(a)*(80+d*v*1.4)+d*d*.015;R(q.r===2?ARC[i%6]:i%2?"#fcfcfc":"#fcd848",X,Y,3,3)}
    grand?textes(q,160,236,304,true):textes(q,238,HH/2-6,152,false);if(e>(ph==="zoom"?20:DEB+40)&&t%60<44)T("p","TOUCHE POUR CONTINUER",grand?160:238,HH-14,GRIS)}
@@ -4303,7 +4305,7 @@ const CADEAUX=(()=>{
  // Thibault : tout le public lève sa chope
  function trinque(e){if(e<14)return;plein(()=>{const u=Math.min(1,(e-14)/22);for(let i=0;i<11;i++){if(G.f&&G.f.doux&&i>3&&i<7)continue;const x=16+i*29,h=Math.abs(Math.sin(e/11+i*.9))*7,y=vers(204,168+i%2*6,u)-h;L_("#000",7,x-6,y+22,x-3,y);L_(["#e8a27a","#c97b5a","#8a5238","#f0bf98"][i%4],5,x-6,y+22,x-3,y);chope(x,y,.8);if((e+i*9)%40<14)for(let j=0;j<3;j++)O_("#fcfcfc",x-4+j*4,y-12-(e+i*9)%40*.7,1.4)}});if(e>30&&e<190)mot(e%120<60?"SANTÉ !":"TOURNÉE GÉNÉRALE !",160,G.f&&G.f.doux?36:148,17,"#fcd848")}
  let son_=0;
- function fete(e){const id=G.win?G.p2:G.p1;if(id==="babass"&&on(id)){if(e===62&&son_!==G.gagneT){son_=G.gagneT;hit(1.6,1500,.35);kickDrum(1)}brandit(e)}if(id==="thibault"&&on(id)){if(e===20&&son_!==G.gagneT){son_=G.gagneT;[1568,2093,2637].forEach((f,i)=>later(()=>tone(f,.5,"triangle",.12),i*50))}trinque(e)}}
+ function fete(e){const id=G.win?G.p2:G.p1;if(id==="babass"&&on(id)){if(pile(e,62)&&son_!==G.gagneT){son_=G.gagneT;hit(1.6,1500,.35);kickDrum(1)}brandit(e)}if(id==="thibault"&&on(id)){if(pile(e,20)&&son_!==G.gagneT){son_=G.gagneT;[1568,2093,2637].forEach((f,i)=>later(()=>tone(f,.5,"triangle",.12),i*50))}trinque(e)}}
  // La Pieuvre et L'Ombre : par-dessus la scène, sous les barres de vie
  // Claude : trois petits points au-dessus de l'adversaire tant qu'il n'a pas joué. Pli : les grues traversent l'écran de victoire.
  function points(){if(scene!=="fight"||!on("claude")||G.gagne||t-(G.imp||-99)<70&&G.imp>G.rt||t-G.rt<50||G.show&&G.imp>=G.rt)return;const f=LU[1];if(!f||f.cache)return;const q=repere(f),x=Math.max(30,Math.min(292,q.x)),y=Math.max(32,q.y-16);P_("#000",x-4,y+6,x+5,y+6,x,y+13);O_("#000",x,y,16,8.5);P_("#fcfcfc",x-3,y+5,x+4,y+5,x,y+11);O_("#fcfcfc",x,y,14.6,7);for(let i=0;i<3;i++){const u=Math.max(0,Math.sin(t/9-i*.9));O_(u>.5?"#d8482c":"#7c7c94",x-7+i*7,y-u*2.4,2)}}
@@ -4313,14 +4315,14 @@ const CADEAUX=(()=>{
   LU.forEach((f,i)=>{const id=i?G.p2:G.p1;if(f.cache||(t+i*70)%190<7)return;const q=repere(f),x=q.x+f.dir*(id==="pieuvre"?0:4),y=q.y+(id==="pieuvre"?q.h*.42:q.h*.095+2),w=id==="pieuvre"?9:3.6;for(const s of[-1,1]){O_(K[id]||"#fcfcfc",x+s*w,y,id==="pieuvre"?3.4:2.3,id==="pieuvre"?3.8:2);R_("#000",x+s*w+f.dir*.6-.5,y-1,1.2,2)}})}
  // Aurélie : vieux film. Le clap se ferme au début de chaque manche.
  let coup=-1;
- function film(){if(!combat()||!on("aurelie"))return;c.save();c.setTransform(1,0,0,1,0,0);const e=t-G.rt;if(scene==="fight"&&e>=0&&e<44&&!G.gagne){const y=vers(210,150,Math.min(1,e/8))+(e>34?(e-34)*7:0);CONTES.clap(160,y,2.2,e<14?.7:Math.max(0,.7-(e-14)*.24));ecrisP("PRISE "+G.round,160,y+24);if(e===17&&coup!==G.rt){coup=G.rt;hit(.06,3200,.8);tone(1100,.04,"square",.08)}}
+ function film(){if(!combat()||!on("aurelie"))return;c.save();c.setTransform(1,0,0,1,0,0);const e=t-G.rt;if(scene==="fight"&&e>=0&&e<44&&!G.gagne){const y=vers(210,150,Math.min(1,e/8))+(e>34?(e-34)*7:0);CONTES.clap(160,y,2.2,e<14?.7:Math.max(0,.7-(e-14)*.24));ecrisP("PRISE "+G.round,160,y+24);if(pile(e,17)&&coup!==G.rt){coup=G.rt;hit(.06,3200,.8);tone(1100,.04,"square",.08)}}
   c.globalCompositeOperation="color";R_("#b08850",0,0,320,180);c.globalCompositeOperation="source-over";c.globalAlpha=.05+(t%7===0?.09:0);R_("#fcf0d0",0,0,320,180);
   const s=t>>2;c.globalAlpha=.4;for(let i=0;i<3;i++){const z=Math.sin(s*(i+3)*12.9)*43758,x=(z-Math.floor(z))*320;if((s+i)%3)R_(i%2?"#fcf4e0":"#180c04",x,0,1,180)}for(let i=0;i<7;i++){const a=Math.sin(s*7.1+i*31)*9631,b=Math.sin(s*3.3+i*17)*7351;R_(i%2?"#fcf4e0":"#180c04",(a-Math.floor(a))*320,(b-Math.floor(b))*180,1+i%3,1+i%2)}
   c.globalAlpha=1;const g=c.createRadialGradient(160,90,95,160,90,190);g.addColorStop(0,"#0000");g.addColorStop(1,"#100804d0");c.fillStyle=g;c.fillRect(0,0,320,180);c.restore()}
  const ecrisP=(s,x,y)=>{c.font="bold 11px monospace";c.textAlign="center";c.fillStyle="#fcfcfc";c.fillText(s,x,y)};
  // L'Arbitre : les dernières images du combat, gardées en mémoire (60 au plus), revues au ralenti
  const N=60,IM=[];let nb=0,fin=0,P=0;
- function filme(){if(!on("arbitre"))return;if(scene==="vs"){nb=fin=P=0;return}if(scene==="fight"){const ko=Math.min(G.hp[0],G.hp[1])<=0;if(ko)fin++;if(fin>64||t%2)return;const k=IM[nb%N]||(IM[nb%N]=Object.assign(document.createElement("canvas"),{width:320,height:180}));k.getContext("2d").drawImage(cv,0,0,320,180,0,0,320,180);nb++;return}
+ function filme(){if(!on("arbitre"))return;if(scene==="vs"){nb=fin=P=0;return}if(scene==="fight"){const ko=Math.min(G.hp[0],G.hp[1])<=0;if(ko)fin+=dT;if(fin>64||t%2&&dT<2)return;const k=IM[nb%N]||(IM[nb%N]=Object.assign(document.createElement("canvas"),{width:320,height:180}));k.getContext("2d").drawImage(cv,0,0,320,180,0,0,320,180);nb++;return}
   if(!P)return;if(scene!=="fatal")return P=0;const n=Math.min(N,nb),i=(t-P)/5|0;if(i>=n)return P=0;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(IM[(nb-n+i)%N],0,0);for(let y=0;y<180;y+=3)R_("#00000030",0,y,320,1);for(const[x,y,w,h]of[[0,0,320,3],[0,177,320,3],[0,0,3,180],[317,0,3,180]])R_("#fcd848",x,y,w,h);R_("#000",6,26,128,18);R_("#fcd848",7,27,126,16);R_("#0c0c18",8,28,124,14);if(t%40<24)O_("#fc2424",17,35,4);ecrisP("ASSISTANCE VIDÉO",76,39);R_("#000",180,32,132,6);R_("#fcd848",181,33,130*i/n,4);c.restore()}
  const bouton=()=>on("arbitre")&&nb>10&&fin?[["🎥 Ralenti",()=>{P=t;sweep(900,250,.4,.15,"triangle",2500)}]]:[];
  // Babass : le saladier au-dessus de sa statue, sur le menu
