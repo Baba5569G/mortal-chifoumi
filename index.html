@@ -2520,12 +2520,12 @@ const TEMPLE=(()=>{
  let ORDRE=BASE,saisie="",reveil=0,deja=0;let ecran="menu",cur=0,mem=0,sc=null,sel=2,selT=0,flash=0,secoue=0,trans=null,Zs=[];
  const R=(k,x,y,w,h)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  // Texte en pixels : dégradé par ligne, contour, ombre.
- const TX=new Map,propre=(f,s)=>[...s.toUpperCase().replace(/Œ/g,"OE")].map(x=>x===" "||POL[f].g[x]?x:x.normalize("NFD")[0]).join("");
+ const TX=new Map,SIGNES={"Ë":"E","Ï":"I","Ü":"U","Ù":"U"},propre=(f,s)=>[...s.toUpperCase().replace(/Œ/g,"OE")].map(x=>x===" "||POL[f].g[x]||SIGNES[x]?x:x.normalize("NFD")[0]).join("");
  function rendu(f,s,st){
   const key=f+"|"+s+"|"+st.id;let k=TX.get(key);if(k)return k;
   const p=POL[f],pt=f==="p"||f==="d",esp=pt?4:Math.round((p.bas-p.top)*.38),neuf=()=>{const m=document.createElement("canvas");m.width=w+6;m.height=p.h+6;return[m,m.getContext("2d")]};
-  let w=0;for(const x of s)w+=p.g[x]?p.g[x][1]-(pt?-1:1):esp;
-  const [plein,h]=neuf();let x=2;for(const e of s){const q=p.g[e];if(!q){x+=esp;continue}h.drawImage(I[f],q[0],0,q[1],p.h,x,2,q[1],p.h);x+=q[1]-(pt?-1:1)}
+  let w=0;const lettre=x=>p.g[x]||p.g[SIGNES[x]];for(const x of s)w+=lettre(x)?lettre(x)[1]-(pt?-1:1):esp;
+  const [plein,h]=neuf();let x=2;for(const e of s){const q=lettre(e);if(!q){x+=esp;continue}h.drawImage(I[f],q[0],0,q[1],p.h,x,2,q[1],p.h);if(!p.g[e]){h.fillStyle="#fff";const m=x+(q[1]-(pt?0:1))/2|0,g=pt?1:2,Y=pt?3:4;if(e==="Ù"){h.fillRect(m-g,Y-1,g,1);h.fillRect(m-g+1,Y,g+1,1)}else{h.fillRect(m-g-1,Y-(pt?0:1),g,g);h.fillRect(m+1,Y-(pt?0:1),g,g)}}x+=q[1]-(pt?-1:1)}
   h.globalCompositeOperation="source-atop";const n=st.r.length;
   for(let y=0;y<plein.height;y++){h.fillStyle=st.r[Math.max(0,Math.min(n-1,Math.floor((y-2-p.top)/(p.bas-p.top)*n)))];h.fillRect(0,y,plein.width,1)}
   const teint=col=>{const [z,y]=neuf();y.drawImage(plein,0,0);y.globalCompositeOperation="source-in";y.fillStyle=col;y.fillRect(0,0,z.width,z.height);return z};
@@ -2587,7 +2587,7 @@ const TEMPLE=(()=>{
  function valideCadeau(){if(cur>=NH())return retour();const id=CONTES.ORDRE[cur];if(!CADEAUX.gagne(id)){sNon();secoue=6;return}if(id==="jim")return CARTES.zoom("jimX");CADEAUX.change(id);sBouge()}
  function dessineCadeaux(){fond("choix");c.fillStyle="#04040c90";c.fillRect(0,0,W,H);T("fa","MES CADEAUX",160,5,OR);
   const HL=NH()>8?16:20,HT=HL>16?6:4,NB=NH();CONTES.ORDRE.forEach((id,i)=>{const y=25+i*HL,on=i===cur,ok=CADEAUX.gagne(id),q=CADEAUX.L[id],v=CADEAUX.regle(id);R("#000",8,y,304,HL-1);R(on?t%40<26?"#fcfcd8":"#fcb430":ok?"#7c7c94":"#3c3c50",9,y+1,302,HL-3);R(on?"#48241a":"#14142c",10,y+2,300,HL-5);R("#000",44,y+2,1,HL-5);R(on?"#6c3820":"#0c0c18",10,y+2,34,HL-5);
-   if(CONTES.ouvert(id))portraitH(id,10,y+2,34,HL-5);T("p",ok?q.n:"HISTOIRE "+(FEM(id)||id==="ombre"||/^[aeiou]/.test(id)?"D'":"DE ")+F[id].n+" À FINIR",50,y+HT,on?JAUNE:ok?BLANC:GRIS,-1);
+   if(CONTES.ouvert(id))portraitH(id,10,y+2,34,HL-5);T("p",ok?q.n:"HISTOIRE "+(/^[AEÉIOU]/.test(F[id].n)?"D'":"DE ")+F[id].n+" À FINIR",50,y+HT,on?JAUNE:ok?BLANC:GRIS,-1);
    if(ok)T("p",id==="jim"?"VOIR":v?"OUI":"NON",304,y+HT,id==="jim"||v?JAUNE:GRIS,1);zone(6,y,308,HL,()=>vise(i),()=>{vise(i);valide()})});
   const id=CONTES.ORDRE[cur];if(id)T("p",CADEAUX.gagne(id)?CADEAUX.L[id].t:"UN CADEAU T'ATTEND À LA FIN",160,191,BLANC);zone(110,203,100,21,()=>vise(NB),retour);T("p","RETOUR",160,209,cur===NB?JAUNE:GRIS);if(cur===NB)main(124,213)}
  // ----- La boutique de Jim -----
@@ -3053,7 +3053,8 @@ const BAS=(()=>{
     d.L.forEach((q,i)=>{const ee=e-i*380;if(ee>=0)cadre(q,q.n?320-C-7:3,N>1?192:184,C,N>1?22:13,N>1?18:11,ee,i>0)});const q0=d.L[0],X=N>1?71:q0.n?8:92;
     if(d.tete){T("d",d.tete,N>1?160:X,Y,JAUNE,N>1?0:-1);Y+=16}if(N<2){T("fa",F[q0.id].n.toUpperCase(),X,Y,FEU,-1);Y+=20}
     d.L.forEach((q,i)=>{if(e>=i*380)A[i].forEach((l,j)=>N>1?ligne(l,X,Y+j*LI,q.n,w):T("d",l,X,Y+j*LI,BLANC,-1));Y+=A[i].length*LI+3})}}
- let vu=null,VL=[];const phrases=()=>{if(vu!==msg+list.length){vu=msg+list.length;VL=coupe(msg,304)}return VL};
+ // « X GAGNE ! » est déjà écrit en grand dans la scène
+ let vu=null,VL=[];const sansDouble=m=>scene==="fatal"&&G&&G.f&&G.gagne&&m.toUpperCase().startsWith(G.gagne)?m.slice(G.gagne.length).trim():m;const phrases=()=>{if(vu!==msg+list.length){vu=msg+list.length;VL=coupe(sansDouble(msg),304).filter(l=>l)}return VL};
  // Défi du jour : RECOMMENCER, sous le pouce. Allumé quand le défi n'est plus gagnable : un appui suffit. Sinon il en demande deux, pour ne pas perdre un combat par erreur.
  let sur=-999;
  function boutonRec(x,y,w,hs){const f=JOUR.fichu(),q=!f&&t-sur<150,on=!!f||q,s=q?"SÛR ? APPUIE":f&&w>200?"RECOMMENCER LE DÉFI":"RECOMMENCER",p=larg(s)>w-10;dalle(x,y,w,hs-2,on&&(q||(t>>4)%4>0),false);T(p?"p":"d",s,x+w/2,y+(hs-2)/2-(p?4:5),on?ST_ON:BRUN);
