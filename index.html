@@ -1402,7 +1402,7 @@ function decorFatal(){const f=DECO[arena],w=LU[G.win],e=LU[1-G.win],ide=G.win?G.
 const NIVEAUX=[{n:"FACILE",d:"IL DONNE DES INDICES, SOUVENT VRAIS",spe:.15,lit:0,boss:.15,donne:34,prend:25,ombre:25},{n:"NORMAL",d:"L'ORDI JOUE COMME D'HABITUDE",spe:.35,lit:.45,boss:.75,donne:34,prend:34,ombre:20},{n:"CAUCHEMAR",d:"IL ENCAISSE MIEUX ET LIT EN TOI",spe:.6,lit:.7,boss:.85,donne:25,prend:34,ombre:20}];
 const rang=()=>G&&G.jour&&scene!=="menu"?G.jour.niv:S.niv??1,niveau=()=>NIVEAUX[rang()]||NIVEAUX[1],solo=()=>!aDeux()&&G.mode!=="defi";
 const vie=v=>G.jour&&JOUR.vie(v)||(G.mode==="defi"?34:!solo()?(v===0&&G.p2==="ombre"?20:34):v===0?(G.p2==="ombre"?niveau().ombre:niveau().donne):niveau().prend);
-const INDICES={pierre:["serre le poing","regarde un caillou","gonfle ses biceps"],feuille:["ouvre grand la main","s'évente avec la main","se lisse la paume"],ciseaux:["agite deux doigts","fait le V de la victoire","coupe l'air avec les doigts"]};
+const INDICES={pierre:["serre le poing","regarde un caillou","gonfle ses biceps"],feuille:["ouvre grand la main","s'évente avec la main","se lisse la paume"],ciseaux:["agite deux doigts","fait le V de la victoire","coupe l'air en deux"]};
 // En facile, l'ordi choisit d'avance et se trahit trois fois sur quatre.
 function indice(){G.prevu=null;G.indice="";if(!solo()||rang()!==0)return;G.prevu=cpu();const k=Math.random()<.75?G.prevu:rnd(Object.keys(M).filter(x=>x!==G.prevu));G.indice=`${nm(1)} ${rnd(INDICES[k])}...`}
 // En cauchemar, il cherche dans tes coups passés les suites qui ressemblent à la dernière.
@@ -2926,6 +2926,12 @@ const BAS=(()=>{
  const ST_ON=ST(["#fcfcfc"],"#48240c"),va=(s,w)=>rendu("fa",propre("fa",s),METAL).l<=w&&![...propre("fa",s)].some(x=>x!==" "&&x!=="\u00a0"&&!POL.fa.g[x]);
  const gros=(s,w)=>menuOuvert||list.every(b=>va(net(b[0]),w))?"fa":list.every(b=>larg(net(b[0]))<=w)?"d":"p";
  function dialogue(L,y,x=160){L.forEach((l,i)=>{const m=l.match(/^([^:«]{1,16}\u00a0:)(.*)$/);if(m){const a=larg(m[1]),b=larg(m[2]),X=x-(a+b)/2;T("d",m[1],X,y+i*LI,JAUNE,-1);T("d",m[2],X+a+1,y+i*LI,BLANC,-1)}else T("d",l,x,y+i*LI,BLANC)})}
+ // En facile : l'indice de l'ordi, sur une petite dalle éclairée par une torche du temple.
+ const flammeB=(x,y)=>{const k=t/5|0,F=[["00300","03100","03130","31213","31213","03230"],["00030","00310","03130","31213","31213","03230"],["03000","01300","03130","31213","31213","03230"],["00000","00300","03130","31213","31213","03230"]][(k*3+(k>>2))%4];
+  c.save();c.globalAlpha=.16+.05*Math.sin(t/7);O_("#fc9018",x+2.5,y+4,11,8);c.restore();F.forEach((l,j)=>[...l].forEach((q,i)=>{if(q!=="0")R(["","#fcb430","#fcfcc0","#e45c10"][q],x+i,y+j,1,1)}));R("#000",x-1,y+6,7,3);R("#8c6c48",x,y+6,5,2);R("#000",x+1,y+9,3,4);R("#5c3820",x+2,y+8,1,4)};
+ // Centrée entre le bord du mur (a) et le haut des boutons (b).
+ function indiceB(a,b){const s=net(msg),e=larg("INDICE")+23,w=larg(s),W=e+w+9,H_=Math.min(20,b-a-1),x=Math.round(160-W/2),y=a+((b-a-H_)>>1)-1,m=y+2+((H_-2-9)>>1);dalle(x,y,W,H_,false,true);const n=t-G.rt;if(n<40&&(n>>3)%2){c.save();c.globalAlpha=.28;R("#fcd848",x+2,y+4,W-4,H_-6);c.restore()}
+  flammeB(x+6,m-2);T("d","INDICE",x+16,m,FEU,-1);T("d",s,x+e+2,m,BRUN,-1)}
  // Répliques d'un message, puis dialogue dévoilé : la place de tout le texte est réservée, donc rien ne bouge pendant la lecture.
  const repliques=(m=msg)=>m.split(/ — (?=[^«»—]{1,20} : «)/);
  function devoile(L,y){const q=LEC;if(!q||q.g!==gen)return dialogue(L,y);let i=0;const P=repliques();
@@ -2998,13 +3004,13 @@ const BAS=(()=>{
   const enf=i=>appui===i&&t-appT<9;
   if(!n&&peutSauter()){const bw=g?150:110,bh=g?40:24,by=y0+h-bh-(g?10:1),qp=parleur(),bx=(qp&&!g?qp.n?117:203:160)-bw/2;if(qp)bulleVisage(qp);else devoile(L,y0+(by-y0-L.length*LI)/2+4);dalle(bx,by,bw,bh,survol,false);T(g?"fa":"d","PASSER",bx+bw/2,by+bh/2-(g?7:5),g?(survol?FEU:METAL):survol?ST_ON:BRUN);zone(g?bx-20:bx-10,by-(g?8:3),bw+(g?40:20),bh+20,()=>{survol=true},saute)}
   else if(!n){const d=paroles();if(d&&(g||tient(d)))parlent(d);else{const d2=scinde();if(!d2||!parole1(d2,0)){if(d2&&d2.L.length>1&&scene==="fight"){rangees(d2,178);const N=d2.ap.flatMap(l=>coupe(l,304));dialogue(N,y0+(h-N.length*LI)/2+4)}else dialogue(L,y0+(h-L.length*LI)/2+4)}}}
-  else{const d2=estCoup()?null:scinde(),pl=d2&&parole1(d2,lignes),LL=d2?pl?[]:d2.ap.flatMap(l=>coupe(l,304)):L,W=pl?pl.w:312,XC=pl?pl.x:160,max=lignes>2?(g?3:0):g?6:lignes>1?1:2,reste=LL.slice(Math.max(0,LL.length-max)),trop=LL.slice(0,Math.max(0,LL.length-max)),yb=pl?pl.y:y0+8+reste.length*LI+(g?6:0);
+  else{const d2=estCoup()?null:scinde(),pl=d2&&parole1(d2,lignes),LL=d2?pl?[]:d2.ap.flatMap(l=>coupe(l,304)):L,W=pl?pl.w:312,XC=pl?pl.x:160,max=lignes>2?(g?3:0):g?6:lignes>1?1:2,reste=LL.slice(Math.max(0,LL.length-max)),trop=LL.slice(0,Math.max(0,LL.length-max)),ind=estCoup()&&scene==="fight"&&G.indice&&msg===G.indice,yb=pl?pl.y:y0+8+reste.length*LI+(g?6:0)+(ind?g?4:3:0);
    if(d2&&!pl)rangees(d2,178-trop.length*LI);
    if(trop.length){c.fillStyle="#000b";c.fillRect(0,177-trop.length*LI,320,trop.length*LI+3);dialogue(trop,181-trop.length*LI)}
-   dialogue(reste,y0+8);
+   if(!ind)dialogue(reste,y0+8);
    const rec=estCoup()&&JOUR.peut()&&G.js.suite.length>0,hs=spe||rec?(g?34:22):0,dispo=y0+h-yb-2-hs,hb=estCoup()?Math.min(dispo,122):Math.min(Math.floor(dispo/lignes),g?46:34),dy=g?Math.floor((dispo-hb*lignes)/2):Math.floor((dispo-hb*lignes)/2);
    list.slice(0,n).forEach((b,i)=>{const r=Math.floor(i/col),dans=r===lignes-1&&n%col&&lignes>1?n%col:col,w=Math.floor((dans===1&&lignes===1?Math.min(200,W):W)/dans),x=Math.floor(XC-w*dans/2)+(i%col)*w,y=yb+dy+r*hb;
-    estCoup()?s.coup(i,x,y,w,hb,i===cur,enf(i),g):(s.texte(net(b[0]),i,x,y,w,hb,i===cur,enf(i)),b[0].startsWith("💛")&&[14,w-23].forEach(a=>petitCoeur(x+a,y+(hb-3)/2-4+(enf(i)?2:0))),b[0].startsWith("🌋")&&[5,w-16].forEach(a=>petitVolcan(x+a,y+(hb-3)/2-6+(enf(i)?2:0))));zone(x,y,w,hb,()=>vise(i),()=>{cur=i;valide()})});
+    estCoup()?s.coup(i,x,y,w,hb,i===cur,enf(i),g):(s.texte(net(b[0]),i,x,y,w,hb,i===cur,enf(i)),b[0].startsWith("💛")&&[14,w-23].forEach(a=>petitCoeur(x+a,y+(hb-3)/2-4+(enf(i)?2:0))),b[0].startsWith("🌋")&&[5,w-16].forEach(a=>petitVolcan(x+a,y+(hb-3)/2-6+(enf(i)?2:0))));zone(x,y,w,hb,()=>vise(i),()=>{cur=i;valide()})});if(ind)indiceB(y0+5,yb+dy);
    if(spe){const y=y0+h-hs-1,X=list.slice(3),W_=rec?200:306,w=X.length>1?151:W_;X.forEach((b,k)=>{const i=3+k,x=7+k*155,feu=/RAGE/.test(b[0]),on=cur===i||/PRÊTE? !/.test(b[0]);let s_=net(b[0]);if(X.length>1&&!feu)s_=/PRÊT/.test(s_)?"SPÉCIAL PRÊT !":"COUP SPÉCIAL X2";const p=larg(s_)>w-12;dalle(x,y,w,hs-2,on,enf(i));if(feu){c.fillStyle=/PRÊTE/.test(b[0])?(t%16<8?"#fc300090":"#fc900080"):`rgba(216,24,0,${.35+.15*Math.sin(t/7)})`;c.fillRect(x+3,y+3,w-6,hs-8)}T(p?"p":"d",s_,x+w/2,y+(hs-2)/2-(p?4:5)+(enf(i)?2:0),on||feu?ST_ON:BRUN);zone(x-3,y,w+4,hs,()=>vise(i),()=>{cur=i;valide()})})}
    if(rec)boutonRec(spe?211:7,y0+h-hs-1,spe?102:306,hs)}
   // Bouton menu, entre les deux barres de vie
