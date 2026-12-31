@@ -44,7 +44,7 @@ body.combat main>:not(#scene){display:none}body.combat #scene{margin:0;height:au
 :is(#defi,#echange)>div{flex:none;margin:auto 0;width:calc(300*var(--u))}#echange>div{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}:is(#defi,#echange) .logo{flex:none}:is(#defi,#echange) canvas{display:block;image-rendering:pixelated;margin:0 auto;max-width:none}:is(#defi,#echange) .lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :is(#defi,#echange) .pan{position:relative;background:#140a06d9;border:calc(2*var(--u)) solid;border-color:#7c4c28 #2a1410 #1c0c08 #b87840;outline:calc(1*var(--u)) solid #000;padding:calc(8*var(--u))}#echange .pan{display:flex;flex-direction:column;min-height:0}#echange-corps{overflow:auto;min-height:0;scrollbar-width:none}#echange-bas{flex:none}
 :is(#defi,#echange) b,:is(#defi,#echange) p,:is(#defi,#echange) label,:is(#defi,#echange) output{display:block;position:relative;margin:0 0 calc(6*var(--u));white-space:normal;flex:none}:is(#defi,#echange) p:empty{display:none}:is(#defi,#echange) label{margin:calc(2*var(--u)) 0}
-:is(#defi,#echange) input{display:block;width:100%;height:calc(28*var(--u));min-height:44px;margin:0 0 calc(6*var(--u));padding:0 calc(6*var(--u));font:bold max(16px,calc(12*var(--u))) monospace;text-align:center;color:#fcd848;background:#0c0604;border:calc(2*var(--u)) solid;border-color:#1c0c08 #7c4c28 #b87840 #2a1410;border-radius:0}:is(#defi,#echange) input::placeholder{color:#7c5c40}#echange input{text-transform:uppercase}
+:is(#defi,#echange) input{display:block;width:100%;height:calc(28*var(--u));min-height:44px;margin:0 0 calc(6*var(--u));padding:0 calc(6*var(--u));font:bold max(16px,calc(12*var(--u))) monospace;text-align:center;color:#fcd848;background:#0c0604;border:calc(2*var(--u)) solid;border-color:#1c0c08 #7c4c28 #b87840 #2a1410;border-radius:0}:is(#defi,#echange) input::placeholder{color:#7c5c40}#echange input{text-transform:uppercase}#echange #bug-quoi{text-transform:none;text-align:left;font-size:max(16px,calc(9*var(--u)))}
 :is(#defi,#echange) button,:is(#defi,#echange) a{display:block;position:relative;width:100%;min-width:0;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;line-height:0;touch-action:manipulation}:is(#defi,#echange) button:focus-visible,:is(#defi,#echange) input:focus-visible,:is(#defi,#echange) a:focus-visible{outline:calc(1*var(--u)) solid #fcd848}
 :is(#defi-bas,#echange-bas){display:grid;gap:calc(4*var(--u)) calc(6*var(--u));margin-top:calc(2*var(--u))}#echange .echange-ligne{margin:0 0 calc(4*var(--u))}#echange-corps>img{display:block;width:calc(72*var(--u));height:calc(102*var(--u));margin:0 auto calc(6*var(--u));image-rendering:pixelated}#echange-corps.cote>img{float:left;margin:0}#echange-corps.cote>:not(img){margin-left:calc(80*var(--u))}
 @media(orientation:landscape) and (max-height:520px){#defi label{display:none}}
@@ -88,6 +88,30 @@ body.temple main,body.combat main{background:#000 var(--mur) center/var(--murl) 
 <p id="compte-mot" aria-live="polite"></p><button id="compte-ferme">Retour au jeu</button></div></div></div>
 <div id="installer" role="dialog" aria-modal="true" aria-label="Installer le jeu" hidden><div><b>INSTALLER LE JEU</b><ol><li>Touche le bouton Partager de Safari (un carré avec une flèche vers le haut).</li><li>Descends et touche « Sur l'écran d'accueil ».</li><li>Touche « Ajouter », puis ouvre le jeu une fois avec du réseau.</li></ol><p>Joue ensuite depuis l'icône. Sur iPhone, la progression y repart de zéro<span id="installer-compte" hidden>, sauf si tu te connectes ici et là-bas : OPTIONS, puis COMPTE</span>.</p><button id="installer-ok">Compris</button></div></div>
 <div id="photo" role="dialog" aria-modal="true" aria-label="Image de victoire" hidden><img id="photo-img" alt=""><div id="photo-cote"><p id="photo-aide" class="dit" aria-live="polite"></p><div id="photo-bas" class="duo"></div></div></div>
+<script>
+// ---------- La boîte noire : les 4 dernières pannes de ce téléphone, pour « Signaler un bug » (SIGNAL, plus bas) ----------
+// À part et avant le jeu, pour noter aussi ce qui casse au chargement. Rien ne part tout seul : c'est le joueur qui envoie. Écrit simplement, pour les vieux téléphones.
+var PANNES=(function(){
+ var CLE="fatalchifoumi-pannes",L=[],vu=false;
+ try{L=JSON.parse(localStorage.getItem(CLE))||[]}catch(e){}
+ if(!Array.isArray(L))L=[];L=L.filter(function(p){return p&&typeof p.m==="string"&&Date.now()-p.d<6048e5});
+ function garde(){try{localStorage.setItem(CLE,JSON.stringify(L))}catch(e){}}
+ function note(m,ou){m=String(m||"panne inconnue").replace(/^Uncaught /,"").slice(0,160);ou=String(ou||"").slice(0,60);var o="";try{o=SIGNAL.ou()}catch(e){o="au chargement"}
+  var p=L.filter(function(x){return x.m===m&&x.l===ou})[0];if(p){p.n++;p.d=Date.now();p.o=o;if(p.n>50)return}else{L.push({m:m,l:ou,o:o,d:Date.now(),n:1});L=L.slice(-4)}garde();surveille()}
+ // L'image est-elle arrêtée pour de bon ? Alors on le dit, au lieu de laisser un écran figé.
+ function image(){try{return t}catch(e){return -1}}
+ var guette=0;function surveille(){if(guette||vu)return;guette=1;var a=image();setTimeout(function(){guette=0;if(document.hidden)return setTimeout(function(){if(!document.hidden)surveille()},4000);if(image()===a&&!vu){vu=true;fige()}},2000)}
+ function fige(){try{SIGNAL.fige();return}catch(e){}
+  var d=document.createElement("div");d.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;background:#0c0c18;color:#fcfcfc;font:18px/1.5 monospace;padding:40px 20px;overflow:auto;text-align:center";
+  var h=document.createElement("p"),p=document.createElement("p"),a=document.createElement("a"),b=document.createElement("button");
+  h.textContent="LE JEU N'A PAS PU DÉMARRER";h.style.cssText="color:#fcd848;font-weight:bold;margin-bottom:16px";p.textContent="Essaie de le relancer. Si ça recommence, envoie ce message au pote qui t'a donné le jeu.";p.style.marginBottom="24px";
+  a.textContent="Envoyer sur WhatsApp";a.target="_blank";a.rel="noopener";a.href="https://wa.me/?text="+encodeURIComponent("BUG DANS MORTAL CHIFOUMI\nLe jeu ne démarre pas.\n"+L.map(function(x){return"Panne : "+x.m+" ("+x.l+")"}).join("\n")+"\nTéléphone : "+navigator.userAgent);
+  a.style.cssText="display:block;color:#fcd848;margin-bottom:24px;padding:14px";b.textContent="Relancer le jeu";b.onclick=function(){location.reload()};
+  d.appendChild(h);d.appendChild(p);d.appendChild(a);d.appendChild(b);document.body.appendChild(d)}
+ addEventListener("error",function(e){if(!e.message)return;var s=e.error&&e.error.stack?String(e.error.stack).split("\n").slice(0,4).join(" ").match(/:\d+:\d+/g)||[]:[];note(e.message,s.length?s.slice(0,3).join(" ").replace(/^:| :/g," ").trim():e.lineno+":"+e.colno)});
+ addEventListener("unhandledrejection",function(e){var q=e.reason||{};if(/^(AbortError|NotAllowedError)$/.test(q.name)||/auth\/|network|Failed to fetch|Load failed/i.test((q.code||"")+(q.message||"")))return;note((q.name?q.name+" : ":"")+(q.message||q),(String(q.stack||"").match(/:\d+:\d+/)||[""])[0].slice(1))});
+ return{liste:function(){return L.slice()},vide:function(){L=[];garde()}}})();
+</script>
 <script>
 const F={
 estelle:{n:"Estelle",hair:"#4a2412",top:"#3c3450",alt:"#6b21a8",skin:"#f3c6a5",fat:"Reine des flammes",col:"#fb923c",say:["Trop lent !","Élégance avant tout.","Tu as vu la lumière ?"]},
@@ -3796,7 +3820,7 @@ const APPLI=(()=>{
   addEventListener("keydown",e=>{if($i.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")$i.hidden=true},true)}
  async function installe(){if(offre){const o=offre;offre=null;try{await o.prompt()}catch(e){}return}
   $i.hidden=false;$("installer-ok").focus({preventScroll:true})}
- return{safari:()=>site&&ios&&!posee(),ligne:()=>site&&!posee()&&(offre||ios)?[["INSTALLER LE JEU","COMME UNE APPLI, MÊME SANS RÉSEAU",installe]]:[]}})();
+ return{site,posee,safari:()=>site&&ios&&!posee(),ligne:()=>site&&!posee()&&(offre||ios)?[["INSTALLER LE JEU","COMME UNE APPLI, MÊME SANS RÉSEAU",installe]]:[]}})();
 // ---------- LES NOUVEAUTÉS : l'annonce au début du jeu ----------
 // Règle de Bastien : chaque nouveau combattant, histoire, événement, objet... a la sienne. Pour en ajouter une, il suffit d'une ligne ici :
 //  k : son nom, jamais réutilisé (gardé dans S.nouvelles[k] une fois vue) ; du, au : dates AAAAMMJJ (du = jour de la mise en ligne, au = dernier jour où on l'annonce) ;
@@ -3872,7 +3896,7 @@ const TEMPLE=(()=>{
  // Bruitages du menu
  const son=f=>{if(!ac)return;BUS=SFX;f()},sBouge=()=>son(()=>{hit(.035,3200,.5);tone(587,.07,"triangle",.22);tone(1480,.03,"square",.03)}),sNon=()=>son(()=>{tone(185,.2,"square",.12);tone(196,.2,"square",.12);hit(.1,900,.5)}),sRet=()=>son(()=>{sweep(700,260,.16,.2,"triangle",2600);hit(.08,1600,.35)}),sOk=()=>son(()=>{sweep(196,98,.3,.25);hit(.25,1800,.6);kickDrum(.6);[587,830,1245,1870].forEach((f,i)=>tone(f,.7-i*.12,"triangle",.09-i*.015))});
  const zone=(x,y,w,h,vise,fn)=>Zs.push({x,y,w,h,vise,fn});
- const lignes=()=>[["COMBATTRE","ORDI, DUEL, TOURNOI OU SURVIE",()=>combattre()],...SAISON.ligne(),["HISTOIRE",(EUX?"QUATORZE":"DOUZE")+" AVENTURES À TERMINER",choisirHist],["DÉFIS",JOUR.fait(JOUR.numero())?"DÉFI DU JOUR RÉUSSI. ET TOUS LES AUTRES.":"DÉFI DU JOUR : 3 CARTES À GAGNER",()=>lesDefis()],["BOUTIQUE",S.gains>=0?"TU AS "+BOUTIQUE.bourse()+" CAILLOUX À DÉPENSER":"CANARDS, TITRES ET PRIX D'AMI",()=>laBoutique()],["ALBUM DE JIM",CARTES.combien()+" CARTES SUR "+CARTES.TOTAL+". UNE PAR VICTOIRE.",()=>{page=0;ouvre("album")}],["OPTIONS","SON, VOIX, PUBLIC ET SANG",()=>ouvre("options")],...APPLI.ligne()];
+ const lignes=()=>[["COMBATTRE","ORDI, DUEL, TOURNOI OU SURVIE",()=>combattre()],...SAISON.ligne(),["HISTOIRE",(EUX?"QUATORZE":"DOUZE")+" AVENTURES À TERMINER",choisirHist],["DÉFIS",JOUR.fait(JOUR.numero())?"DÉFI DU JOUR RÉUSSI. ET TOUS LES AUTRES.":"DÉFI DU JOUR : 3 CARTES À GAGNER",()=>lesDefis()],["BOUTIQUE",S.gains>=0?"TU AS "+BOUTIQUE.bourse()+" CAILLOUX À DÉPENSER":"CANARDS, TITRES ET PRIX D'AMI",()=>laBoutique()],["ALBUM DE JIM",CARTES.combien()+" CARTES SUR "+CARTES.TOTAL+". UNE PAR VICTOIRE.",()=>{page=0;ouvre("album")}],["OPTIONS","SON, VOIX, SANG. ET SIGNALER UN BUG.",()=>ouvre("options")],...APPLI.ligne()];
  const lesDefis=(i=0)=>fondu(()=>{gen++;scene="menu";ui("");apresNiv={nom:"DÉFIS",choix:[JOUR.ligne(),["ENTRER UN CODE","UNE CARTE OU UN DÉFI DE TON POTE",()=>TROCS.code()],["MES EXPLOITS",faits()+" RÉUSSIS SUR "+DEFIS.length+". ET LES RECORDS.",()=>ouvre("defis")]]};ecran="niveau";cur=i});
  const combattre=(i=0)=>fondu(()=>{apresNiv={nom:"COMBATTRE",get choix(){return[["CONTRE L'ORDI","L'ORDI NE TRICHE PAS. PROMIS.",()=>pick("cpu")],["DUEL À 2","SUR CE TÉLÉPHONE, OU À DISTANCE",choisirDuel],["TOURNOI","CONTRE L'ORDI, OU ENTRE AMIS",choisirTournoi],["SURVIE","COMBIEN DE COMBATS TIENDRAS-TU ?",()=>pick("surv")],["MODE RAGE : "+(modeRage?"OUI":"NON"),"PRENDS 2 COUPS, LÂCHE TA RAGE : DÉGÂTS X2",()=>{modeRage=!modeRage},1]]}};ecran="niveau";cur=i});
  // Niveau de l'ordi, avant de choisir son combattant
@@ -4030,7 +4054,7 @@ const TEMPLE=(()=>{
  function ligneRage(s,i,on){const y=151,o=modeRage;R("#000",88,y,144,35);R(on?"#fcb430":"#5c4838",89,y+1,142,33);R(o?"#6c1c10":"#241c28",90,y+2,140,31);T("p",s,160,y+4,on?BLANC:o?JAUNE:METAL);T("p","CINQ COUPS POUR GAGNER",160,y+14,o?BLANC:GRIS);T("p","ET UNE RAGE À LÂCHER",160,y+24,o?BLANC:GRIS);if(on){main(80,y+15);main(240,y+15,-1)}zone(86,y-2,148,32,()=>vise(i),()=>{vise(i);valide()})}
  const rangs=()=>apresNiv.choix||[...(apresNiv.hist&&S.hist?[["REPRENDRE",`${F[S.hist.id].n.toUpperCase()}, ${S.hist.k===5?"COMBAT FINAL":"COMBAT "+(S.hist.k+1)}, EN ${niveau().n}`,()=>{flash=20;fondu(carte)}]]:apresNiv.rep?[["REPRENDRE",apresNiv.rep[0],()=>{flash=20;fondu(apresNiv.rep[1])}]]:[]),...NIVEAUX.map((n,i)=>[n.n,n.d,()=>{S.niv=i;save();apresNiv.fn()}])];
  function choisirNiveau(fn,hist,mode,r){dire({cpu:"arcade",hist:"histoire",tour:"tournoi",surv:"survie"}[mode]);fondu(()=>{const rep=r?r.rep:reprise(mode);apresNiv={fn,hist,rep,de:{cpu:0,tour:2,surv:3}[mode],nom:r?r.nom:rep&&(mode==="tour"?"TOURNOI":"SURVIE")};ecran="niveau";cur=hist&&S.hist||rep?0:S.niv??1})}
- const plein=()=>document.body.classList.contains("fs"),reglages=()=>[["MUSIQUE","vm"],["BRUITAGES","vs"],["VOIX","vv"],["PUBLIC",0,S.public===0?"NON":"OUI",()=>{S.public=S.public===0?1:0;save();sBouge()}],["SANG",0,avecSang()?"OUI":"NON",()=>{S.sang=avecSang()?0:1;save();sBouge()}],...(COMPTE.actif?[["COMPTE",0,COMPTE.etat(),COMPTE.ouvre]]:[]),["PLEIN ÉCRAN",0,plein()?"OUI":"NON",()=>{$("full").click();sBouge()}],["RETOUR",0,"",retour]];
+ const plein=()=>document.body.classList.contains("fs"),reglages=()=>[["MUSIQUE","vm"],["BRUITAGES","vs"],["VOIX","vv"],["PUBLIC",0,S.public===0?"NON":"OUI",()=>{S.public=S.public===0?1:0;save();sBouge()}],["SANG",0,avecSang()?"OUI":"NON",()=>{S.sang=avecSang()?0:1;save();sBouge()}],...(COMPTE.actif?[["COMPTE",0,COMPTE.etat(),COMPTE.ouvre]]:[]),["PLEIN ÉCRAN",0,plein()?"OUI":"NON",()=>{$("full").click();sBouge()}],["SIGNALER UN BUG",0,"",()=>{sOk();SIGNAL.ouvre()}],["RETOUR",0,"",retour]];
  // Bouton du compte, gravé sur le socle de la statue de droite
  function plaque(){const e=COMPTE.etat(),oui=e!=="AUCUN",x=247,y=192;R("#000",x-1,y-1,48,17);R(oui?"#1c4c2c":"#6c3820",x,y,46,15);R(oui?"#48b468":"#d89048",x,y,46,1);R(oui?"#0c2414":"#381808",x,y+14,46,1);T("p","COMPTE",x+23,y+4,e==="À CHOISIR"?JAUNE:BLANC);zone(x-8,y-7,68,32,null,()=>{sOk();COMPTE.ouvre()})}
  function volume(k,v){v=Math.max(0,Math.min(10,v));if(mute)$("snd").click();$(k).value=v/10;$(k).dispatchEvent(new Event("input"));if(k==="vv")dire("fight");else sBouge()}
@@ -4044,9 +4068,9 @@ const TEMPLE=(()=>{
   else if(scene==="menu"&&ecran==="menu"){cadre();zone(30,24,56,64,null,()=>secret("G"));zone(234,24,56,64,null,()=>secret("D"));const L=lignes();if(cur>=L.length)cur=0;const pas=L.length>10?13.4:L.length>9?14.6:L.length>8?16:L.length>7?18:L.length>6?20:22,y0=L.length>10?54:L.length>9?55:L.length>8?56:L.length>7?58:L.length>6?62:69;
    L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}if(/^DÉFI/.test(s)&&(s==="DÉFI DU JOUR"||!L.some(x=>x[0]==="DÉFI DU JOUR"))&&!JOUR.fait(JOUR.numero())){const X=160+w/2+(on?26:9),Y=y+5+(t%50<8?-1:0);R("#000",X-5,Y-5,10,11);R("#d82424",X-4,Y-4,8,9);R("#fc7c60",X-4,Y-4,8,1);R("#fcfcfc",X-1,Y-3,2,4);R("#fcfcfc",X-1,Y+2,2,2)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC);const fl=FETES.ligne()[0];if(fl){R("#000",26,191,48,17);R("#6c3820",27,192,46,15);R("#d89048",27,192,46,1);R("#381808",27,206,46,1);T("p","CARTE",50,196,JAUNE);zone(4,185,80,39,null,()=>{sOk();fl[2]()})}if(COMPTE.actif){plaque();if(!trans&&(COMPTE.du()||!surprise&&(S.combats||0)>2))COMPTE.propose()}}
   else if(scene==="menu"&&ecran==="options"){cadre();T("fa","OPTIONS",160,58,OR);
-   reglages().forEach(([s,k,v],i)=>{const on=i===cur,y=(COMPTE.actif?76:80)+i*(COMPTE.actif?15:16),st=on?JAUNE:BLANC;if(on)main(84,y+4);T("p",s,98,y,st,-1);
-    if(k){const n=barres(k);for(let b=0;b<10;b++){R("#000",162+b*6,y-1,5,9);R(b<n?(on?"#fcb430":"#b4b4c8"):"#30303c",163+b*6,y,4,7);zone(162+b*6,y-6,6,COMPTE.actif?15:16,()=>vise(i),()=>{vise(i);volume(k,b+1===n?b:b+1)})}zone(76,y-6,86,COMPTE.actif?15:16,()=>vise(i),()=>vise(i))}
-    else{T("p",v,222,y,st,1);zone(76,y-6,148,COMPTE.actif?15:16,()=>vise(i),()=>{vise(i);valide()})}});T("p",COMPTE.enligne()?"PARTIE GARDÉE ICI ET EN LIGNE":gardee?"SAUVEGARDE AUTOMATIQUE":"CE NAVIGATEUR REFUSE DE SAUVEGARDER",160,202,gardee?GRIS:JAUNE);T("p","GAUCHE ET DROITE POUR RÉGLER",160,213,GRIS)}
+   reglages().forEach(([s,k,v],i)=>{const on=i===cur,y=(COMPTE.actif?77:79)+i*(COMPTE.actif?14:15),st=on?JAUNE:BLANC;if(on)main(84,y+4);T("p",s,98,y,st,-1);
+    if(k){const n=barres(k);for(let b=0;b<10;b++){R("#000",162+b*6,y-1,5,9);R(b<n?(on?"#fcb430":"#b4b4c8"):"#30303c",163+b*6,y,4,7);zone(162+b*6,y-6,6,COMPTE.actif?14:15,()=>vise(i),()=>{vise(i);volume(k,b+1===n?b:b+1)})}zone(76,y-6,86,COMPTE.actif?14:15,()=>vise(i),()=>vise(i))}
+    else{T("p",v,222,y,st,1);zone(76,y-6,148,COMPTE.actif?14:15,()=>vise(i),()=>{vise(i);valide()})}});T("p",COMPTE.enligne()?"PARTIE GARDÉE ICI ET EN LIGNE":gardee?"SAUVEGARDE AUTOMATIQUE":"CE NAVIGATEUR REFUSE DE SAUVEGARDER",160,202,gardee?GRIS:JAUNE);T("p","GAUCHE ET DROITE POUR RÉGLER",160,213,GRIS)}
   else if(scene==="menu"&&ecran==="niveau"){const L=rangs(),dur=L[cur][0]==="CAUCHEMAR";cadre(dur);
    T("fa",apresNiv.hist?"HISTOIRE":apresNiv.nom||"NIVEAU",160,58,OR);const TX=apresNiv.texte,y0=TX?82+TX.length*12:L.length>4?81:L.length>3?86:94,pasY=L.length>4?21:24;if(TX){TX.forEach((s,i)=>T("p",s,160,77+i*12,i===TX.length-1?JAUNE:BLANC));}L.forEach(([s,,,coche],i)=>{const on=i===cur;if(coche)return ligneRage(s,i,on);const y=(L[L.length-1][3]?76:y0)+i*(L[L.length-1][3]?19:pasY),w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?s==="CAUCHEMAR"?TERREUR:FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}zone(92,y-5,136,pasY,()=>vise(i),()=>{vise(i);valide()})});
    zone(120,186,80,20,null,retour);T("p","RETOUR",160,190,GRIS);T("p",L[cur][1],160,213,BLANC)}
@@ -4449,8 +4473,8 @@ const BAS=(()=>{
   // Bouton menu, entre les deux barres de vie
   if(GRAND.jeu()){R("#000",285,6,24,16);R("#7c7c94",286,7,22,14);R("#242438",287,8,20,12);for(let i=0;i<3;i++)R("#fcd848",292,11+i*3,10,1);zone(272,0,48,30,null,()=>ouvre(true))}
   if(scene==="fight"||scene==="fatal"||scene==="defi"){R("#000",149,8,22,14);R("#7c7c94",150,9,20,12);R("#242438",151,10,18,10);for(let i=0;i<3;i++)R("#fcd848",155,12+i*3,10,1);zone(136,0,48,32,null,()=>ouvre(true))}
-  if(menuOuvert){Z=[];const HH=H();c.fillStyle="#000b";c.fillRect(0,0,320,HH);const bh=g?46:38,P=options(),y1=Math.floor((HH-P.length*bh)/2)+8;T("fa","MENU",160,y1-24,FEU);P.forEach(([l],i)=>{DALLES.texte(l,i,50,y1+i*bh,220,bh,i===cm,false);zone(50,y1+i*bh,220,bh,()=>{cm=i},()=>{cm=i;options()[i][1]()})})}}
- const options=()=>[["REPRENDRE",()=>ouvre(false)],...(JOUR.peut()?[["RECOMMENCER",()=>{menuOuvert=false;JOUR.recommence()}]]:[]),[mute?"SON : NON":"SON : OUI",()=>$("snd").click()],[document.body.classList.contains("fs")?"QUITTER LE PLEIN ÉCRAN":"PLEIN ÉCRAN",()=>$("full").click()],["RETOUR AU MENU",()=>{menuOuvert=false;menu()}]];
+  if(menuOuvert){Z=[];const HH=H();c.fillStyle="#000b";c.fillRect(0,0,320,HH);const P=options(),bh=Math.min(g?46:38,Math.floor((HH-34)/P.length)),y1=Math.floor((HH-P.length*bh)/2)+8;T("fa","MENU",160,y1-24,FEU);P.forEach(([l],i)=>{DALLES.texte(l,i,50,y1+i*bh,220,bh,i===cm,false);zone(50,y1+i*bh,220,bh,()=>{cm=i},()=>{cm=i;options()[i][1]()})})}}
+ const options=()=>[["REPRENDRE",()=>ouvre(false)],...(JOUR.peut()?[["RECOMMENCER",()=>{menuOuvert=false;JOUR.recommence()}]]:[]),[mute?"SON : NON":"SON : OUI",()=>$("snd").click()],[document.body.classList.contains("fs")?"QUITTER LE PLEIN ÉCRAN":"PLEIN ÉCRAN",()=>$("full").click()],["SIGNALER UN BUG",()=>{menuOuvert=false;SIGNAL.ouvre()}],["RETOUR AU MENU",()=>{menuOuvert=false;menu()}]];
  function ouvre(v){menuOuvert=v;cm=0;son(()=>tone(260,.08,"square",.14))}
  function vise(i){if(i!==cur){cur=i;son(()=>tone(330,.05,"square",.14))}}
  // Après PASSER, un court délai évite qu'un double appui joue un coup sans le vouloir.
@@ -5594,7 +5618,7 @@ const TROCS=(()=>{
  const bip=()=>{if(ac&&!mute){BUS=SFX;tone(150,.15,"square",.08)}};
  addEventListener("keydown",e=>{if($e.hidden)return;e.stopImmediatePropagation();if(e.key==="Escape")ferme()},true);
  addEventListener("hashchange",adresse);
- return{demande,titre:titreR,ouvre,code,passe:passe_,codeDefi,litDefi,adresse,arrive,resultat,lit,ecrit,attend:()=>!!recue}})();
+ return{fenetre:{montre,el,bouton,ferme,info,bas,refus},demande,titre:titreR,ouvre,code,passe:passe_,codeDefi,litDefi,adresse,arrive,resultat,lit,ecrit,attend:()=>!!recue}})();
 // ---------- Défi du jour : le même pour tout le monde, choisi par la date, sans serveur ----------
 // REGLES et RIVAUX passent tous une fois avant de revenir. Changer ces listes change les défis à venir : tous les potes doivent alors avoir la même version.
 // Sauvegarde : S.jourok[jour] = essais au moment de la réussite, S.jouressais[jour] = essais faits, S.jourmot = dernier résultat à envoyer. Jour = nombre de jours depuis 1970, à l'heure du téléphone.
@@ -6722,6 +6746,56 @@ pli:{txt:["Pli a gagné. Le musée veut l'encadrer. Pli préfère la fenêtre ou
   else{fondu("#48304c","#6c4860","#48304c");R_("#6c4028",0,138,320,42);R_("#9c6440",0,138,320,2);R_("#000",24,30,70,90);for(let i=0;i<3;i++){R_("#8c5830",26,32+i*30,66,26);for(let j=0;j<8;j++)R_(["#d83c30","#2c6cb4","#fcb430","#48a060","#9c5cb8"][(i*3+j)%5],29+j*8,36+i*30+j%3*3,6,22-j%3*3)}["sacha","estelle"].forEach((id,i)=>A__(id,i?276:226,176,-1));A__("thibault",124,176,1);R_("#000",150,140,48,36);R_("#d83c50",152,142,44,34);R_("#fc8c98",152,142,44,4);const y=e<150?30+e*.7+Math.sin(e/9)*4:136,x=174+(e<150?Math.sin(e/14)*22*(1-e/150):0);c.save();c.translate(x,y);c.rotate(e<150?Math.sin(e/11)*.7:0);R_("#000",-9,-7,18,13);R_("#fcecd0",-8,-6,16,11);for(let i=0;i<3;i++)R_("#6c5470",-5,-4+i*3,10-i*2,1);c.restore();if(e>160&&e<330)bulle("Installe-toi.",128,46)}}}});
 const halo__=(x,y,r,k)=>{c.save();for(let i=3;i>0;i--){c.globalAlpha=.13;O_(k,x,y,r*i/2.2)}c.restore()},A__=(id,x,y,d)=>sprite(c,id,x,y,"garde",pas(id,"garde",x*3),d);
 DOUBLE=CONTES.habit;
+// ---------- La version du jeu ----------
+// AAAAMMJJ-HHMM, heure de Paris. Posée toute seule par site.py et lien.py au moment de publier : ne pas la changer à la main, ni changer la forme de cette ligne.
+const VERSION="20270101-0020";
+// ---------- Signaler un bug : prépare un message, le joueur choisit lui-même à qui l'envoyer ----------
+// Le jeu est public : ne JAMAIS écrire ici de numéro, d'adresse ni de nom à qui écrire. Le message ne contient ni le prénom ni l'e-mail du joueur.
+const SIGNAL=(()=>{
+ const {montre,el,bouton,ferme,info,refus}=TROCS.fenetre,CHEMIN=[],MODES={cpu:"contre l'ordi",duel:"duel à 2",tour:"tournoi",surv:"survie",amis:"tournoi entre amis",hist:"histoire",defi:"défi à distance"},SCENES={titre:"écran titre",vs:"avant le combat",fight:"combat",fatal:"fin du combat",fin:"scène de fin",hist:"histoire",tableau:"tableau du tournoi",roue:"roue de Jim",defi:"défi à distance"};
+ let modele="",texte="",cote=0;
+ try{const u=navigator.userAgentData;if(u&&u.getHighEntropyValues)u.getHighEntropyValues(["model","platformVersion"]).then(x=>{modele=[x.model,(u.platform+" "+String(x.platformVersion||"").split(".")[0]).trim()].filter(Boolean).join(", ")}).catch(()=>{})}catch(e){}
+ function ou(){if(scene==="menu"){const e=TEMPLE.ou().trim().split(" ");return"menu "+(e[0]==="niveau"?e.slice(2).join(" ").toLowerCase():e[0]==="menu"?"principal":e[0])}if(scene==="select")return"choix du combattant";
+  const s=SCENES[scene]||scene;return["vs","fight","fatal"].includes(scene)&&G&&F[G.p1]&&F[G.p2]?`${s}, ${F[G.p1].n} contre ${F[G.p2].n}${G.round&&scene!=="vs"?", manche "+G.round:""}, ${G.jour?"défi du jour":MODES[G.mode]||G.mode}${G.enr?", mode rage":""}, ${(A[arena]||["?"])[0]}`:s}
+ function appareil(){const a=navigator.userAgent,m=r=>(r.exec(a)||[])[1],v=m(/OS (\d+[_.]\d+)[^)]*like Mac/),nav=[["Samsung Internet",/SamsungBrowser\/(\d+)/],["Opera",/OPR\/(\d+)/],["Edge",/Edg(?:A|iOS)?\/(\d+)/],["Firefox",/(?:Firefox|FxiOS)\/(\d+)/],["Chrome",/(?:Chrome|CriOS)\/(\d+)/],["Safari",/Version\/(\d+[.\d]*).*Safari/]].find(([,r])=>r.test(a)),
+   base=v?(/iPad/.test(a)?"iPad":"iPhone")+", iOS "+v.replace("_","."):modele||(m(/(Android [^;)]+(?:; [^;)]+)?)/)||navigator.platform||"inconnu").replace(/; K$/,"").replace("; ",", ");
+  return base+(nav?", "+nav[0]+" "+m(nav[1]):"")+(/Instagram|FBAN|FBAV|Snapchat|TikTok/i.test(a)?", dans une autre appli":"")}
+ const jour=v=>v.replace(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/,"$3/$2/$1, $4 h $5"),il=d=>{const n=Math.round((Date.now()-d)/6e4);return n<1?"à l'instant":n<60?"il y a "+n+" min":n<2880?"il y a "+Math.round(n/60)+" h":"il y a "+Math.round(n/1440)+" jours"};
+ function message(){const P=PANNES.liste().sort((a,b)=>b.d-a.d).slice(0,3),q=texte.trim(),avant=CHEMIN.slice(-5,-1).reverse();
+  return["BUG DANS MORTAL CHIFOUMI",...(q?["Ce qui s'est passé : "+q]:[]),"Écran : "+(CHEMIN[CHEMIN.length-1]||ou()),...(avant.length?["Juste avant : "+avant.join(" < ")]:[]),
+   ...(P.length?P.map(p=>`Panne notée ${il(p.d)}${p.n>1?" ("+p.n+" fois)":""} : ${p.m} [${p.l}] ${p.o}`):["Panne notée : aucune"]),
+   "Téléphone : "+appareil(),`Taille : ${innerWidth} x ${innerHeight}, ${innerHeight>innerWidth?"debout":"couché"}, x${Math.round((devicePixelRatio||1)*100)/100}`,
+   `Jeu : version du ${jour(VERSION)}, ${window.claude?"lien Claude":APPLI.site?APPLI.posee()?"site, icône installée":"site":"fichier"}`,`Combats : ${S.combats||0}. Sauvegarde : ${gardee?"oui":"refusée"}${COMPTE.actif?". Compte : "+COMPTE.etat().toLowerCase():""}. Réseau : ${navigator.onLine===false?"non":"oui"}`].join("\n")}
+ function boutons(retour,dit){
+  const wa=el("a","Envoyer sur WhatsApp",{target:"_blank",rel:"noopener"}),pose=()=>{wa.href="https://wa.me/?text="+encodeURIComponent(message())};pose();wa.addEventListener("pointerdown",pose);wa.addEventListener("click",()=>{pose();info.textContent="Choisis à qui l'envoyer dans WhatsApp. Merci !"});cote=pose;
+  let ok=!!navigator.share&&!refus.b;try{if(ok&&navigator.canShare)ok=navigator.canShare({text:"a"})}catch(e){ok=false}
+  return[wa,...(ok?[bouton("Autre appli",async()=>{try{await navigator.share({text:message()});info.textContent="Message envoyé. Merci !"}catch(e){if(e&&e.name==="AbortError")return;refus.b=1;dit("Le partage est refusé ici. Passe par WhatsApp ou copie le message.")}})]:[]),
+   bouton("Copier le message",async()=>{try{await navigator.clipboard.writeText(message());info.textContent="Message copié. Colle-le dans la discussion."}catch(e){info.textContent="La copie est refusée ici. Passe par WhatsApp."}}),retour]}
+ function ouvre(dit=""){note();const i=el("input","",{id:"bug-quoi",maxLength:200,autocomplete:"off",placeholder:"Facultatif",enterKeyHint:"done",value:texte}),l=el("label","Qu'est-ce qui s'est passé ?",{htmlFor:"bug-quoi"});
+  i.oninput=()=>{texte=i.value;cote()};i.onkeydown=e=>{if(e.key==="Enter")i.blur()};
+  montre("SIGNALER UN BUG",[l,i,el("p","Le message donne aussi ton téléphone, ton écran et la panne. Rien ne part tout seul.")],boutons(bouton("Retour",ferme),ouvre),typeof dit==="string"&&dit||(innerHeight<420?"":"Envoie-le au pote qui t'a donné le jeu."))}
+ // L'image s'est arrêtée (voir PANNES)
+ function fige(dit=""){note();montre("OUPS, LE JEU A PLANTÉ",[el("p",gardee?"Ta partie est gardée. Relance le jeu, et envoie le bug au pote qui te l'a donné.":"Relance le jeu, et envoie le bug au pote qui te l'a donné.")],boutons(bouton("Relancer le jeu",()=>location.reload()),fige),typeof dit==="string"?dit:"")}
+ function note(){let x="";try{x=ou()}catch(e){return}if(CHEMIN[CHEMIN.length-1]!==x){CHEMIN.push(x);if(CHEMIN.length>8)CHEMIN.shift()}}
+ setInterval(note,700);
+ return{ou,ouvre,fige,message}})();
+// ---------- Nouvelle version : si le jeu est resté ouvert pendant une mise à jour, une fenêtre propose de le recharger ----------
+// Sur le site seulement (la page Claude se met à jour toute seule). version.txt, écrit par site.py, contient la VERSION en ligne.
+// On télécharge d'abord la nouvelle version en silence, puis on propose, et seulement au menu principal : jamais pendant un combat.
+const MAJ=(()=>{
+ const PAGE=new URL("./",location.href).href,{montre,el,bouton,ferme}=TROCS.fenetre,FENETRES=["defi","echange","joueur","compte","installer","photo"];
+ let prete="",vuA=0,tard=0,occupe=false,calme=0;const essai=v=>{try{return v?sessionStorage.setItem("fatalchifoumi-maj",v):sessionStorage.getItem("fatalchifoumi-maj")}catch(e){return""}};
+ async function verifie(){if(!APPLI.site||occupe||prete||document.hidden||navigator.onLine===false||Date.now()-vuA<6e5)return;occupe=true;vuA=Date.now();
+  try{const r=await fetch(PAGE+"version.txt",{cache:"no-store"}),v=r.ok?(await r.text()).trim():"";
+   if(/^\d{8}-\d{4}$/.test(v)&&v>VERSION&&essai()!==v&&await telecharge(v))prete=v}catch(e){}occupe=false}
+ // Range la nouvelle page là où sw.js la cherche : le rechargement marche alors même avec peu de réseau.
+ async function telecharge(v){const r=await fetch(PAGE,{cache:"reload"});if(!r.ok)return false;const copie=r.clone();if(!(await r.text()).includes('const VERSION="'+v+'"'))return false;
+  try{for(const k of await caches.keys())if(k.startsWith("mortal-chifoumi-"))await(await caches.open(k)).put(PAGE,copie.clone())}catch(e){}return true}
+ const libre=()=>scene==="menu"&&TEMPLE.ou().startsWith("menu ")&&FENETRES.every(i=>$(i).hidden)&&!BRAVOS.length&&!CARTES.ouvert()&&!document.hidden;
+ function propose(){if(!prete||!gardee||Date.now()<tard||!libre()){calme=0;return}if(++calme<3)return;calme=0;tard=Date.now()+36e5;
+  montre("NOUVELLE VERSION",[el("p","Le jeu a été mis à jour pendant qu'il était ouvert. Recharge-le pour en profiter."),el("p","C'est rapide, et ta partie est gardée.")],[bouton("Recharger",()=>{essai(prete);location.reload()}),bouton("Plus tard",ferme)])}
+ if(APPLI.site){setTimeout(verifie,15e3);setInterval(verifie,9e5);setInterval(propose,700);addEventListener("online",()=>setTimeout(verifie,2000));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(verifie,1000)})}
+ return{verifie(){vuA=0;return verifie()},prete:()=>prete}})();
 titre();draw();DEFI.adresse();TROCS.adresse();NUAGE.ouvre();COMPTE.demarre();PHOTO.cherche();
 Object.assign(LISTE,LISTE_M);LISTE.yeti=LISTE_YETI;LISTE.roi=LISTE_ROI;SAISON.pose();
 for(const k in PLUSDUO)DUO[k]=DUO[k].concat(PLUSDUO[k]);
