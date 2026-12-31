@@ -2584,7 +2584,7 @@ const SAISON=(()=>{
   ligne(){for(const s of SAISONS)if(ouverte(s))chargeSP(s.boss);const s=cours();if(!s)return[];const p=pas(s),r=reste();return[["LA SAISON",p>9?s.court+" : 10 SUR 10 !":p>8?s.leM+" T'ATTEND AU BOUT DU CHEMIN":s.court+" : ÉTAPE "+(p+1)+", "+(r?(r+1)+" JOURS":"DERNIER JOUR !"),()=>TEMPLE.saison()]]},
   // Appelé une fois, quand tous les mois sont écrits : dialogues avec chaque combattant et annonces
   pose(){for(const s of SAISONS){const n=F[s.boss].n;for(const id of Object.keys(F)){if(SAISONS.some(x=>x.boss===id))continue;const k=[id,s.boss].sort().join(" "),m=x=>x.replace(/\$/g,F[id].n).replace(/@/g,n);DUO[k]=[...(DUO[k]||[]),...(s.duo[id]||[]),...s.duo.tous].map(m);EGAL[k]=[...(EGAL[k]||[]),...s.egal].map(m)}
-   for(let y=s.de;y<s.de+6;y++)NOUVELLES.push({k:"saison-"+s.k+y,du:y*1e4+s.mois*100+1,au:y*1e4+s.mois*100+31,titre:s.nom,lignes:s.lignes,bouton:["VOIR LE CHEMIN",a=>a.saison()],dessin:s.dessin})}}}})();
+   for(let y=s.de;y<s.de+6;y++)NOUVELLES.push({vite:1,k:"saison-"+s.k+y,du:y*1e4+s.mois*100+1,au:y*1e4+s.mois*100+31,titre:s.nom,lignes:s.lignes,bouton:["VOIR LE CHEMIN",a=>a.saison()],dessin:s.dessin})}}}})();
 // ---------- Février, la saison des glaces : l'arène « Temple de la Chope » ----------
 A.push(["Temple de la Chope","#0c2448","#90d8fc",[262,330,392,494,392,330,294,247]]);const GLACE=A.length-1;
 const glaconV=(x,y,w,h,k=1)=>{L_("#041024",3,x-w/2,y,x-w/2+4,y-h,x+w/2-3,y-h-2,x+w/2,y,x-w/2,y);c.save();c.globalAlpha=.42*k;P_("#90d8fc",x-w/2,y,x-w/2+4,y-h,x+w/2-3,y-h-2,x+w/2,y);c.globalAlpha=.9*k;P_("#fcfcfc",x-w/2,y,x-w/2+4,y-h,x-w/2+7,y-h,x-w/2+3,y);P_("#d8fcfc",x-w/2+4,y-h,x+w/2-3,y-h-2,x+w/2-5,y-h+2,x-w/2+5,y-h+3);c.globalAlpha=.5*k;P_("#4890d8",x+w/2-5,y-h+2,x+w/2-3,y-h-2,x+w/2,y,x+w/2-5,y);L_("#fcfcfc",1,x+w*.1,y-h+5,x-w*.12,y-h*.62,x+w*.02,y-h*.4);L_("#fcfcfc",1,x+w*.28,y-h*.35,x+w*.12,y-h*.12);c.restore()};
@@ -3799,7 +3799,7 @@ const APPLI=(()=>{
 //  k : son nom, jamais réutilisé (gardé dans S.nouvelles[k] une fois vue) ; du, au : dates AAAAMMJJ (du = jour de la mise en ligne, au = dernier jour où on l'annonce) ;
 //  titre : 26 signes au plus ; lignes : 3 au plus, 48 signes chacune ; bouton : [mot, api => ...] avec api.combattre(id), api.histoire(id), api.boutique(), api.album(id), api.menu() ;
 //  dessin(e, o) : facultatif, cadre de 296 x 104 (origine en haut à gauche), e = images depuis l'ouverture, o.perso(id,x,y,anim,sens,noir), o.coup(n,f) joue f une seule fois à l'image n. avant() : facultatif, pour préparer les images de cartes (CARTES.face) hors du cadre.
-// Une par une, au premier retour au menu, une seule fois par joueur. Les plus anciennes d'abord.
+// Une par une, au premier retour au menu, une seule fois par joueur. Les plus anciennes d'abord, sauf vite (2 puis 1) : ce qui vient d'ouvrir passe devant.
 const NOUVELLES=[
  {k:"journal-textes",du:20261231,au:20270228,titre:"300 FAUSSES NOUVELLES !",lignes:["PLUS DE 300 NOUVEAUX TEXTES DANS LE JOURNAL !","APRÈS UN COMBAT, TOUCHE « JOURNAL » ET","ENVOIE LA UNE À TON POTE. IL VA ADORER."],bouton:["AU COMBAT",a=>a.menu()],
   dessin(e,o){R_("#3c1008",0,0,296,104);c.save();c.globalAlpha=.3;for(let i=0;i<14;i++){const a=i*.449+t/110;P_("#fcb430",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.restore();
@@ -3814,7 +3814,7 @@ const NOUVELLES=[
    if(e>70)CARTES.cadreOr(38,6,220,92);else R_("#6c3820",38,6,220,92);R_("#48241a",44,12,208,80);["estelle3","sacha3","babass3","thibault3","jim3"].forEach((k,i)=>{if(e>12+i*11)CARTES.dessine(CARTES.DE[k],48+i*40.5,25,.52,i*30)});if(e>70)CARTES.coinsOr(38,6,220,92);
    for(let i=0;i<5;i++)o.coup(12+i*11,()=>hit(.06,3500+i*300,.4));o.coup(70,()=>{[523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.4,"square",.08),i*80))});
    if(e>70&&e<84){c.save();c.globalAlpha=1-(e-70)/14;R_("#fcfcd8",0,0,296,104);c.restore()}}},
- {k:"claude-pli",du:20270101,au:20270331,titre:"DEUX NOUVEAUX COMBATTANTS",lignes:["ROBOT IA, UN ÉCRAN QUI A TOUJOURS UNE RÉPONSE.","PLI, UNE FEUILLE QUI NE SE LAISSE PAS PLIER.","2 HISTOIRES, 20 CARTES ET UN RAYON CHEZ JIM."],bouton:["LES ESSAYER",a=>a.combattre("claude")],
+ {vite:2,k:"claude-pli",du:20270101,au:20270331,titre:"DEUX NOUVEAUX COMBATTANTS",lignes:["ROBOT IA, UN ÉCRAN QUI A TOUJOURS UNE RÉPONSE.","PLI, UNE FEUILLE QUI NE SE LAISSE PAS PLIER.","2 HISTOIRES, 20 CARTES ET UN RAYON CHEZ JIM."],bouton:["LES ESSAYER",a=>a.combattre("claude")],
   dessin(e,o){const vu=e>78;o.coup(1,()=>{for(let i=0;i<8;i++)later(()=>kickDrum(.35+i*.05),i*150)});o.coup(78,()=>{hit(.5,1800,.7);kickDrum(1);[523,659,784,1047,1319].forEach((f,i)=>later(()=>tone(f,.5,"triangle",.14),i*90))});
    R_("#101030",0,0,148,104);R_("#3c1840",148,0,148,104);c.save();c.globalAlpha=vu?.5:.16;for(let i=0;i<12;i++){const a=i*.524+t/110;P_("#90fcd8",74,60,74+Math.cos(a)*190,60+Math.sin(a)*190,74+Math.cos(a+.24)*190,60+Math.sin(a+.24)*190)}c.restore();
    c.save();c.beginPath();c.rect(148,0,148,104);c.clip();R_("#3c1840",148,0,148,104);c.globalAlpha=vu?.5:.16;for(let i=0;i<12;i++){const a=i*.524-t/110;P_("#fcb430",222,60,222+Math.cos(a)*190,60+Math.sin(a)*190,222+Math.cos(a+.24)*190,60+Math.sin(a+.24)*190)}c.restore();
@@ -3910,7 +3910,7 @@ const TEMPLE=(()=>{
  // Puis, du 1er au 10 janvier 2027, le 6 devient 7 (S.offert.an27)
  const paquetDu=()=>{if(surprise)return"";const d=new Date(),n=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),q=objet(S.offert)?S.offert:{};if(TROCS.attend())return"";if(n<=20270110){if(!q.noel26&&n>=NOEL26)return"noel";if(!q.an27&&n>=20270101)return"an"}return nouvelle(n)?"nouv":""};
  // ----- Les nouveautés (liste NOUVELLES, plus haut) : une page de pierre, une seule fois par joueur (S.nouvelles[k]) -----
- const nouvelle=n=>NOUVELLES.filter(q=>n>=q.du&&n<=(q.au||99999999)&&!(objet(S.nouvelles)&&S.nouvelles[q.k])).sort((a,b)=>a.du-b.du)[0],
+ const nouvelle=n=>NOUVELLES.filter(q=>n>=q.du&&n<=(q.au||99999999)&&!(objet(S.nouvelles)&&S.nouvelles[q.k])).sort((a,b)=>(b.vite||0)-(a.vite||0)||a.du-b.du)[0],
   ouvreNouv=()=>{const d=new Date();return{q:"nouv",k:2,t0:t,n:nouvelle(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()),faits:new Set}},
   API_N={combattre(id){const i=ORDRE.indexOf(id);if(i>=0)sel=i;pick("cpu")},histoire(id){fondu(()=>{placeHeros();const i=CONTES.ORDRE.indexOf(id);if(i>=0)cur=i})},boutique:()=>laBoutique(),saison:()=>laSaison(),album(id){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ouvre("album")},menu:()=>fondu(()=>menu())};
  function valideNouv(){const q=paq.n;if(t-paq.t0<30)return;S.nouvelles={...(objet(S.nouvelles)?S.nouvelles:{}),[q.k]:1};save();if(cur||!q.bouton){sRet();return API_N.menu()}sOk();flash=20;q.bouton[1](API_N)}
@@ -5000,7 +5000,8 @@ const JOURNAL=(()=>{
  // Écrit une fois par combat : rouvrir le journal montre la même une
  function ecrit(q){if(q.une)return q.une;const v=q.nom,p=q.nomE,sit=v===p?"miroir":q.champion?"champion":q.doux?"doux":q.fannie?"fannie":q.reste<=34?"remonte":q.egal>=3?"long":"";
   const perso=[...(PERD[q.ide]?PERD[q.ide](p):[]),...(GAGNE[q.id]?GAGNE[q.id](v):[])];let L=sit&&(sit==="miroir"||sit==="champion"||Math.random()<.6)?UNES[sit](v,p,q):Math.random()<.65&&perso.length?perso:UNES.normal(v,p,q);
-  const [titre,sous]=au(L);
+  const bas=x=>[v,p].reduce((x,n)=>/^(Le |La |L')/.test(n)?x.replace(new RegExp("([a-zà-ÿ,] )"+n+"(?![a-zà-ÿ])","g"),(m,a)=>a+n[0].toLowerCase()+n.slice(1)):x,x); // « par le Yéti », « de l'Ombre »
+  const [titre,sous]=au(L).map(bas);
   const lieu=(A[q.arene]||[""])[0],debut=q.manches?`${q.manches} manche${q.manches>1?"s":""}${q.egal?`, dont ${q.egal} égalité${q.egal>1?"s":""}`:""}.`:"Une soirée que l'on racontera longtemps.";
   return q.une={titre,sous,corps:[(lieu?lieu+". ":"")+debut,au(TEMOINS),(q.arme?`${q.arme}. ${q.doux?BIS[0]:au(BIS)} `:"")+au(FINS)],dit:`${v} : ${q.motV}`,ditE:`${p} : ${q.motP}`,breves:[...BREVES].sort(()=>Math.random()-.5).sort((x,y)=>VUS.includes(x[1])-VUS.includes(y[1])).filter((x,i,T)=>T.findIndex(y=>y[0]===x[0])===i).slice(0,2).map(note),prix:au(PRIX),
    num:Math.max(1,S.ko||1),date:new Date(Date.now()+864e5).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}}
