@@ -752,7 +752,7 @@ const PUBLIC=(()=>{
 let last=0,du=0,dT=1;const PAS_=1000/60,pile=(e,n)=>e>=n&&e-dT<n;
 function draw(ts){ts=ts||0;
  if(ts<du-2)return requestAnimationFrame(draw);if(ts-du>100)du=ts;dT=1;du+=PAS_;while(ts>=du-2){dT++;du+=PAS_}const dt=temps(Math.min(100,ts-last||16));last=ts||0;
- t+=dT;cale();if(TEMPLE.image()){CARTES.image();dessineBravo();return requestAnimationFrame(draw)}const d0=t-(G.imp||-99),q=d0>=0&&d0<14?14-d0:0;
+ t+=dT;cale();if(CARTES.fige()){CARTES.image();return requestAnimationFrame(draw)}if(TEMPLE.image()){CARTES.image();dessineBravo();return requestAnimationFrame(draw)}const d0=t-(G.imp||-99),q=d0>=0&&d0<14?14-d0:0;
  const sx=(Math.random()-.5)*q|0,sy=(Math.random()-.5)*q|0;PUBLIC.bouge();camera(sx,sy);
  const a=A[arena],box=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  arene(arena,arena===8&&scene==="fatal"&&G.f&&G.f.f===DECO[8]?-1:d0);
@@ -4464,7 +4464,7 @@ const TEMPLE=(()=>{
   const a=actif(),b=!a&&BAS.actif(),h=a?HB():b?BAS.H():180;if(cv.height!==h){cv.height=h;if(!a)cv.style.cursor=""}
   document.body.classList.toggle("temple",a);document.body.classList.toggle("combat",b);if(b)document.body.style.setProperty("--h",h);if(a)dessine();return a}
  const logo=new Image;logo.src=IMG.a_petit;logo.alt="MORTAL CHIFOUMI";document.querySelector("h1").replaceChildren(logo);
- return{haut:id=>tenue(id),page:page_,torche,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),combattre(id){ORDRE=[...BASE,...CACHES.filter(visible)];trans=null;API_N.combattre(id)},ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),saison(){if(!trans)return laSaison();if(scene!=="menu"||ecran!=="menu")return;poseSaison();sc=null;trans={k:9}},paquet:()=>ecran==="paquet",heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
+ return{haut:id=>tenue(id),page:page_,torche,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),combattre(id){ORDRE=[...BASE,...CACHES.filter(visible)];trans=null;API_N.combattre(id)},calme:()=>!actif()||!trans&&!reveil&&!secoue,ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),saison(){if(!trans)return laSaison();if(scene!=="menu"||ecran!=="menu")return;poseSaison();sc=null;trans={k:9}},paquet:()=>ecran==="paquet",heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
 const choisir=TEMPLE.choisir,choisirLieu=TEMPLE.choisirLieu;
 function titre(){scene="titre";ui("")}
 function menu(){ouvreEux();CONTES.arrivent();integre();FETES.maj();if(DEFI.arrive())return;if(premier()&&!TROCS.attend())return premierCombat();if(COMPTE.du())surprise=1;if(!surprise&&ROUE.arrive()){surprise=1;return}gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("");if(TEMPLE.paquet()){surprise=1;return}const troc=TROCS.arrive();if(troc||!surprise){ROUE.auMenu(troc);if(CARTES.ouvert())surprise=1}CARTES.verse();if(!troc&&!surprise&&!CARTES.ouvert()&&CARTES.pagesDues())surprise=1}
@@ -5453,7 +5453,7 @@ const CARTES=(()=>{
  const doubles=()=>{reprise();return TOUTES.reduce((s,q)=>s+Math.max(0,nb(q.cle)-1),0)},aDonner=()=>{reprise();return TOUTES.filter(q=>nb(q.cle)>1).sort((x,y)=>y.r-x.r||x.n-y.n)},complet=()=>combien()>=TOTAL_();
  const manque=()=>TOUTES.filter(q=>visible(q.id)&&!nb(q.cle)),neuves=new Set,CHANCES=[55,30,15];
  const tire=(L,P)=>{const n=[0,1,2].map(r=>L.some(q=>q.r===r)?P[r]:0);let u=Math.random()*(n[0]+n[1]+n[2]),r=0;while(r<2&&(u>=n[r]||!n[r])){u-=n[r];r++}while(!n[r])r--;return rnd(L.filter(q=>q.r===r))};
- function range(q){reprise();const avant=nb(q.cle);S.cartes={...(objet(S.cartes)?S.cartes:{}),[q.cle]:avant?compte("parties",q.cle)+avant+1:1};neuves.add(q.cle);save();
+ function range(q){reprise();prepare(q);const avant=nb(q.cle);S.cartes={...(objet(S.cartes)?S.cartes:{}),[q.cle]:avant?compte("parties",q.cle)+avant+1:1};neuves.add(q.cle);save();
   verse();
   if(!avant&&complet()){annonce("ALBUM TERMINÉ !",S.collector?"LES "+TOTAL_()+" CARTES !":"TENUE "+TENUES.collector.n);S.collector=1;save()}return{q,neuve:!avant,n:avant+1}}
  // ----- Cadeau d'une page finie : 50 cailloux tout de suite, puis la page dorée et la phrase du combattant -----
@@ -5539,9 +5539,9 @@ const CARTES=(()=>{
  // ----- Ouverture du paquet, et carte en grand -----
  let O=null;const joli=s=>s.replace(/ ([!?:])/g,"\u00a0$1"),plie=(s,w)=>{const L=[];let l="";for(const m of joli(s).replace(/« /g,"«\u00a0").replace(/ »/g,"\u00a0»").split(" ")){const e=l?l+" "+m:m;if(l&&rendu("d",propre("d",e),BLANC).l>w){L.push(l);l=m}else l=e}L.push(l);return L};
  // Coupe en lignes de longueurs proches, pour ne pas laisser un mot seul
- const plis=(s,w)=>{let L=plie(s,w);if(L.length>1)for(let v=w-8;v>60;v-=8){const M=plie(s,v);if(M.length>L.length)break;L=M}return L};
+ const PLIS=new Map,plis=(s,w)=>{const k=w+s;let L=PLIS.get(k);if(L)return L;L=plie(s,w);if(L.length>1)for(let v=w-8;v>60;v-=8){const M=plie(s,v);if(M.length>L.length)break;L=M}if(PLIS.size>200)PLIS.clear();PLIS.set(k,L);return L};
  const DIRES={double:["Celle-là, je l'ai en double.","Ça se garde pour l'échange.","Encore ? Moi, je prends."],0:["Direct dans le classeur.","Une de plus au classeur !","Touche pas les bords."],1:["Pochette plastique, tout de suite !","Une rare ! Lave-toi les mains.","Celle-là, je te l'échange contre ma voiture."],2:["Personne ne respire dessus !","Une brillante ! Appelle un notaire.","Je pleure. Fais comme si de rien."]};
- function ouvre(g,suite){O={...g,suite,e:0,phase:"paquet",a:cv.height,dit:g.dit||rnd(DIRES[g.neuve?g.q.r:"double"])};son(()=>{hit(.12,1200,.5);sweep(300,180,.15,.15,"triangle",2000)})}
+ function ouvre(g,suite){O={...g,suite,e:0,phase:"paquet",a:cv.height,dit:g.dit||rnd(DIRES[g.neuve?g.q.r:"double"])};prepareTextes(O);son(()=>{hit(.12,1200,.5);sweep(300,180,.15,.15,"triangle",2000)})}
  function zoom(cle){neuves.delete(cle);O={q:DE[cle],n:nb(cle),neuve:false,e:0,phase:"zoom"};son(()=>{hit(.08,3500,.5);tone(784,.09,"triangle",.15)})}
  const DEB=84;
  function touche(){if(!O)return;if(O.phase==="paquet"){if(O.e<16)return;O.phase="ouvre";O.e=0;son(()=>{hit(.35,5200,.8);sweep(900,2600,.25,.1,"sawtooth",5000)});return}
@@ -5556,8 +5556,16 @@ const CARTES=(()=>{
   if(ouv&&!haut&&fixe+hJ+6<=cv.height-34){let Y=Math.max(10,y-(fixe+hJ+6)/2);for(const[s,st,f,dy]of L){T(f,s,x,Y,st);Y+=dy}const l=Math.max(...J.map(s=>rendu("d",propre("d",s),JAUNE).l)),X=Math.round(x-(l+C+10)/2);BAS.tete("jim",X,Y,C,(O.e-DEB)*1000/60,O.dit);J.forEach((s,i)=>T("d",s,X+C+10+l/2,Y+(hJ-J.length*14)/2+4+i*14,JAUNE));return}
   if(O.phase==="ouvre")plis("Jim : « "+O.dit+" »",w).forEach((s,i)=>{if(!i)L[L.length-1][3]=19;ajoute(s,JAUNE)});else if(O.n>1)L[L.length-1][3]=19,ajoute("TU L'AS "+O.n+" FOIS",GRIS,"p");
   const h=L.reduce((s,l)=>s+l[3],0);let Y=haut?y:y-h/2;for(const[s,st,f,dy]of L){T(f,s,x,Y,st);Y+=dy}}
+ // Derrière une carte, tout est presque noir : le jeu n'est dessiné qu'une fois, puis c'est une photo (gros gain sur téléphone). Nouvelle photo si l'écran tourne ou si la scène change.
+ const PH=document.createElement("canvas");let phCle="";const cleP=()=>[scene,gen,cv.height,innerWidth,innerHeight].join();
+ const fige=()=>{if(!O||!phCle||phCle!==cleP())return false;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";c.drawImage(PH,0,0);return true};
+ const photo=()=>{if(!TEMPLE.calme())return phCle="";const k=cleP();if(k===phCle)return;PH.width=cv.width;PH.height=cv.height;PH.getContext("2d").drawImage(cv,0,0);phCle=k};
+ // Les cartes gagnées sont peintes d'avance, une par une, pour ne pas bloquer l'animation au moment où elles sortent
+ const APEINDRE=[];let peintre=0;const peintTot=()=>{peintre=0;const f=APEINDRE[0];if(!f)return;if(!O||O.phase==="paquet"&&O.e>24){APEINDRE.shift();f()}if(APEINDRE.length)peintre=setTimeout(peintTot,120)};
+ const prepare=q=>{APEINDRE.push(()=>face(q),dos,paquet);if(!peintre)peintre=setTimeout(peintTot,400)};
+ const prepareTextes=o=>{const q=o.q,l=()=>cv.height>320?304:152;APEINDRE.push(()=>plis(q.titre,l()),()=>plis(q.mot,l()),()=>plis("Jim : « "+o.dit+" »",cv.height>320?304:116),()=>{if(O!==o)return;const{e,phase}=o,g=cv.height>320;c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(0,0,0,0);c.clip();o.phase="ouvre";o.e=DEB;try{textes(q,g?160:238,g?236:cv.height/2-6,g?304:152,g)}finally{o.phase=phase;o.e=e;c.restore()}});if(!peintre)peintre=setTimeout(peintTot,500)};
  function image_(){
-  if(!O)return;O.e++;if(O.phase==="page")return dessinePage();const q=O.q,HH=cv.height,e=O.e,grand=HH>320,fx=grand?88:8,fy=grand?14:Math.round((HH-204)/2),cx=160,cy=HH/2,ph=O.phase,fin=ph==="zoom"||e>=DEB;
+  if(!O){phCle="";return}photo();O.e++;if(O.phase==="page")return dessinePage();const q=O.q,HH=cv.height,e=O.e,grand=HH>320,fx=grand?88:8,fy=grand?14:Math.round((HH-204)/2),cx=160,cy=HH/2,ph=O.phase,fin=ph==="zoom"||e>=DEB;
   if(!face(q)){if(e>300){const f=O.suite;O=null;f&&f()}return}
   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;c.fillStyle=ph==="paquet"?`rgba(4,2,12,${Math.min(.88,e/14)})`:"rgba(4,2,12,.92)";c.fillRect(0,0,320,HH);
   const mx=fx+72,my=fy+102;
@@ -5653,7 +5661,7 @@ const CARTES=(()=>{
   ["casse",2,"Casse-Noisette","Mâchoire garantie deux ans, pièces et main-d'œuvre.",()=>{rayons("#8c1c2c","#d04048",32,34,14);pose("casse","victoire",3,32,84,.56);for(let i=0;i<14;i++)R_("#fcfcfc",(i*23)%64,(i*31)%78,1.8,1.8)}]];
  const SAISONC=Object.fromEntries(Object.entries(DES_SAISONS).map(([s,L])=>[s,L.map(([id,r,titre,mot,f],k)=>DE[s+k]={cle:s+k,s,id,k,r,n:s[0].toUpperCase()+(k+1),titre,mot,f})]));
  const deSaison=(s,k)=>{const q=SAISONC[s][k],n=nb(q.cle);S.cartes={...(objet(S.cartes)?S.cartes:{}),[q.cle]:n+1};neuves.add(q.cle);save();return{q,neuve:!n,n:n+1}};
- return{SAISON:SAISONC,deSaison,verse,pagesDues,revoir:id=>pageDoree([id],null,1),doree:id=>!!lesPages()[id],reste,cadreOr,coinsOr,MERCI:MERCI_,UNIQUE,ALBUM,TOUTES,DE,NP,get TOTAL(){return TOTAL_()},TROC,face,vignette,aDonner,donne,recoit,nb,combien,doubles,manque,complet,neuves,gagne,offre,troc,ouvre,zoom,dessine,vide,image:image_,ouvert:()=>!!O,plis,
+ return{SAISON:SAISONC,deSaison,verse,fige,pagesDues,revoir:id=>pageDoree([id],null,1),doree:id=>!!lesPages()[id],reste,cadreOr,coinsOr,MERCI:MERCI_,UNIQUE,ALBUM,TOUTES,DE,NP,get TOTAL(){return TOTAL_()},TROC,face,vignette,aDonner,donne,recoit,nb,combien,doubles,manque,complet,neuves,gagne,offre,troc,ouvre,zoom,dessine,vide,image:image_,ouvert:()=>!!O,plis,
   page:i=>ALBUM[i][0],connu:id=>visible(id),habits:()=>S.collector?["!collector"]:[],
   // Une scène qui s'enchaîne toute seule attend que la carte soit refermée
   apres(f){const g=gen;if(!O)return f();const s=O.suite;O.suite=()=>{s&&s();if(g===gen)f()}}}})();
@@ -8010,7 +8018,7 @@ neuve("casse",{n:"Remonté à bloc",ms:9600,go(o){const E=o.enfant;for(let i=0;i
 DOUBLE=CONTES.habit;
 // ---------- La version du jeu ----------
 // AAAAMMJJ-HHMM, heure de Paris. Posée toute seule par site.py et lien.py au moment de publier : ne pas la changer à la main, ni changer la forme de cette ligne.
-const VERSION="20270101-1603";
+const VERSION="20270101-2127";
 // ---------- Signaler un bug : prépare un message, le joueur choisit lui-même à qui l'envoyer ----------
 // Le jeu est public : ne JAMAIS écrire ici de numéro, d'adresse ni de nom à qui écrire. Le message ne contient ni le prénom ni l'e-mail du joueur.
 const SIGNAL=(()=>{
