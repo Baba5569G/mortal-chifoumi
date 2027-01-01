@@ -4015,7 +4015,7 @@ const TEMPLE=(()=>{
  // La boutique est plus haute quand le téléphone est debout
  const HAUTE=356,deboutB=()=>innerHeight>innerWidth*1.15,HB=()=>scene==="menu"&&ecran==="boutique"&&deboutB()?HAUTE:H;
  const fond=q=>c.drawImage(I["a_"+q+((t>>3)%5===0||(t>>2)%7===0?1:0)],0,0);
- function cadre(noir){fond("menu");FETES.mur();if(noir){c.save();c.globalCompositeOperation="multiply";R("#fc4848",0,0,W,H);c.restore();perso("ombre",51,187,"garde",1,"noir");perso("ombre",269,187,"garde",-1,"noir")}else{perso("babass",51,187,"victoire",1,"pierre",0,5);if(CADEAUX.on("babass"))CADEAUX.coupeMenu(51,187);if(S.grand)GRAND.petitCaillou(104,55,.75,{rx:Math.sin(t/60)});perso("thibault",269,187,"victoire",-1,"pierre",0,5)}torche(58,58);torche(262,58);c.drawImage(I.a_petit,38,2);FETES.devant()}
+ function cadre(noir){fond("menu");FETES.mur();if(noir){c.save();c.globalCompositeOperation="multiply";R("#fc4848",0,0,W,H);c.restore();perso("ombre",51,187,"garde",1,"noir");perso("ombre",269,187,"garde",-1,"noir")}else{perso("babass",51,187,"victoire",1,"pierre",0,5);if(S.grand)GRAND.petitCaillou(104,55,.75,{rx:Math.sin(t/60)});perso("thibault",269,187,"victoire",-1,"pierre",0,5)}torche(58,58);torche(262,58);c.drawImage(I.a_petit,38,2);FETES.devant()}
  // Bruitages du menu
  const son=f=>{if(!ac)return;BUS=SFX;f()},sBouge=()=>son(()=>{hit(.035,3200,.5);tone(587,.07,"triangle",.22);tone(1480,.03,"square",.03)}),sNon=()=>son(()=>{tone(185,.2,"square",.12);tone(196,.2,"square",.12);hit(.1,900,.5)}),sRet=()=>son(()=>{sweep(700,260,.16,.2,"triangle",2600);hit(.08,1600,.35)}),sOk=()=>son(()=>{sweep(196,98,.3,.25);hit(.25,1800,.6);kickDrum(.6);[587,830,1245,1870].forEach((f,i)=>tone(f,.7-i*.12,"triangle",.09-i*.015))});
  const zone=(x,y,w,h,vise,fn)=>Zs.push({x,y,w,h,vise,fn});
@@ -6367,7 +6367,7 @@ const CADEAUX=(()=>{
   estelle:{n:"ARRIVÉE AU GALOP",t:"ESTELLE ENTRE À CHEVAL, LES CAVALIERS AUX TROUSSES",d:1},
   claude:{n:"TROIS PETITS POINTS",t:"L'ADVERSAIRE RÉFLÉCHIT. ENFIN, ÇA SE VOIT.",d:1},
   pli:{n:"LE VOL DES GRUES",t:"ELLES PASSENT SALUER CHACUNE DE TES VICTOIRES",d:1},
-  babass:{n:"LE MAILLOT BRANDI",t:"SA CÉLÉBRATION, ET LA COUPE EN OR SUR LE MENU",d:1},
+  babass:{n:"LE MAILLOT BRANDI",t:"SA CÉLÉBRATION, FACE À TOUT LE STADE",d:1},
   thibault:{n:"TOURNÉE GÉNÉRALE",t:"QUAND THIBAULT GAGNE, TOUT LE PUBLIC TRINQUE",d:1},
   jim:{n:"LA CARTE MÂCHÉE",t:"PIÈCE UNIQUE. AUSSI DANS L'ALBUM, PAGE DE JIM.",d:1},
   aurelie:{n:"VIEUX FILM",t:"IMAGE RAYÉE, ET UN CLAP À CHAQUE MANCHE",d:0},
@@ -6413,9 +6413,7 @@ const CADEAUX=(()=>{
  function filme(){if(!on("arbitre"))return;if(scene==="vs"){nb=fin=P=0;return}if(scene==="fight"){const ko=Math.min(G.hp[0],G.hp[1])<=0;if(ko)fin+=dT;if(fin>64||t%2&&dT<2)return;const k=IM[nb%N]||(IM[nb%N]=Object.assign(document.createElement("canvas"),{width:320,height:180}));k.getContext("2d").drawImage(cv,0,0,320,180,0,0,320,180);nb++;return}
   if(!P)return;if(scene!=="fatal")return P=0;const n=Math.min(N,nb),i=(t-P)/5|0;if(i>=n)return P=0;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(IM[(nb-n+i)%N],0,0);for(let y=0;y<180;y+=3)R_("#00000030",0,y,320,1);for(const[x,y,w,h]of[[0,0,320,3],[0,177,320,3],[0,0,3,180],[317,0,3,180]])R_("#fcd848",x,y,w,h);R_("#000",6,26,128,18);R_("#fcd848",7,27,126,16);R_("#0c0c18",8,28,124,14);if(t%40<24)O_("#fc2424",17,35,4);ecrisP("ASSISTANCE VIDÉO",76,39);R_("#000",180,32,132,6);R_("#fcd848",181,33,130*i/n,4);c.restore()}
  const bouton=()=>on("arbitre")&&nb>10&&fin?[["🎥 Ralenti",()=>{P=t;sweep(900,250,.4,.15,"triangle",2500)}]]:[];
- // Babass : sur le menu, la coupe que tient sa statue devient en or
- function coupeMenu(x,y){const k=image("babass","or_3",F.babass.top),q=SP.babass.fr.or_3;if(!k)return;c.drawImage(k,Math.round(x)+q[4],Math.round(y)+q[5]);if(t%90<14){const a=Math.round(x)+q[4]+8,b=Math.round(y)+q[5]+9;R_("#fcfcfc",a-3,b,7,1);R_("#fcfcfc",a,b-3,1,7)}}
- return{L,gagne,regle,on,change,attente,galop,fete,scene:scene_,film,filme,bouton,coupeMenu}})();
+ return{L,gagne,regle,on,change,attente,galop,fete,scene:scene_,film,filme,bouton}})();
 // ---------- Le grand final : toute la bande contre le Caillou Tueur, un boss qui remplit l'écran ----------
 // Ouvert quand les huit histoires sont finies. Scène « hist », G.r = "grand", G.h.v = "geant" pendant le combat. S.grand : meilleur niveau terminé (1 à 3).
 // Chacun joue une manche à tour de rôle. Gagner : une fissure de plus. Perdre : le pote est assommé (deux d'un coup quand le Caillou est en colère).
@@ -8037,7 +8035,7 @@ neuve("casse",{n:"Remonté à bloc",ms:9600,go(o){const E=o.enfant;for(let i=0;i
 DOUBLE=CONTES.habit;
 // ---------- La version du jeu ----------
 // AAAAMMJJ-HHMM, heure de Paris. Posée toute seule par site.py et lien.py au moment de publier : ne pas la changer à la main, ni changer la forme de cette ligne.
-const VERSION="20270101-2345";
+const VERSION="20270101-2348";
 // ---------- Signaler un bug : prépare un message, le joueur choisit lui-même à qui l'envoyer ----------
 // Le jeu est public : ne JAMAIS écrire ici de numéro, d'adresse ni de nom à qui écrire. Le message ne contient ni le prénom ni l'e-mail du joueur.
 const SIGNAL=(()=>{
