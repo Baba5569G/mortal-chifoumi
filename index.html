@@ -2668,7 +2668,7 @@ function coupFatal(qui,n,vol){if(G.win&&!aDeux())return;const L=(S.fat&&S.fat[qu
 function bilan(muet){if(!muet&&(!G.win||aDeux())){reussi("ko");if(FANNIE())reussi("fannie");if((G.win?G.p1:G.p2)==="pieuvre")reussi("pieuvre");if(rang()===2&&solo())reussi("cauch")}
  if(S.ko>0)reussi("ko",muet);if(S.best>=5)reussi("surv",muet);if(S.tour)reussi("tour",muet);if(S.histoire&&Object.keys(S.histoire).length)reussi("hist",muet)}
 // Le bandeau qui annonce une récompense, par-dessus l'image
-function dessineBravo(){const q=BRAVOS[0];if(!q)return;if(scene==="titre"||CARTES.ouvert())return;if(!q.t0){q.t0=t;const g=ac&&BUS;if(g){BUS=SFX;[659,784,988,1319].forEach((f,i)=>setTimeout(()=>tone(f,.18,"square",.09),i*80))}}
+function dessineBravo(){const q=BRAVOS[0];if(!q)return;if(scene==="titre"||CARTES.ouvert()||TEMPLE.bossPret())return;if(!q.t0){q.t0=t;const g=ac&&BUS;if(g){BUS=SFX;[659,784,988,1319].forEach((f,i)=>setTimeout(()=>tone(f,.18,"square",.09),i*80))}}
  const e=t-q.t0;if(e>290){BRAVOS.shift();return}const {T,JB,BL,R}=TEMPLE,y=Math.round(e<14?-40+e*4.7:e>276?26-(e-276)*4.7:26);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;
  R("#000",32,y-1,256,36);R("#fcd848",33,y,254,34);R("#000",34,y+1,252,32);R("#48241a",35,y+2,250,30);R("#6c3820",35,y+2,250,1);T("p",q.a,160,y+8,JB);T("p",(q.k?"":"DÉBLOQUÉ : ")+q.b,160,y+21,BL)}
 // ---------- LES SAISONS : un mois, une arène, un chemin de dix étapes, cinq cartes et un boss ----------
@@ -2698,10 +2698,15 @@ const SAISON=(()=>{
   const k=B?B.k:cle(s),p=pas(s,k),v=B?p===9?10:p:p<9?Math.min(9,p+(jour?2:1)):p;if(v<=p)return"";
   for(let i=p;i<v;i++)donne(s,i);S.saison={...lis(),[k]:v};avance=1;
   return v===10?JOUABLES[s.boss]?`Saison terminée ! ${F[s.boss].n} est à toi.`:"Saison terminée !":v===9?`Dernière étape : ${s.le} t'attend !`:`${s.court[0]+s.court.slice(1).toLowerCase()} : étape ${v} sur 10.`}
- const ouvre=()=>{menu();TEMPLE.saison()},bouton=()=>avance&&G.boss?JOUABLES[G.boss.s.boss]?[["👑 Le jouer",()=>{const id=G.boss.s.boss;surprise=1;menu();TEMPLE.combattre(id)}]]:[]:avance?[[pas(cours()||SAISONS[0])===9?"😈 Voir le boss":"🗺️ Mon chemin",ouvre]]:[];
+ const ouvre=()=>{surprise=1;menu();TEMPLE.saison()},bouton=()=>avance&&G.boss?JOUABLES[G.boss.s.boss]?[["👑 Le jouer",()=>{const id=G.boss.s.boss;surprise=1;menu();TEMPLE.combattre(id)}]]:[]:avance?[[pas(cours()||SAISONS[0])===9?"😈 Voir le boss":"🗺️ Mon chemin",ouvre]]:[];
  const combat=(s,id)=>{if(!SP[s.boss].px&&TROCS.fenetre)return MORCEAUX.attends(s,()=>combat(s,id));gen++;chargeSP(s.boss);G={mode:"cpu",mr:false,boss:{s,k:cle(s)},titre:"BOSS DU MOIS",lieu:s.arene,p1:id,queue:[],score:0,hp:[100,100]};match(s.boss)};
  const truc=()=>G&&G.boss?G.boss.s.truc:null;
- return{cours,cle,pas,mieux,ouverte,reste,rang,a,fin,bouton,ouvre,combat,cartes:()=>gagnees.splice(0),
+ // Neuf étapes faites, boss pas encore battu : une page au retour au menu (voir nouvelle()), puis l'écriteau BOSS sur la ligne LA SAISON tant qu'il n'est pas battu
+ const pret=()=>{const s=cours();return s&&pas(s)===9?s:null},cleAvis=s=>"boss-"+cle(s),
+  avis=()=>{const s=pret();if(!s||objet(S.nouvelles)&&S.nouvelles[cleAvis(s)])return null;const r=reste(),l=s.fin.startsWith("BATS-LA")?"LA":"LE";
+   return{k:cleAvis(s),haut:s.court,titre:"TU PEUX AFFRONTER LE BOSS",lignes:["9 ÉTAPES SUR 10 : "+s.le.toUpperCase()+" T'ATTEND.",s.fin,r?"IL RESTE "+(r+1)+" JOURS POUR "+l+" BATTRE.":"C'EST LE DERNIER JOUR POUR "+l+" BATTRE !"],bouton:["L'AFFRONTER",a=>a.boss()],boss:s}},
+  avisVu=()=>{const s=pret();if(s&&avis()){S.nouvelles={...(objet(S.nouvelles)?S.nouvelles:{}),[cleAvis(s)]:1};save()}};
+ return{pret,avis,avisVu,cours,cle,pas,mieux,ouverte,reste,rang,a,fin,bouton,ouvre,combat,cartes:()=>gagnees.splice(0),
   arenes:()=>SAISONS.filter(s=>ouverte(s)).map(s=>s.arene),cachees:()=>SAISONS.filter(s=>!ouverte(s)).map(s=>s.arene),
   habits:()=>SAISONS.flatMap(s=>s.lots.filter(l=>l.t&&a(l)).map(l=>"!"+l.t)),pages:()=>SAISONS.filter(s=>ouverte(s)),
   tour(){const q=truc();if(q&&q.tour)q.tour()},permis:m=>{const q=truc();return!(q&&q.permis)||q.permis(m)},non:m=>{const q=truc();return!!(q&&q.non&&q.non(m))},
@@ -2712,7 +2717,7 @@ const SAISON=(()=>{
   // le boss tombe, puis se relève une fois
   revient(f,dir){const q=truc(),d=q&&q.revient?q.revient():"";if(!d)return false;G.hp[1]=0;ui(d);tombe(f,-3.1,dir*.95,true);later(()=>{sweep(120,900,.8,.2,"triangle",2600);kickDrum(1);G.hp[1]=45;G.imp=t},1500);apresLecture(turn,3000);return true},
   propre(){FILM=TABLO=FILET=null;GUEULE=0},coup:m=>{const q=truc();return q&&q.coup?q.coup(m):m},
-  ligne(){for(const s of SAISONS)if(ouverte(s))chargeSP(s.boss);const s=cours();if(!s)return[];const p=pas(s),r=reste();return[["LA SAISON",p>9?s.court+" : 10 SUR 10 !":p>8?s.leM+" T'ATTEND AU BOUT DU CHEMIN":s.court+" : ÉTAPE "+(p+1)+", "+(r?(r+1)+" JOURS":"DERNIER JOUR !"),()=>TEMPLE.saison()]]},
+  ligne(){for(const s of SAISONS)if(ouverte(s))chargeSP(s.boss);const s=cours();if(!s)return[];const p=pas(s),r=reste();return[["LA SAISON",p>9?s.court+" : 10 SUR 10 !":p>8?s.leM+" T'ATTEND : VA L'AFFRONTER !":s.court+" : ÉTAPE "+(p+1)+", "+(r?(r+1)+" JOURS":"DERNIER JOUR !"),()=>TEMPLE.saison()]]},
   // Appelé une fois, quand tous les mois sont écrits : dialogues avec chaque combattant et annonces
   pose(){for(const s of SAISONS){const n=F[s.boss].n;for(const id of Object.keys(F)){if(id===s.boss||SAISONS.some(x=>x.boss===id)&&!JOUABLES[id])continue;const k=[id,s.boss].sort().join(" "),m=x=>x.replace(/\$/g,F[id].n).replace(/@/g,n);DUO[k]=[...(DUO[k]||[]),...(s.duo[id]||[]),...s.duo.tous].map(m);EGAL[k]=[...(EGAL[k]||[]),...s.egal].map(m)}
    for(let y=s.de;y<s.de+6;y++)NOUVELLES.push({vite:1,k:"saison-"+s.k+y,du:y*1e4+s.mois*100+1,au:y*1e4+s.mois*100+31,titre:s.nom,lignes:s.lignes,bouton:["VOIR LE CHEMIN",a=>a.saison()],dessin:s.dessin})}}}})();
@@ -4054,15 +4059,25 @@ const TEMPLE=(()=>{
  // ----- Le cadeau de Noël 2026 et l'annonce de la boutique : une fois par joueur, du 30 décembre au 10 janvier (S.offert.noel26) -----
  const NOEL26=20261230;let paq={k:0,t0:0};
  // Puis, du 1er au 10 janvier 2027, le 6 devient 7 (S.offert.an27)
- const paquetDu=()=>{if(surprise)return"";const d=new Date(),n=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),q=objet(S.offert)?S.offert:{};if(TROCS.attend())return"";if(n<=20270110){if(!q.noel26&&n>=NOEL26)return"noel";if(!q.an27&&n>=20270101)return"an"}return nouvelle(n)?"nouv":""};
+ const paquetDu=()=>{if(surprise)return"";const d=new Date(),n=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),q=objet(S.offert)?S.offert:{};if(TROCS.attend())return"";if(SAISON.avis())return"nouv";if(n<=20270110){if(!q.noel26&&n>=NOEL26)return"noel";if(!q.an27&&n>=20270101)return"an"}return nouvelle(n)?"nouv":""};
  // ----- Les nouveautés (liste NOUVELLES, plus haut) : une page de pierre, une seule fois par joueur (S.nouvelles[k]) -----
- const nouvelle=n=>NOUVELLES.filter(q=>n>=q.du&&n<=(q.au||99999999)&&!(objet(S.nouvelles)&&S.nouvelles[q.k])).sort((a,b)=>(b.vite||0)-(a.vite||0)||a.du-b.du)[0],
+ const nouvelle=n=>SAISON.avis()||NOUVELLES.filter(q=>n>=q.du&&n<=(q.au||99999999)&&!(objet(S.nouvelles)&&S.nouvelles[q.k])).sort((a,b)=>(b.vite||0)-(a.vite||0)||a.du-b.du)[0],
   ouvreNouv=()=>{const d=new Date();return{q:"nouv",k:2,t0:t,n:nouvelle(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()),faits:new Set}},
-  API_N={combattre(id){const i=ORDRE.indexOf(id);if(i>=0)sel=i;pick("cpu")},histoire(id){fondu(()=>{placeHeros();const i=CONTES.ORDRE.indexOf(id);if(i>=0)cur=i})},boutique:()=>laBoutique(),saison:()=>laSaison(),album(id){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ouvre("album")},menu:()=>fondu(()=>menu())};
+  API_N={combattre(id){const i=ORDRE.indexOf(id);if(i>=0)sel=i;pick("cpu")},histoire(id){fondu(()=>{placeHeros();const i=CONTES.ORDRE.indexOf(id);if(i>=0)cur=i})},boutique:()=>laBoutique(),saison:()=>laSaison(),boss(){const s=SAISON.cours();if(!s)return API_N.menu();SA.s=s;leBoss()},album(id){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ouvre("album")},menu:()=>fondu(()=>menu())};
  function valideNouv(){const q=paq.n;if(t-paq.t0<30)return;S.nouvelles={...(objet(S.nouvelles)?S.nouvelles:{}),[q.k]:1};save();if(cur||!q.bouton){sRet();return API_N.menu()}sOk();flash=20;q.bouton[1](API_N)}
- function dessineNouv(){const q=paq.n,e=t-paq.t0;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);T("p","DU NOUVEAU !",160,6,JAUNE);T("fa",q.titre,160,18,FEU);
+ // Le boss derrière deux portes de pierre, qui s'ouvrent (cadre 296 x 104)
+ function porteBoss(s,e,o){const b=s.boss,u=Math.max(0,Math.min(1,(e-44)/34)),k=u*u*(3-2*u),d=k*98,[a,f]=s.rayon||["#2474b4","#1c4c90"];chargeSP(b);
+  o.coup(8,()=>{hit(.18,700,.9);kickDrum(.8)});o.coup(24,()=>{hit(.18,700,.9);kickDrum(.9)});o.coup(44,()=>{sweep(70,38,.7,.3);hit(.6,500,.5)});o.coup(78,()=>{hit(.4,1800,.7);kickDrum(1);[392,523,659,784].forEach((h,i)=>later(()=>tone(h,i>2?.6:.16,"square",.06),i*110))});
+  R("#0c0410",0,0,296,104);c.save();c.globalAlpha=.9;for(let i=0;i<16;i++){const q=i*.3927+t/180;P_(i%2?a:f,148,60,148+Math.cos(q)*230,60+Math.sin(q)*230,148+Math.cos(q+.3927)*230,60+Math.sin(q+.3927)*230)}c.restore();
+  if(k>0){const Y=b==="moustik"?122:b==="roi"?137:b==="yeti"?137:152;o.perso(b,148,Y,"garde",1,e<78)}
+  const tr=e>7&&e<14||e>23&&e<30||e>43&&e<78?(e>>1)%2*2-1:0;
+  // la dalle est dessinée à sa place fermée puis glissée d'un bloc : la pierre ne bouge pas sous la gravure
+  for(const m of[-1,1]){c.save();c.translate(Math.round(m*d+tr*(k<1)),0);const x=m<0?0:148;pierreB(x,0,148,104,0);for(const y of[10,84])R("#1c0c08",x+4,y,140,2),R("#a8683c",x+4,y+2,140,1);const q=m<0?136:160;O_("#1c0c08",q,73,9);O_("#d89048",q,72,7.5);O_("#381808",q,72,4.5);c.restore()}
+  if(e>78){const v=Math.min(1,(e-78)/8),z=.6+.4*v;for(const[a,y,x]of[["LE",32,25],["BOSS",54,25],["EST",32,271],["PRÊT !",54,271]])mot(a,x,y,Math.round((a.length>4?18:20)*z),x<99?s.givre[1]:s.givre[2])}
+  if(e>=78&&e<88){c.save();c.globalAlpha=(1-(e-78)/10)*.8;R("#fcfcd8",0,0,296,104);c.restore()} }
+ function dessineNouv(){const q=paq.n,e=t-paq.t0;fond("choix");c.fillStyle="#04040c70";c.fillRect(0,0,W,H);torche(18,34);torche(302,34);T("p",q.haut||"DU NOUVEAU !",160,6,JAUNE);T("fa",q.titre,160,18,FEU);
   pierreB(8,39,304,112,0);R("#000",11,42,298,106);if(q.avant)q.avant();c.save();c.translate(12,43);c.beginPath();c.rect(0,0,296,104);c.clip();
-  const o={coup:(n,f)=>{if(e>=n&&!paq.faits.has(n)){paq.faits.add(n);son(f)}},perso:(id,x,y,a,d,n)=>perso(id,x,y,a,d,n?"noir":"",paq.t0)};if(q.dessin)q.dessin(e,o);else{R("#241048",0,0,296,104);c.globalAlpha=.4;for(let i=0;i<14;i++){const a=i*.449+t/90;P_("#fcd848",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.globalAlpha=1;mot("!",148,52+Math.sin(t/12)*4,70,"#fcd848")}c.restore();
+  const o={coup:(n,f)=>{if(e>=n&&!paq.faits.has(n)){paq.faits.add(n);son(f)}},perso:(id,x,y,a,d,n)=>perso(id,x,y,a,d,n?"noir":"",paq.t0)};if(q.boss)porteBoss(q.boss,e,o);else if(q.dessin)q.dessin(e,o);else{R("#241048",0,0,296,104);c.globalAlpha=.4;for(let i=0;i<14;i++){const a=i*.449+t/90;P_("#fcd848",148,52,148+Math.cos(a)*260,52+Math.sin(a)*260,148+Math.cos(a+.2)*260,52+Math.sin(a+.2)*260)}c.globalAlpha=1;mot("!",148,52+Math.sin(t/12)*4,70,"#fcd848")}c.restore();
   q.lignes.forEach((s,i)=>{if(e>20+i*14)T("p",s,160,156+i*11,BLANC)});
   (q.bouton?[[q.bouton[0],0,88],["PLUS TARD",1,232]]:[["CONTINUER",0,160]]).forEach(([s,i,x])=>{const on=i===cur;pierreB(x-68,193,136,24,on);T("fa",s,x,198,on?FEU:METAL);zone(x-70,188,140,34,()=>vise(i),()=>{cur=i;valideLePaquet()})})}
 
@@ -4185,7 +4200,7 @@ const TEMPLE=(()=>{
   if(secoue>0){secoue--;c.translate(0,(secoue%2?1:-1)*Math.ceil(secoue/3))}
   if(scene==="titre"){fond("titre");FETES.mur(1);torche(40,66);torche(280,66);c.drawImage(I.a_logo,56,4);if(debut?t%8<4:t%64<42)T("fa","APPUIE SUR START",160,206,debut?BLANC:FEU);if(!DEFI.attend()&&TROCS.attend())T("d",TROCS.titre(),160,188,BLANC);else if(!DEFI.attend()&&FETES.actif())T("fa",FETES.salut(),160,184,BLANC);if(DEFI.attend()){const s=DEFI.attend(),g=rendu("fa",propre("fa",s),BLANC).l<300;T(g?"fa":"d",s,160,g?188:191,BLANC)}zone(0,0,W,H,null,()=>{secoue=9;demarre()})}
   else if(scene==="menu"&&ecran==="menu"){cadre();zone(30,24,56,64,null,()=>secret("G"));zone(234,24,56,64,null,()=>secret("D"));const L=lignes();if(cur>=L.length)cur=0;const pas=L.length>10?13.4:L.length>9?14.6:L.length>8?16:L.length>7?18:L.length>6?20:22,y0=L.length>10?54:L.length>9?55:L.length>8?56:L.length>7?58:L.length>6?62:69;
-   L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);main(174+w/2-e,y+7,-1)}if(/^DÉFI/.test(s)&&(s==="DÉFI DU JOUR"||!L.some(x=>x[0]==="DÉFI DU JOUR"))&&!JOUR.fait(JOUR.numero())){const X=160+w/2+(on?26:9),Y=y+5+(t%50<8?-1:0);R("#000",X-5,Y-5,10,11);R("#d82424",X-4,Y-4,8,9);R("#fc7c60",X-4,Y-4,8,1);R("#fcfcfc",X-1,Y-3,2,4);R("#fcfcfc",X-1,Y+2,2,2)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC);const fl=FETES.ligne()[0];if(fl){R("#000",26,191,48,17);R("#6c3820",27,192,46,15);R("#d89048",27,192,46,1);R("#381808",27,206,46,1);T("p","CARTE",50,196,JAUNE);zone(4,185,80,39,null,()=>{sOk();fl[2]()})}if(COMPTE.actif){plaque();if(!trans&&(COMPTE.du()||!surprise&&(S.combats||0)>2))COMPTE.propose()}}
+   L.forEach(([s],i)=>{const on=i===cur,y=y0+i*pas,w=T("fa",s,160,y,flash&&on&&t%6<3?BLANC:on?FEU:METAL),e=Math.sin(t/8)*2;if(on){main(146-w/2+e,y+7);if(s!=="LA SAISON"||!SAISON.pret())main(174+w/2-e,y+7,-1)}if(/^DÉFI/.test(s)&&(s==="DÉFI DU JOUR"||!L.some(x=>x[0]==="DÉFI DU JOUR"))&&!JOUR.fait(JOUR.numero())){const X=160+w/2+(on?26:9),Y=y+5+(t%50<8?-1:0);R("#000",X-5,Y-5,10,11);R("#d82424",X-4,Y-4,8,9);R("#fc7c60",X-4,Y-4,8,1);R("#fcfcfc",X-1,Y-3,2,4);R("#fcfcfc",X-1,Y+2,2,2)}if(s==="LA SAISON"&&SAISON.pret()){const X=Math.round(160+w/2+6),Y=y+(t%50<8?0:1);R("#000",X-1,Y-1,32,14);R(t%40<20?"#fc4838":"#d82424",X,Y,30,12);R("#fc9078",X,Y,30,1);R("#7c0c0c",X,Y+11,30,1);T("p","BOSS",X+15,Y+3,BLANC)}zone(92,y-4,136,pas,()=>vise(i),()=>{vise(i);valide()})});T("p",L[cur][1],160,213,BLANC);const fl=FETES.ligne()[0];if(fl){R("#000",26,191,48,17);R("#6c3820",27,192,46,15);R("#d89048",27,192,46,1);R("#381808",27,206,46,1);T("p","CARTE",50,196,JAUNE);zone(4,185,80,39,null,()=>{sOk();fl[2]()})}if(COMPTE.actif){plaque();if(!trans&&(COMPTE.du()||!surprise&&(S.combats||0)>2))COMPTE.propose()}}
   else if(scene==="menu"&&ecran==="options"){cadre();T("fa","OPTIONS",160,58,OR);
    reglages().forEach(([s,k,v],i)=>{const on=i===cur,y=(COMPTE.actif?77:79)+i*(COMPTE.actif?14:15),st=on?JAUNE:BLANC;if(on)main(84,y+4);T("p",s,98,y,st,-1);
     if(k){const n=barres(k);for(let b=0;b<10;b++){R("#000",162+b*6,y-1,5,9);R(b<n?(on?"#fcb430":"#b4b4c8"):"#30303c",163+b*6,y,4,7);zone(162+b*6,y-6,6,COMPTE.actif?14:15,()=>vise(i),()=>{vise(i);volume(k,b+1===n?b:b+1)})}zone(76,y-6,86,COMPTE.actif?14:15,()=>vise(i),()=>vise(i))}
@@ -4254,7 +4269,7 @@ const TEMPLE=(()=>{
  function mesDoubles(){if(!libreA())return;page=enDouble()?0:ND();cur=11;son(()=>{hit(.14,2600,.5);sweep(500,900,.1,.08,"triangle",3000)})}
  // ----- La saison du mois : le chemin de dix étapes, et ce qu'on y gagne (voir SAISONS). cur : 0 = retour, 1 = récompenses, 2 = combattre. Dans les gains : les cartes, puis retour -----
  let SA={s:null,pos:0,de:0,t0:0,vu:{}};
- const poseSaison=(s=SAISON.cours())=>{if(!s){ecran="menu";cur=mem;return}const k=SAISON.cle(s),p=SAISON.pas(s,k);SA={s,k,pos:p,de:Math.min(p,SA.vu[k]??p),t0:t,vu:{...SA.vu,[k]:p}};ecran="saison";cur=2},
+ const poseSaison=(s=SAISON.cours())=>{if(!s){ecran="menu";cur=mem;return}const k=SAISON.cle(s),p=SAISON.pas(s,k);SA={s,k,pos:p,de:Math.min(p,SA.vu[k]??p),t0:t,vu:{...SA.vu,[k]:p}};ecran="saison";cur=2;SAISON.avisVu()},
   laSaison=s=>fondu(()=>{gen++;scene="menu";sc=null;ui("");poseSaison(s)}),lesGains=()=>fondu(()=>{ecran="gains";cur=9}),heroS=()=>{const id=S.dernier;return id&&F[id]&&ORDRE.includes(id)&&!verrou(id)?id:"babass"};
  function leBoss(){const s=SA.s;fondu(()=>{apresNiv={nom:s.leM,saison:s,fn:()=>choisir("QUI AFFRONTE "+s.leM+" ?",[],id=>SAISON.combat(s,id),{noms:["TOI",""],retour:()=>laSaison(s)})};ecran="niveau";cur=S.niv??1})}
  function valideSaison(){if(ecran==="gains"){const q=CARTES.SAISON[SA.s.k][cur];if(q&&CARTES.nb(q.cle))CARTES.zoom(q.cle);else if(q)sNon();else retour();return}if(!cur)return retour();flash=20;sOk();if(cur===1)lesGains();else if(SA.pos>8)leBoss();else combattre()}
@@ -4464,7 +4479,7 @@ const TEMPLE=(()=>{
   const a=actif(),b=!a&&BAS.actif(),h=a?HB():b?BAS.H():180;if(cv.height!==h){cv.height=h;if(!a)cv.style.cursor=""}
   document.body.classList.toggle("temple",a);document.body.classList.toggle("combat",b);if(b)document.body.style.setProperty("--h",h);if(a)dessine();return a}
  const logo=new Image;logo.src=IMG.a_petit;logo.alt="MORTAL CHIFOUMI";document.querySelector("h1").replaceChildren(logo);
- return{haut:id=>tenue(id),page:page_,torche,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),combattre(id){ORDRE=[...BASE,...CACHES.filter(visible)];trans=null;API_N.combattre(id)},calme:()=>!actif()||!trans&&!reveil&&!secoue,ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),saison(){if(!trans)return laSaison();if(scene!=="menu"||ecran!=="menu")return;poseSaison();sc=null;trans={k:9}},paquet:()=>ecran==="paquet",heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
+ return{haut:id=>tenue(id),page:page_,torche,question,JB:JAUNE,BL:BLANC,T,ST,rendu,propre,R,main,son,I,POL,image:image_,choisir,choisirLieu,choisirNiveau,cadeaux:()=>mesCadeaux(),combattre(id){ORDRE=[...BASE,...CACHES.filter(visible)];trans=null;API_N.combattre(id)},calme:()=>!actif()||!trans&&!reveil&&!secoue,ou:()=>ecran+" "+cur+" "+(ecran==="niveau"?apresNiv.nom:""),boutique:()=>laBoutique(),saison(){if(!trans)return laSaison();if(scene!=="menu"||ecran!=="menu")return;poseSaison();sc=null;trans={k:9}},paquet:()=>ecran==="paquet",bossPret:()=>scene==="menu"&&ecran==="paquet"&&!!(paq.n&&paq.n.boss),heros(){if(!trans)return lesHeros();if(scene!=="menu")return;placeHeros();sc=null;trans={k:9}},album(id,k=0){page=Math.max(0,CARTES.ALBUM.findIndex(x=>x[0]===id));ecran="album";cur=k;sc=null;flash=0;trans={k:9}},amis(){ecran="amis";cur=S.amis.arbre&&!S.amis.champion?S.amis.n+2:0;sc=null;flash=0;trans={k:9}},menu(){reprendsDernier();ecran="menu";cur=mem;const pd=paquetDu();if(pd){ecran="paquet";cur=0;paq=pd==="nouv"?ouvreNouv():{q:pd,k:0,t0:t}}sc=null;flash=0;trans={k:9}}}})();
 const choisir=TEMPLE.choisir,choisirLieu=TEMPLE.choisirLieu;
 function titre(){scene="titre";ui("")}
 function menu(){ouvreEux();CONTES.arrivent();integre();FETES.maj();if(DEFI.arrive())return;if(premier()&&!TROCS.attend())return premierCombat();if(COMPTE.du())surprise=1;if(!surprise&&ROUE.arrive()){surprise=1;return}gen++;debut=0;passe=null;scene="menu";TEMPLE.menu();ui("");if(TEMPLE.paquet()){surprise=1;return}const troc=TROCS.arrive();if(troc||!surprise){ROUE.auMenu(troc);if(CARTES.ouvert())surprise=1}CARTES.verse();if(!troc&&!surprise&&!CARTES.ouvert()&&CARTES.pagesDues())surprise=1}
@@ -8018,7 +8033,7 @@ neuve("casse",{n:"Remonté à bloc",ms:9600,go(o){const E=o.enfant;for(let i=0;i
 DOUBLE=CONTES.habit;
 // ---------- La version du jeu ----------
 // AAAAMMJJ-HHMM, heure de Paris. Posée toute seule par site.py et lien.py au moment de publier : ne pas la changer à la main, ni changer la forme de cette ligne.
-const VERSION="20270101-2127";
+const VERSION="20270101-2128";
 // ---------- Signaler un bug : prépare un message, le joueur choisit lui-même à qui l'envoyer ----------
 // Le jeu est public : ne JAMAIS écrire ici de numéro, d'adresse ni de nom à qui écrire. Le message ne contient ni le prénom ni l'e-mail du joueur.
 const SIGNAL=(()=>{
