@@ -4340,9 +4340,9 @@ const TEMPLE=(()=>{
    if(cur===i){c.strokeStyle=t%24<12?"#fcfcfc":"#48d848";c.lineWidth=2;c.strokeRect(x,y,60,51)}zone(x-1,y-1,62,53,()=>vise(i),()=>carteAlbum(i))});if(dor)CARTES.coinsOr(0,35,320,114,1);
   if(sai){T("fa",sai.nom,160,100,METAL);T("p","CINQ CARTES À PART, QUI REVIENNENT CHAQUE ANNÉE.",160,122,BLANC)}
   if(dbl&&!vues.length){T("fa","AUCUN DOUBLE",160,74,METAL);T("d","Gagne des combats, ils viendront tout seuls.",160,98,BLANC)}
-  const q=vues[Math.min(9,cur)],L=cur===13?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11||!q?["MES DOUBLES",D?"Tu as "+D+(D>1?" cartes":" carte")+" en trop, à échanger. "+(dbl?"Touche une carte pour la voir.":"Touche DOUBLES pour "+(D>1?"les":"la")+" voir."):"Les cartes que tu as en plusieurs fois seront ici."]:cur===12?["3 CONTRE 1",M?"3 doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:dbl?[q.titre,F[q.id].n+", carte "+["commune","rare","brillante"][q.r]+". Tu l'as "+CARTES.nb(q.cle)+" fois, tu peux en donner "+(CARTES.nb(q.cle)-1)+"."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:sai?["PAS ENCORE GAGNÉE","Une carte de saison. Elle se gagne en "+sai.nomMois.toLowerCase()+", sur le chemin."]:[CARTES.reste(q.id)<4?CARTES.reste(q.id)>1?"PLUS QUE "+CARTES.reste(q.id)+" CARTES AVANT LE CADEAU":"LA DERNIÈRE AVANT LE CADEAU !":"PAS ENCORE GAGNÉE",(q.r===2?"Brillante, une fois sur sept.":q.r?"Rare. Une fanny en donne une.":"Commune. Gagne un combat.")+" Touche encore pour la demander à un pote."];
+  const q=vues[Math.min(9,cur)],L=cur===13?["AVEC UN POTE","Donne un double par un lien ou un petit code, ou entre celui d'un pote."]:cur===11||!q?["MES DOUBLES",D?"Tu as "+D+(D>1?" cartes":" carte")+" en trop, à échanger. "+(dbl?"Touche une carte pour la voir.":"Touche DOUBLES pour "+(D>1?"les":"la")+" voir."):"Les cartes que tu as en plusieurs fois seront ici."]:cur===12?[CARTES.TROC+" CONTRE 1",M?CARTES.TROC+" doubles contre une carte qui te manque, choisie par Jim. Tu en as "+D+".":"Il ne te manque aucune carte."]:dbl?[q.titre,F[q.id].n+", carte "+["commune","rare","brillante"][q.r]+". Tu l'as "+CARTES.nb(q.cle)+" fois, tu peux en donner "+(CARTES.nb(q.cle)-1)+"."]:CARTES.nb(q.cle)?[q.titre,q.mot]:!su?["COMBATTANT CACHÉ","Débloque-le pour gagner ses cartes."]:sai?["PAS ENCORE GAGNÉE","Une carte de saison. Elle se gagne en "+sai.nomMois.toLowerCase()+", sur le chemin."]:[CARTES.reste(q.id)<4?CARTES.reste(q.id)>1?"PLUS QUE "+CARTES.reste(q.id)+" CARTES AVANT LE CADEAU":"LA DERNIÈRE AVANT LE CADEAU !":"PAS ENCORE GAGNÉE",(q.r===2?"Brillante, une fois sur sept.":q.r?"Rare. Une fanny en donne une.":"Commune. Gagne un combat.")+" Touche encore pour la demander à un pote."];
   T("d",L[0],160,151,JAUNE);CARTES.plis(L[1],306).forEach((s,i)=>T("d",s,160,163+i*12,BLANC));
-  const ok=D>=CARTES.TROC&&M>0;let x=7;[["RETOUR",66,()=>{cur=10;retour()}],[dbl?"L'ALBUM":"DOUBLES : "+D,84,mesDoubles],["3 CONTRE 1",78,echange],["AVEC UN POTE",78,avecPote]].forEach(([s,w,f],i)=>{const on=cur===10+i,g=rendu("fa",propre("fa",s),METAL).l<w-14,mort=i===2&&!ok;BAS.dalle(x,189,w-2,32,on||i===2&&ok&&t%40<20);{const p=rendu("d",propre("d",s),METAL).l>w-8;T(p?"p":"d",s,x+w/2-1,p?202:200,mort?SOMBRE:on||i===2?FEU:i===1&&D?JAUNE:BLANC)}zone(x,186,w,38,()=>vise(10+i),f);x+=w})}
+  const ok=D>=CARTES.TROC&&M>0;let x=7;[["RETOUR",66,()=>{cur=10;retour()}],[dbl?"L'ALBUM":"DOUBLES : "+D,84,mesDoubles],[CARTES.TROC+" CONTRE 1",78,echange],["AVEC UN POTE",78,avecPote]].forEach(([s,w,f],i)=>{const on=cur===10+i,g=rendu("fa",propre("fa",s),METAL).l<w-14,mort=i===2&&!ok;BAS.dalle(x,189,w-2,32,on||i===2&&ok&&t%40<20);{const p=rendu("d",propre("d",s),METAL).l>w-8;T(p?"p":"d",s,x+w/2-1,p?202:200,mort?SOMBRE:on||i===2?FEU:i===1&&D?JAUNE:BLANC)}zone(x,186,w,38,()=>vise(10+i),f);x+=w})}
  {let x0=null;cv.addEventListener("touchstart",e=>{x0=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
   cv.addEventListener("touchend",e=>{if(!x0||scene!=="menu"||ecran!=="album")return;const p=e.changedTouches[0],a=p.clientX-x0[0],b=p.clientY-x0[1];x0=null;if(Math.abs(a)>45&&Math.abs(a)>Math.abs(b)*1.5){e.preventDefault();tourne(a<0?1:-1)}})}
  // Choix de l'arène, après les combattants : « au hasard » d'abord, puis les arènes ouvertes, puis celles à gagner.
@@ -5332,7 +5332,7 @@ const DEFI=(()=>{
 // (voir fusion()) ; on en possède la différence, et toujours au moins une. S.troc : ancien compte des 3 contre 1, repris une fois dans S.parties (S.trocfait = combien l'ont été).
 // Nouveau combattant : l'ajouter à la fin d'ALBUM, avec 4 cartes [titre, phrase, dessin dans un cadre de 64 x 78], et 6 dans EN_PLUS.
 const CARTES=(()=>{
- const {T,ST,rendu,propre,R,son,I}=TEMPLE,W=72,H=102,LW=64,LH=78,TROC=3,VW=60,VH=51;
+ const {T,ST,rendu,propre,R,son,I}=TEMPLE,W=72,H=102,LW=64,LH=78,TROC=10,VW=60,VH=51;
  const BLANC=ST(["#fcfcfc"]),JAUNE=ST(["#fcd848"]),GRIS=ST(["#9c9cb4"]),FEU=ST(["#fcfcd8","#fcd848","#fcb430","#d87818","#903c0c"],"#480000","#000"),BLEU=ST(["#fcfcfc","#a8e4fc","#48b4fc","#2466d8"],"#0c0c30","#000"),ARC=["#fc4848","#fc9018","#fcd848","#48d848","#48b4fc","#b45cfc"];
  // ----- Dessins -----
  const fd=(...k)=>{const q=c.createLinearGradient(0,0,0,LH);k.forEach((e,i)=>q.addColorStop(i/(k.length-1),e));c.fillStyle=q;c.fillRect(0,0,LW,LH)};
@@ -5516,7 +5516,7 @@ const CARTES=(()=>{
  const compte=(o,k)=>objet(S[o])?Math.max(0,Math.floor(+S[o][k]||0)):0,nb=k=>{const n=compte("cartes",k);return n&&Math.max(1,n-compte("parties",k))},combien=()=>TOUTES.filter(q=>nb(q.cle)&&(EUX||!RIVE.includes(q.id))).length;
  // Les 3 contre 1 d'avant les cent cartes : on retire les exemplaires des cartes les plus en double
  const plusDouble=()=>TOUTES.reduce((m,q)=>nb(q.cle)>nb(m.cle)?q:m),part=q=>{if(nb(q.cle)<2)return false;S.parties={...(objet(S.parties)?S.parties:{}),[q.cle]:compte("parties",q.cle)+1};return true};
- const reprise=()=>{const a=Math.floor(+S.troc||0),f=Math.max(0,Math.floor(+S.trocfait||0));if(a<=f)return;for(let i=0;i<Math.min(999,(a-f)*TROC);i++)if(!part(plusDouble()))break;S.trocfait=a;save()};
+ const reprise=()=>{const a=Math.floor(+S.troc||0),f=Math.max(0,Math.floor(+S.trocfait||0));if(a<=f)return;for(let i=0;i<Math.min(999,(a-f)*3);i++)if(!part(plusDouble()))break;S.trocfait=a;save()};
  const doubles=()=>{reprise();return TOUTES.reduce((s,q)=>s+Math.max(0,nb(q.cle)-1),0)},aDonner=()=>{reprise();return TOUTES.filter(q=>nb(q.cle)>1).sort((x,y)=>y.r-x.r||x.n-y.n)},complet=()=>combien()>=TOTAL_();
  const manque=()=>TOUTES.filter(q=>visible(q.id)&&!nb(q.cle)),neuves=new Set,CHANCES=[55,30,15];
  const tire=(L,P)=>{const n=[0,1,2].map(r=>L.some(q=>q.r===r)?P[r]:0);let u=Math.random()*(n[0]+n[1]+n[2]),r=0;while(r<2&&(u>=n[r]||!n[r])){u-=n[r];r++}while(!n[r])r--;return rnd(L.filter(q=>q.r===r))};
@@ -8448,7 +8448,7 @@ duoJ("casse collec","Le Collectionneur : « Encore dans sa boîte d'origine ? »
 DOUBLE=CONTES.habit;
 // ---------- La version du jeu ----------
 // AAAAMMJJ-HHMM, heure de Paris. Posée toute seule par site.py et lien.py au moment de publier : ne pas la changer à la main, ni changer la forme de cette ligne.
-const VERSION="20270102-1107";
+const VERSION="20270102-1108";
 // ---------- Signaler un bug : prépare un message, le joueur choisit lui-même à qui l'envoyer ----------
 // Le jeu est public : ne JAMAIS écrire ici de numéro, d'adresse ni de nom à qui écrire. Le message ne contient ni le prénom ni l'e-mail du joueur.
 const SIGNAL=(()=>{
