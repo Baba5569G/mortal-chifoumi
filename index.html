@@ -89,6 +89,20 @@ body.temple main,body.combat main{background:#000 var(--mur) center/var(--murl) 
 <div id="installer" role="dialog" aria-modal="true" aria-label="Installer le jeu" hidden><div><b>INSTALLER LE JEU</b><ol><li>Touche le bouton Partager de Safari (un carré avec une flèche vers le haut).</li><li>Descends et touche « Sur l'écran d'accueil ».</li><li>Touche « Ajouter », puis ouvre le jeu une fois avec du réseau.</li></ol><p>Joue ensuite depuis l'icône. Sur iPhone, la progression y repart de zéro<span id="installer-compte" hidden>, sauf si tu te connectes ici et là-bas : OPTIONS, puis COMPTE</span>.</p><button id="installer-ok">Compris</button></div></div>
 <div id="photo" role="dialog" aria-modal="true" aria-label="Image de victoire" hidden><img id="photo-img" alt=""><div id="photo-cote"><p id="photo-aide" class="dit" aria-live="polite"></p><div id="photo-bas" class="duo"></div></div></div>
 <script>
+// ---------- Images préparées d'avance (lettres, combattants, pierres) : gardées quand le jeu passe en arrière-plan, remises au retour ----------
+// Android vide parfois ces toiles pendant une longue absence : cases vides, textes disparus (Bastien, 2027-01-02). Vaut pour TOUTES les toiles, actuelles et à venir : ce bloc doit rester avant tout le reste.
+var TOILES=(function(){
+ var L=[],ETAT=["globalAlpha","globalCompositeOperation","imageSmoothingEnabled","imageSmoothingQuality","fillStyle","strokeStyle","lineWidth","lineCap","lineJoin","font","textAlign","textBaseline","filter"],P=window.HTMLCanvasElement&&HTMLCanvasElement.prototype,prend=P&&P.getContext,nb=0,CLE="fatalchifoumi-toiles";
+ if(!prend||typeof WeakRef!=="function")return{nb:function(){return 0}};
+ function remet(o){var k=o.r.deref(),f=o.f,g;if(!k||!f||k.width!==f.l||k.height!==f.h)return false;try{g=prend.call(k,"2d");g.putImageData(f.d,0,0);if(f.m)g.setTransform(f.m);for(var i in f.e)g[i]=f.e[i];nb++;return true}catch(e){return false}}
+ // Toile vidée sans copie (la puce graphique a lâché en plein jeu) : on recharge la page, mais jamais pendant un combat, et pas deux fois dans la même minute.
+ var attend=0;function recharge(){if(attend)return;attend=setInterval(function(){var ou="";try{ou=scene}catch(e){}if(document.hidden||ou!=="menu"&&ou!=="titre"&&ou!=="select")return;clearInterval(attend);attend=0;try{if(Date.now()-(+sessionStorage.getItem(CLE)||0)<6e4)return;sessionStorage.setItem(CLE,Date.now())}catch(e){return}location.reload()},500)}
+ P.getContext=function(type){var g=prend.apply(this,arguments);if(type==="2d"&&g&&!this.garde_){var o={r:new WeakRef(this),f:null};this.garde_=1;L.push(o);this.addEventListener("contextrestored",function(){if(!remet(o)&&!o.v&&this.id!=="scene")recharge()})}return g};
+ function garde(){L=L.filter(function(o){var k=o.r.deref(),g,d,p,i,e;if(!k)return false;o.f=null;o.v=1;if(!k.width||!k.height)return true;try{g=prend.call(k,"2d");d=g.getImageData(0,0,k.width,k.height);p=-1;for(i=3;i<d.data.length;i+=4)if(d.data[i]>8){p=i>>2;break}if(p<0)return true;o.v=0;e={};ETAT.forEach(function(n){if(g[n]!==undefined)e[n]=g[n]});o.f={d:d,l:k.width,h:k.height,p:p,e:e,m:g.getTransform?g.getTransform():null}}catch(x){}return true})}
+ // Au retour : un point peint qui ne l'est plus = toile vidée. Certains téléphones ne préviennent pas.
+ function verifie(){L.forEach(function(o){var k=o.r.deref(),f=o.f;if(!k||!f||k.width!==f.l||k.height!==f.h)return;try{if(!prend.call(k,"2d").getImageData(f.p%f.l,f.p/f.l|0,1,1).data[3])remet(o)}catch(e){}})}
+ var fin=0;document.addEventListener("visibilitychange",function(){clearTimeout(fin);if(document.hidden)garde();else{verifie();fin=setTimeout(function(){L.forEach(function(o){o.f=null;o.v=0})},2e4)}});
+ return{nb:function(){return nb},liste:function(){return L}}})();
 // ---------- La boîte noire : les 4 dernières pannes de ce téléphone, pour « Signaler un bug » (SIGNAL, plus bas) ----------
 // À part et avant le jeu, pour noter aussi ce qui casse au chargement. Rien ne part tout seul : c'est le joueur qui envoie. Écrit simplement, pour les vieux téléphones.
 var PANNES=(function(){
@@ -8448,7 +8462,7 @@ duoJ("casse collec","Le Collectionneur : « Encore dans sa boîte d'origine ? »
 DOUBLE=CONTES.habit;
 // ---------- La version du jeu ----------
 // AAAAMMJJ-HHMM, heure de Paris. Posée toute seule par site.py et lien.py au moment de publier : ne pas la changer à la main, ni changer la forme de cette ligne.
-const VERSION="20270102-1108";
+const VERSION="20270102-1234";
 // ---------- Signaler un bug : prépare un message, le joueur choisit lui-même à qui l'envoyer ----------
 // Le jeu est public : ne JAMAIS écrire ici de numéro, d'adresse ni de nom à qui écrire. Le message ne contient ni le prénom ni l'e-mail du joueur.
 const SIGNAL=(()=>{
